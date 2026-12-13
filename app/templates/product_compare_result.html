@@ -1,0 +1,692 @@
+
+{% extends "base.html" %}
+
+{% block title %}Product Comparison{% endblock %}
+
+{% block content %}
+
+<style>
+    .comparison-page {
+        min-height: 85vh;
+        padding: 35px 15px;
+        background: linear-gradient(135deg, #fdf2f8, #eff6ff, #f5f3ff);
+    }
+
+    .comparison-wrapper {
+        max-width: 1100px;
+        margin: auto;
+    }
+
+    .comparison-wrapper > h1 {
+        color: #263b5c;
+        margin-bottom: 25px;
+    }
+
+    .comparison-card {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        margin-bottom: 22px;
+        border: 1px solid #eeeaf5;
+        box-shadow: 0 8px 25px rgba(55,45,90,0.06);
+    }
+
+    .comparison-card h2 {
+        color: #263b5c;
+        margin-top: 0;
+    }
+
+    .section-description {
+        color: #64748b;
+        line-height: 1.6;
+        font-size: 14px;
+    }
+
+    .product-columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .product-column {
+        background: #f5f9fe;
+        padding: 18px;
+        border: 1px solid #dbe7f4;
+        border-radius: 12px;
+        min-width: 0;
+    }
+
+    .product-column h3 {
+        color: #245b91;
+        margin-top: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .product-column p {
+        color: #64748b;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .product-column a {
+        color: #2563eb;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .product-column a:hover {
+        text-decoration: underline;
+    }
+
+    .product-id {
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .ingredient-preview {
+        background: white;
+        border: 1px solid #e2e8f0;
+        padding: 12px;
+        border-radius: 9px;
+        margin: 10px 0 15px;
+        color: #475569;
+        font-size: 13px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        max-height: 125px;
+        overflow-y: auto;
+    }
+
+    .ocr-warning,
+    .nutrition-warning {
+        background: #fff8e8;
+        border: 1px solid #f0dfb8;
+        color: #765b27;
+        padding: 12px 14px;
+        border-radius: 9px;
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 14px 0;
+    }
+
+    .ocr-unreadable {
+        background: #fff8e8;
+        border: 1px solid #f0dfb8;
+        color: #765b27;
+        padding: 12px;
+        border-radius: 9px;
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 10px 0 15px;
+    }
+
+    .nutrition-complete {
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+        color: #375477;
+        padding: 10px 12px;
+        border-radius: 9px;
+        font-size: 13px;
+        margin: 14px 0;
+    }
+
+    .ingredient-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+        margin-top: 18px;
+    }
+
+    .ingredient-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px;
+        min-width: 0;
+    }
+
+    .ingredient-box h3 {
+        font-size: 15px;
+        color: #245b91;
+        margin-top: 0;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .ingredient-box ul {
+        padding-left: 20px;
+        margin-bottom: 0;
+    }
+
+    .ingredient-box li {
+        color: #475569;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 6px;
+        overflow-wrap: anywhere;
+    }
+
+    .empty-ingredient {
+        color: #94a3b8;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .ingredient-note {
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+        padding: 14px;
+        border-radius: 10px;
+        color: #375477;
+        line-height: 1.7;
+        font-size: 13px;
+        margin-top: 18px;
+    }
+
+    .table-container {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .comparison-table {
+        width: 100%;
+        min-width: 600px;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+        padding: 13px 10px;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+        font-size: 14px;
+    }
+
+    .comparison-table th {
+        background: #eff6ff;
+        color: #245b91;
+    }
+
+    .comparison-table td {
+        color: #475569;
+    }
+
+    .difference {
+        font-weight: 600;
+        color: #334155;
+    }
+
+    .missing {
+        color: #946016;
+    }
+
+    .comparison-note {
+        background: #fff8e8;
+        border: 1px solid #f0dfb8;
+        padding: 15px;
+        border-radius: 10px;
+        color: #765b27;
+        line-height: 1.7;
+        font-size: 13px;
+        margin-top: 20px;
+    }
+
+    .comparison-button {
+        display: inline-block;
+        padding: 12px 20px;
+        border-radius: 9px;
+        background: #2563eb;
+        color: white;
+        text-decoration: none;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+
+    .comparison-button:hover {
+        background: #1d4ed8;
+        color: white;
+    }
+
+    @media(max-width: 800px) {
+        .ingredient-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media(max-width: 650px) {
+        .product-columns,
+        .ingredient-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .comparison-card {
+            padding: 17px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            font-size: 12px;
+            padding: 10px 7px;
+        }
+
+        .comparison-page {
+            padding: 22px 10px;
+        }
+    }
+</style>
+
+<div class="comparison-page">
+    <div class="comparison-wrapper">
+
+        <h1>Product Comparison</h1>
+
+        <!-- SELECTED PRODUCTS -->
+
+        <div class="comparison-card">
+
+            <h2>Selected Products</h2>
+
+            <div class="product-columns">
+
+                <!-- PRODUCT A -->
+
+                <div class="product-column">
+
+                    <h3>
+                        {{ product_a.manufacturer or "Product A" }}
+                        - {{ product_a.product_name }}
+                    </h3>
+
+                    <p class="product-id">
+                        <strong>Product ID:</strong>
+                        {{ product_a.product_id }}
+                    </p>
+
+                    <p>
+                        <strong>Manufacturer:</strong>
+                        {{ product_a.manufacturer or "Not provided" }}
+                    </p>
+
+                    <p>
+                        <strong>Measurement:</strong>
+                        {{ basis_a or "Not available" }}
+                    </p>
+
+                    {% if nutrition_a and nutrition_a.validation %}
+
+                        {% if not nutrition_a.validation.complete
+                              or nutrition_a.validation.requires_manual_review %}
+
+                            <div class="nutrition-warning">
+                                <strong>Nutrition information requires review</strong>
+
+                                {% if nutrition_a.validation.missing_fields %}
+                                    <p><strong>Missing fields:</strong></p>
+                                    <ul>
+                                        {% for field in nutrition_a.validation.missing_fields %}
+                                            <li>{{ field.replace("_", " ") | title }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+
+                                {% if nutrition_a.validation.warnings %}
+                                    <p><strong>Warnings:</strong></p>
+                                    <ul>
+                                        {% for warning in nutrition_a.validation.warnings %}
+                                            <li>{{ warning }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>
+
+                        {% else %}
+
+                            <div class="nutrition-complete">
+                                <strong>Nutrition validation:</strong>
+                                Complete. No validation warnings.
+                            </div>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                    <strong>Extracted Ingredients</strong>
+
+                    {% if ingredient_a_readable %}
+
+                        <div class="ingredient-preview">
+                            {{ product_a.ingredients_text }}
+                        </div>
+
+                    {% else %}
+
+                        <div class="ocr-unreadable">
+                            <strong>Ingredient text could not be read reliably.</strong>
+                            The extracted text contains possible OCR errors.
+                            It has been hidden to avoid presenting incorrect
+                            information as a valid ingredient list.
+                            Please check the original product packaging.
+                        </div>
+
+                    {% endif %}
+
+                    <a href="{{ url_for(
+                        'products.product_detail',
+                        product_id=product_a.product_id
+                    ) }}">
+                        View Full Product Details
+                    </a>
+
+                </div>
+
+                <!-- PRODUCT B -->
+
+                <div class="product-column">
+
+                    <h3>
+                        {{ product_b.manufacturer or "Product B" }}
+                        - {{ product_b.product_name }}
+                    </h3>
+
+                    <p class="product-id">
+                        <strong>Product ID:</strong>
+                        {{ product_b.product_id }}
+                    </p>
+
+                    <p>
+                        <strong>Manufacturer:</strong>
+                        {{ product_b.manufacturer or "Not provided" }}
+                    </p>
+
+                    <p>
+                        <strong>Measurement:</strong>
+                        {{ basis_b or "Not available" }}
+                    </p>
+
+                    {% if nutrition_b and nutrition_b.validation %}
+
+                        {% if not nutrition_b.validation.complete
+                              or nutrition_b.validation.requires_manual_review %}
+
+                            <div class="nutrition-warning">
+                                <strong>Nutrition information requires review</strong>
+
+                                {% if nutrition_b.validation.missing_fields %}
+                                    <p><strong>Missing fields:</strong></p>
+                                    <ul>
+                                        {% for field in nutrition_b.validation.missing_fields %}
+                                            <li>{{ field.replace("_", " ") | title }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+
+                                {% if nutrition_b.validation.warnings %}
+                                    <p><strong>Warnings:</strong></p>
+                                    <ul>
+                                        {% for warning in nutrition_b.validation.warnings %}
+                                            <li>{{ warning }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>
+
+                        {% else %}
+
+                            <div class="nutrition-complete">
+                                <strong>Nutrition validation:</strong>
+                                Complete. No validation warnings.
+                            </div>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                    <strong>Extracted Ingredients</strong>
+
+                    {% if ingredient_b_readable %}
+
+                        <div class="ingredient-preview">
+                            {{ product_b.ingredients_text }}
+                        </div>
+
+                    {% else %}
+
+                        <div class="ocr-unreadable">
+                            <strong>Ingredient text could not be read reliably.</strong>
+                            The extracted text contains possible OCR errors.
+                            It has been hidden to avoid presenting incorrect
+                            information as a valid ingredient list.
+                            Please check the original product packaging.
+                        </div>
+
+                    {% endif %}
+
+                    <a href="{{ url_for(
+                        'products.product_detail',
+                        product_id=product_b.product_id
+                    ) }}">
+                        View Full Product Details
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="ocr-warning">
+                <strong>OCR accuracy notice:</strong>
+                Ingredient information is extracted from product-label
+                images. Blurred images, unusual fonts and image quality
+                can cause spelling mistakes, incomplete text or incorrect
+                recognition. Check the original product label before
+                relying on extracted information.
+            </div>
+
+        </div>
+
+        <!-- INGREDIENT COMPARISON -->
+
+        <div class="comparison-card">
+
+            <h2>Ingredient Comparison</h2>
+
+            <p class="section-description">
+                This section compares extracted ingredient text when
+                both products have sufficiently readable OCR results.
+            </p>
+
+            {% if ingredient_a_readable and ingredient_b_readable %}
+
+                <div class="ingredient-grid">
+
+                    <div class="ingredient-box">
+                        <h3>Common Ingredients</h3>
+
+                        {% if common_ingredients %}
+                            <ul>
+                                {% for ingredient in common_ingredients %}
+                                    <li>{{ ingredient }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="empty-ingredient">
+                                No common ingredients were identified
+                                from the available text.
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    <div class="ingredient-box">
+                        <h3>Only in {{ product_a.manufacturer or product_a.product_name }}</h3>
+
+                        {% if only_in_a %}
+                            <ul>
+                                {% for ingredient in only_in_a %}
+                                    <li>{{ ingredient }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="empty-ingredient">
+                                No additional ingredients identified
+                                for this product.
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    <div class="ingredient-box">
+                        <h3>Only in {{ product_b.manufacturer or product_b.product_name }}</h3>
+
+                        {% if only_in_b %}
+                            <ul>
+                                {% for ingredient in only_in_b %}
+                                    <li>{{ ingredient }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="empty-ingredient">
+                                No additional ingredients identified
+                                for this product.
+                            </p>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="ocr-unreadable">
+                    <strong>Ingredient comparison unavailable.</strong>
+                    At least one product has unreadable or unreliable
+                    extracted ingredient text. Comparing this text could
+                    produce misleading results. Please verify both
+                    ingredient lists from their original packaging.
+                </div>
+
+            {% endif %}
+
+            <div class="ingredient-note">
+                <strong>Ingredient comparison limitation:</strong>
+                This comparison uses OCR-extracted text and exact
+                normalized text matching. It does not confirm ingredient
+                identity or food safety.
+
+                OCR errors, spelling differences, missing text,
+                nested ingredients and different label wording
+                can affect the results.
+
+                An ingredient not appearing in a comparison result
+                should not be assumed to be absent from the actual product.
+                Always check the original packaging.
+            </div>
+
+        </div>
+
+        <!-- NUTRITION COMPARISON -->
+
+        <div class="comparison-card">
+
+            <h2>Nutrition Comparison</h2>
+
+            <p class="section-description">
+                Nutrition values are normalized to per 100 g
+                wherever valid measurement information allows it.
+                Missing values are displayed as unavailable,
+                not as zero.
+            </p>
+
+            <div class="table-container">
+
+                <table class="comparison-table">
+
+                    <thead>
+                        <tr>
+                            <th>Nutrient</th>
+                            <th>
+                                {{ product_a.manufacturer or product_a.product_name }}
+                                (ID {{ product_a.product_id }})
+                            </th>
+                            <th>
+                                {{ product_b.manufacturer or product_b.product_name }}
+                                (ID {{ product_b.product_id }})
+                            </th>
+                            <th>Difference (B - A)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in comparison_rows %}
+
+                            <tr>
+                                <td><strong>{{ row.label }}</strong></td>
+
+                                <td>
+                                    {% if row.product_a is not none %}
+                                        {{ row.product_a }} {{ row.unit }}
+                                    {% else %}
+                                        <span class="missing">Not available</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if row.product_b is not none %}
+                                        {{ row.product_b }} {{ row.unit }}
+                                    {% else %}
+                                        <span class="missing">Not available</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if row.difference is not none %}
+                                        <span class="difference">
+                                            {{ row.difference }} {{ row.unit }}
+                                        </span>
+                                    {% else %}
+                                        <span class="missing">Not comparable</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="4">
+                                    No nutrition comparison data is available.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="comparison-note">
+                <strong>Important:</strong>
+                A numerical difference does not automatically mean
+                one product is healthier or more suitable than another.
+                Nutrition values depend on the accuracy of extracted
+                and confirmed label information.
+
+                Missing values and unavailable measurement bases
+                are not treated as zero. Values flagged for manual
+                review should be verified against the original packaging.
+            </div>
+
+        </div>
+
+        <a
+            href="{{ url_for('products.compare_products') }}"
+            class="comparison-button"
+        >
+            Compare Other Products
+        </a>
+
+    </div>
+</div>
+
+{% endblock %}

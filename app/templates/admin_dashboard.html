@@ -1,0 +1,753 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+.admin-dashboard {
+    width: 100%;
+    max-width: 1200px;
+    min-width: 0;
+    margin: 30px auto 45px;
+    padding: 0 15px;
+    box-sizing: border-box;
+    color: #26364a;
+}
+
+.admin-dashboard *,
+.admin-dashboard *::before,
+.admin-dashboard *::after {
+    box-sizing: border-box;
+}
+
+/* HEADER */
+
+.admin-header {
+    margin-bottom: 25px;
+}
+
+.admin-header h1 {
+    color: #173b70;
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.admin-header p {
+    color: #68778b;
+    font-size: 15px;
+    margin: 0;
+}
+
+/* NAVIGATION */
+
+.admin-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 35px;
+}
+
+.admin-nav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 50px;
+    padding: 11px;
+    background: #245da8;
+    color: white;
+    text-decoration: none;
+    text-align: center;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    transition: background 0.2s ease;
+}
+
+.admin-nav a:hover {
+    background: #19477f;
+}
+
+/* SECTION HEADINGS */
+
+.admin-section-title {
+    color: #173b70;
+    font-size: 21px;
+    margin: 0 0 19px;
+    font-weight: 700;
+}
+
+/* STATISTICS */
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 38px;
+}
+
+.admin-stat-card {
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #e3eaf3;
+    border-radius: 13px;
+    padding: 19px;
+    box-shadow: 0 4px 15px rgba(20, 40, 80, 0.05);
+}
+
+.admin-stat-card h3 {
+    color: #68778b;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 0 11px;
+    overflow-wrap: anywhere;
+}
+
+.admin-stat-card p {
+    color: #245da8;
+    font-size: 27px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.admin-stat-card.warning p {
+    color: #c83d4b;
+}
+
+.admin-stat-card.info p {
+    color: #b7791f;
+}
+
+.admin-quality-note {
+    color: #68778b;
+    font-size: 13px;
+    margin: -5px 0 20px;
+    line-height: 1.6;
+}
+
+/* REGISTERED USERS SECTION */
+
+.admin-users-section {
+    margin-top: 48px;
+    margin-bottom: 55px;
+}
+
+.admin-users-heading {
+    margin-bottom: 25px;
+}
+
+.admin-users-heading h2 {
+    color: #173b70;
+    font-size: 23px;
+    font-weight: 700;
+    margin: 0 0 9px;
+}
+
+.admin-users-heading p {
+    color: #7b8798;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* TABLE CONTAINER */
+
+.admin-table-card {
+    width: 100%;
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #e3eaf3;
+    border-radius: 14px;
+    padding: 20px;
+    margin: 0 0 35px;
+    box-shadow: 0 5px 18px rgba(20, 40, 80, 0.05);
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    table-layout: fixed;
+}
+
+.admin-table th {
+    background: #edf4fc;
+    color: #173b70;
+    font-weight: 700;
+    text-align: left;
+    padding: 15px 12px;
+    border-bottom: 1px solid #dce6f2;
+    overflow-wrap: anywhere;
+}
+
+.admin-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #edf0f5;
+    color: #46566b;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    vertical-align: middle;
+}
+
+.admin-table tbody tr:hover {
+    background: #f7faff;
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ROLE BADGE */
+
+.admin-role {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #edf4fc;
+    color: #245da8;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* DELETE BUTTON */
+
+.admin-delete-form {
+    width: auto;
+    margin: 0;
+}
+
+.admin-delete-btn {
+    border: none;
+    background: #c83d4b;
+    color: white;
+    padding: 9px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-delete-btn:hover {
+    background: #a92d3a;
+}
+
+.admin-protected {
+    color: #8794a5;
+    font-size: 12px;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+
+    .admin-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .admin-dashboard {
+        width: 100%;
+        margin: 20px auto 35px;
+        padding: 0 11px;
+    }
+
+    .admin-header {
+        margin-bottom: 22px;
+    }
+
+    .admin-header h1 {
+        font-size: 25px;
+    }
+
+    .admin-header p {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    /* NAVIGATION */
+
+    .admin-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        margin-bottom: 32px;
+    }
+
+    .admin-nav a {
+        min-height: 49px;
+        padding: 9px 6px;
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    /* HEADINGS */
+
+    .admin-section-title {
+        font-size: 19px;
+        margin-bottom: 17px;
+    }
+
+    /* STATISTICS */
+
+    .admin-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+        margin-bottom: 32px;
+    }
+
+    .admin-stat-card {
+        padding: 15px 12px;
+        border-radius: 11px;
+    }
+
+    .admin-stat-card h3 {
+        font-size: 11px;
+        line-height: 1.5;
+        margin-bottom: 9px;
+    }
+
+    .admin-stat-card p {
+        font-size: 23px;
+    }
+
+    .admin-quality-note {
+        font-size: 12px;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    /* REGISTERED USERS HEADING */
+
+    .admin-users-section {
+        margin-top: 45px;
+        margin-bottom: 45px;
+    }
+
+    .admin-users-heading {
+        margin-bottom: 25px;
+        padding: 0 3px;
+    }
+
+    .admin-users-heading h2 {
+        font-size: 21px;
+        margin-bottom: 9px;
+    }
+
+    .admin-users-heading p {
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    /* CARD CONTAINER */
+
+    .admin-table-card {
+        padding: 0;
+        margin: 0 0 40px;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+    }
+
+    .admin-table {
+        display: block;
+        width: 100%;
+    }
+
+    .admin-table thead {
+        display: none;
+    }
+
+    .admin-table tbody {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 21px;
+        width: 100%;
+    }
+
+    /* INDIVIDUAL USER CARD */
+
+    .admin-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 14px;
+        width: 100%;
+        min-width: 0;
+        padding: 21px 18px;
+        background: #ffffff;
+        border: 1px solid #e1e9f3;
+        border-left: 4px solid #3478c9;
+        border-radius: 15px;
+        box-shadow: 0 5px 17px rgba(28, 65, 115, 0.07);
+        transition: box-shadow 0.2s ease;
+    }
+
+    .admin-table tbody tr:hover {
+        background: #ffffff;
+        box-shadow: 0 8px 22px rgba(28, 65, 115, 0.11);
+    }
+
+    /* CARD FIELDS */
+
+    .admin-table tbody td {
+        display: block;
+        min-width: 0;
+        padding: 3px 0;
+        border: none;
+        font-size: 13px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        vertical-align: middle;
+    }
+
+    /* FIELD LABELS */
+
+    .admin-table tbody td:nth-child(1)::before {
+        content: "USER ID";
+    }
+
+    .admin-table tbody td:nth-child(2)::before {
+        content: "NAME";
+    }
+
+    .admin-table tbody td:nth-child(3)::before {
+        content: "EMAIL ADDRESS";
+    }
+
+    .admin-table tbody td:nth-child(4)::before {
+        content: "ROLE";
+    }
+
+    .admin-table tbody td:nth-child(5)::before {
+        content: "ACTION";
+    }
+
+    .admin-table tbody td:nth-child(1)::before,
+    .admin-table tbody td:nth-child(2)::before,
+    .admin-table tbody td:nth-child(3)::before,
+    .admin-table tbody td:nth-child(4)::before,
+    .admin-table tbody td:nth-child(5)::before {
+        display: block;
+        color: #8795a8;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.7px;
+        margin-bottom: 7px;
+    }
+
+    /* USER ID */
+
+    .admin-table tbody td:nth-child(1) {
+        color: #245da8;
+        font-weight: 700;
+    }
+
+    /* NAME */
+
+    .admin-table tbody td:nth-child(2) {
+        color: #173b70;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    /* EMAIL */
+
+    .admin-table tbody td:nth-child(3) {
+        grid-column: 1 / -1;
+        background: #f5f8fc;
+        border: 1px solid #e8eef6;
+        border-radius: 9px;
+        padding: 12px;
+        color: #40536c;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    /* ROLE */
+
+    .admin-table tbody td:nth-child(4) {
+        align-self: center;
+    }
+
+    .admin-role {
+        display: inline-block;
+        padding: 7px 12px;
+        border: 1px solid #d5e5fa;
+        border-radius: 20px;
+        background: #eaf3ff;
+        color: #245da8;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    /* ACTION */
+
+    .admin-table tbody td:nth-child(5) {
+        align-self: center;
+    }
+
+    .admin-delete-form {
+        width: 100%;
+        margin: 0;
+    }
+
+    .admin-delete-btn {
+        width: 100%;
+        min-height: 39px;
+        padding: 9px;
+        border-radius: 8px;
+        background: #dc3545;
+        box-shadow: 0 2px 5px rgba(220, 53, 69, 0.15);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .admin-protected {
+        display: inline-block;
+        padding: 8px 10px;
+        border-radius: 7px;
+        background: #f1f5f9;
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    /* EMPTY STATE */
+
+    .admin-table tbody tr td[colspan="5"] {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 18px 8px;
+        color: #64748b;
+    }
+}
+
+/* VERY SMALL PHONES */
+
+@media (max-width: 360px) {
+
+    .admin-dashboard {
+        padding: 0 8px;
+    }
+
+    .admin-nav a {
+        font-size: 10px;
+    }
+
+    .admin-stat-card {
+        padding: 12px 9px;
+    }
+
+    .admin-stat-card h3 {
+        font-size: 10px;
+    }
+
+    .admin-stat-card p {
+        font-size: 21px;
+    }
+
+    .admin-table tbody tr {
+        padding: 17px 12px;
+        gap: 15px 10px;
+    }
+}
+</style>
+
+<div class="admin-dashboard">
+
+    <!-- HEADER -->
+
+    <div class="admin-header">
+        <h1>Admin Dashboard</h1>
+        <p>Food Ingredient Risk Analyzer Administration</p>
+    </div>
+
+    <!-- NAVIGATION -->
+
+    <div class="admin-nav">
+        <a href="{{ url_for('admin.ingredients') }}">Manage Ingredients</a>
+        <a href="{{ url_for('admin.aliases') }}">Manage Ingredient Aliases</a>
+        <a href="{{ url_for('admin.allergens') }}">Manage Allergens</a>
+        <a href="{{ url_for('admin.ingredient_allergens') }}">Manage Ingredient-Allergen Mappings</a>
+    </div>
+
+    <!-- SYSTEM OVERVIEW -->
+
+    <h2 class="admin-section-title">System Overview</h2>
+
+    <div class="admin-stats">
+
+        <div class="admin-stat-card">
+            <h3>Total Users</h3>
+            <p>{{ total_users }}</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Total Analyses</h3>
+            <p>{{ total_analyses }}</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Total Ingredients</h3>
+            <p>{{ total_ingredients }}</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Total Allergens</h3>
+            <p>{{ total_allergens }}</p>
+        </div>
+
+    </div>
+
+    <!-- INGREDIENT DATA QUALITY -->
+
+    <h2 class="admin-section-title">Ingredient Data Quality</h2>
+
+    <p class="admin-quality-note">
+        Live statistics showing ingredient classification and database completeness.
+    </p>
+
+    <div class="admin-stats">
+
+        <div class="admin-stat-card">
+            <h3>Classified Ingredients</h3>
+            <p>{{ classified_ingredients }}</p>
+        </div>
+
+        <div class="admin-stat-card warning">
+            <h3>Unclassified Ingredients</h3>
+            <p>{{ unclassified_ingredients }}</p>
+        </div>
+
+        <div class="admin-stat-card info">
+            <h3>Insufficient Information</h3>
+            <p>{{ insufficient_information }}</p>
+        </div>
+
+        <div class="admin-stat-card info">
+            <h3>Starter Records</h3>
+            <p>{{ starter_records }}</p>
+        </div>
+
+        <div class="admin-stat-card warning">
+            <h3>Missing Additive Codes</h3>
+            <p>{{ missing_additive_codes }}</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Missing Descriptions</h3>
+            <p>{{ missing_descriptions }}</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Missing Food Purposes</h3>
+            <p>{{ missing_food_purposes }}</p>
+        </div>
+
+    </div>
+
+    <!-- REGISTERED USERS -->
+
+    <section class="admin-users-section">
+
+        <div class="admin-users-heading">
+            <h2>Registered Users</h2>
+            <p>View registered accounts and manage user access.</p>
+        </div>
+
+        <div class="admin-table-card">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for user in users %}
+
+                    <tr>
+                        <td>{{ user.user_id }}</td>
+
+                        <td>{{ user.name }}</td>
+
+                        <td>{{ user.email }}</td>
+
+                        <td>
+                            <span class="admin-role">
+                                {{ user.role }}
+                            </span>
+                        </td>
+
+                        <td>
+
+                            {% if user.role != 'admin' and user.user_id != current_user.user_id %}
+
+                                <form
+                                    class="admin-delete-form"
+                                    method="POST"
+                                    action="{{ url_for('admin.delete_user', user_id=user.user_id) }}"
+                                    onsubmit="return confirm('Are you sure you want to delete this user account? This action cannot be undone.');"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button type="submit" class="admin-delete-btn">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <span class="admin-protected">
+                                    Protected
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5">No registered users found.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

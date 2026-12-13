@@ -1,0 +1,189 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .edit-allergen-page {
+        max-width: 700px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .edit-allergen-card {
+        background: #ffffff;
+        border: 1px solid #e1e8f0;
+        border-radius: 14px;
+        padding: 32px;
+        box-shadow: 0 5px 20px rgba(23, 59, 112, 0.07);
+    }
+
+    .edit-allergen-card h1 {
+        color: #173b70;
+        font-size: 28px;
+        margin: 0 0 8px;
+    }
+
+    .edit-allergen-subtitle {
+        color: #68778b;
+        font-size: 15px;
+        line-height: 1.6;
+        margin-bottom: 28px;
+    }
+
+    .edit-allergen-form label {
+        display: block;
+        color: #263b56;
+        font-weight: 600;
+        font-size: 14px;
+        margin: 18px 0 8px;
+    }
+
+    .edit-allergen-form input,
+    .edit-allergen-form textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1px solid #d5dfeb;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #263b56;
+        font-size: 14px;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .edit-allergen-form input:focus,
+    .edit-allergen-form textarea:focus {
+        border-color: #245da8;
+        box-shadow: 0 0 0 3px rgba(36, 93, 168, 0.12);
+    }
+
+    .edit-allergen-form textarea {
+        min-height: 110px;
+        resize: vertical;
+        line-height: 1.5;
+    }
+
+    .edit-allergen-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 28px;
+        flex-wrap: wrap;
+    }
+
+    .edit-allergen-submit {
+        border: none;
+        border-radius: 8px;
+        padding: 12px 22px;
+        background: #245da8;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .edit-allergen-submit:hover {
+        background: #19477f;
+    }
+
+    .edit-allergen-cancel {
+        display: inline-block;
+        text-decoration: none;
+        color: #245da8;
+        background: #edf4fc;
+        border: 1px solid #d5e3f4;
+        border-radius: 8px;
+        padding: 11px 22px;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s;
+    }
+
+    .edit-allergen-cancel:hover {
+        background: #dfeafa;
+    }
+
+    @media (max-width: 600px) {
+        .edit-allergen-page {
+            margin: 24px auto;
+            padding: 0 12px;
+        }
+
+        .edit-allergen-card {
+            padding: 22px 18px;
+        }
+
+        .edit-allergen-card h1 {
+            font-size: 24px;
+        }
+
+        .edit-allergen-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .edit-allergen-submit,
+        .edit-allergen-cancel {
+            width: 100%;
+            text-align: center;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="edit-allergen-page">
+    <div class="edit-allergen-card">
+
+        <h1>Edit Allergen</h1>
+
+        <p class="edit-allergen-subtitle">
+            Update allergen information.
+        </p>
+
+        <form method="POST" class="edit-allergen-form">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <label>Allergen Name</label>
+
+            <input
+                type="text"
+                name="allergen_name"
+                value="{{ allergen.allergen_name }}"
+                required
+            >
+
+            <label>Description</label>
+
+            <textarea
+                name="description"
+                rows="4"
+            >{{ allergen.description or "" }}</textarea>
+
+            <div class="edit-allergen-actions">
+                <button type="submit" class="edit-allergen-submit">
+                    Update Allergen
+                </button>
+
+                <a
+                    href="{{ url_for('admin.allergens') }}"
+                    class="edit-allergen-cancel"
+                >
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

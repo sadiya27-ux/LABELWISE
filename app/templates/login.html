@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Login | LabelWise{% endblock %}
+
+{% block content %}
+
+<div class="card login-card">
+
+    <h2>Welcome Back</h2>
+    <p>Login to access LabelWise.</p>
+
+    <form method="POST">
+
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.email.label }}
+            {{ form.email(
+                placeholder="Enter your email",
+                autocomplete="email"
+            ) }}
+
+            {% for error in form.email.errors %}
+                <span class="error">{{ error }}</span>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+
+            {{ form.password.label }}
+
+            <div class="login-password-wrapper">
+
+                {{ form.password(
+                    placeholder="Enter your password",
+                    id="login_password",
+                    autocomplete="current-password"
+                ) }}
+
+                <button
+                    type="button"
+                    class="login-password-toggle"
+                    onclick="toggleLoginPassword()"
+                    id="loginPasswordToggle"
+                    aria-label="Show password"
+                    aria-pressed="false">
+                    Show
+                </button>
+
+            </div>
+
+            {% for error in form.password.errors %}
+                <span class="error">{{ error }}</span>
+            {% endfor %}
+
+        </div>
+
+        {{ form.submit(class="btn login-submit") }}
+
+    </form>
+
+    <p class="login-register-link">
+        New user?
+        <a href="{{ url_for('auth.register') }}">
+            Create an account
+        </a>
+    </p>
+
+</div>
+
+<style>
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    margin: 45px auto;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+.login-card *,
+.login-card *::before,
+.login-card *::after {
+    box-sizing: border-box;
+}
+
+.login-card h2 {
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.login-card > p {
+    text-align: center;
+}
+
+.login-card .form-group {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.login-card .form-group label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.login-card .form-group input {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border-radius: 7px;
+}
+
+.login-password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.login-password-wrapper input {
+    width: 100%;
+    padding-right: 75px;
+}
+
+.login-password-toggle {
+    position: absolute;
+    right: 10px;
+    background: none;
+    border: none;
+    color: #2563eb;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px;
+}
+
+.login-password-toggle:hover {
+    color: #1d4ed8;
+}
+
+.login-submit {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.login-register-link {
+    margin-top: 22px;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        max-width: 100%;
+        margin: 25px auto;
+        padding: 22px 18px;
+    }
+
+    .login-card h2 {
+        font-size: 24px;
+    }
+
+    .login-card .form-group input {
+        font-size: 16px;
+    }
+
+    .login-password-toggle {
+        right: 6px;
+    }
+}
+</style>
+
+<script>
+function toggleLoginPassword() {
+
+    const passwordInput = document.getElementById("login_password");
+    const toggleButton = document.getElementById("loginPasswordToggle");
+
+    if (passwordInput.type === "password") {
+
+        passwordInput.type = "text";
+        toggleButton.textContent = "Hide";
+        toggleButton.setAttribute("aria-label", "Hide password");
+        toggleButton.setAttribute("aria-pressed", "true");
+
+    } else {
+
+        passwordInput.type = "password";
+        toggleButton.textContent = "Show";
+        toggleButton.setAttribute("aria-label", "Show password");
+        toggleButton.setAttribute("aria-pressed", "false");
+
+    }
+}
+</script>
+
+{% endblock %}

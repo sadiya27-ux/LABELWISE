@@ -1,0 +1,272 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Account | LabelWise{% endblock %}
+
+{% block content %}
+
+<div class="register-page">
+
+    <div class="register-card">
+
+        <div class="register-heading">
+            <h2>Create Your Account</h2>
+            <p>Register to use LabelWise and explore food ingredient information.</p>
+        </div>
+
+        <form method="POST" novalidate>
+
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.name.label }}
+                {{ form.name(
+                    placeholder="Enter your name",
+                    autocomplete="name"
+                ) }}
+                {% for error in form.name.errors %}
+                    <span class="error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.email.label }}
+                {{ form.email(
+                    type="email",
+                    placeholder="Enter your email address",
+                    autocomplete="email"
+                ) }}
+                {% for error in form.email.errors %}
+                    <span class="error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label }}
+
+                <div class="password-wrapper">
+                    {{ form.password(
+                        type="password",
+                        id="register-password",
+                        placeholder="Minimum 8 characters",
+                        autocomplete="new-password"
+                    ) }}
+
+                    <button type="button"
+                            class="password-toggle"
+                            data-target="register-password">
+                        Show
+                    </button>
+                </div>
+
+                {% for error in form.password.errors %}
+                    <span class="error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.confirm_password.label }}
+
+                <div class="password-wrapper">
+                    {{ form.confirm_password(
+                        type="password",
+                        id="register-confirm-password",
+                        placeholder="Confirm your password",
+                        autocomplete="new-password"
+                    ) }}
+
+                    <button type="button"
+                            class="password-toggle"
+                            data-target="register-confirm-password">
+                        Show
+                    </button>
+                </div>
+
+                {% for error in form.confirm_password.errors %}
+                    <span class="error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            {{ form.submit(class="btn register-submit") }}
+
+        </form>
+
+        <p class="register-login">
+            Already registered?
+            <a href="{{ url_for('auth.login') }}">Login</a>
+        </p>
+
+    </div>
+
+</div>
+
+<style>
+
+/* FULL REGISTER PAGE BACKGROUND */
+
+.register-page {
+    width: 100%;
+    min-height: calc(100vh - 80px);
+    box-sizing: border-box;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 45px 20px;
+
+    background-image:
+        linear-gradient(
+            rgba(15, 23, 42, 0.45),
+            rgba(15, 23, 42, 0.55)
+        ),
+        url("https://images.unsplash.com/photo-1542838132-92c53300491e");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* REGISTER CARD */
+
+.register-card {
+    width: 100%;
+    max-width: 540px;
+    padding: 35px;
+    box-sizing: border-box;
+
+    background: #ffffff;
+    border-radius: 14px;
+
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+/* HEADING */
+
+.register-heading {
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.register-heading h2 {
+    margin: 0 0 8px;
+    font-size: 27px;
+}
+
+.register-heading p {
+    margin: 0;
+    font-size: 14px;
+}
+
+/* FORM */
+
+.register-card .form-group {
+    margin-bottom: 18px;
+}
+
+/* PASSWORD */
+
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.password-wrapper input {
+    width: 100%;
+    padding-right: 75px;
+    box-sizing: border-box;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    background: transparent;
+    border: none;
+    color: #2563eb;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.password-toggle:hover {
+    color: #1d4ed8;
+}
+
+/* SUBMIT */
+
+.register-submit {
+    width: 100%;
+    margin-top: 8px;
+}
+
+/* LOGIN LINK */
+
+.register-login {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.register-login a {
+    font-weight: 700;
+}
+
+/* ERRORS */
+
+.register-card .error {
+    display: block;
+    margin-top: 5px;
+    color: #dc2626;
+    font-size: 13px;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .register-page {
+        min-height: calc(100vh - 60px);
+        padding: 25px 15px;
+        background-attachment: scroll;
+    }
+
+    .register-card {
+        padding: 23px;
+    }
+}
+
+</style>
+
+<script>
+document.querySelectorAll(".password-toggle").forEach(function(button) {
+
+    button.addEventListener("click", function() {
+
+        const input = document.getElementById(button.dataset.target);
+
+        if (!input) return;
+
+        const isHidden = input.type === "password";
+
+        input.type = isHidden ? "text" : "password";
+        button.textContent = isHidden ? "Hide" : "Show";
+
+        button.setAttribute(
+            "aria-pressed",
+            isHidden ? "true" : "false"
+        );
+
+        button.setAttribute(
+            "aria-label",
+            isHidden ? "Hide password" : "Show password"
+        );
+    });
+
+});
+</script>
+
+{% endblock %}

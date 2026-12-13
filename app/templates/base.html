@@ -1,0 +1,92 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}LabelWise{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <a class="brand" href="{{ url_for('auth.home') }}">
+            <img
+                src="{{ url_for('static', filename='images/logo.png') }}"
+                alt="LabelWise Logo"
+            >
+            <span class="brand-name">LabelWise</span>
+        </a>
+
+        <div class="nav-links">
+
+            {% if current_user.is_authenticated %}
+
+                <a href="{{ url_for('auth.home') }}">Home</a>
+
+                {% if current_user.role != 'admin' %}
+                    <a href="{{ url_for('products.saved_products') }}">
+                        Saved Products
+                    </a>
+
+                    <a href="{{ url_for('analyzer.history') }}">
+                        Analyzer History
+                    </a>
+
+                    <a href="{{ url_for('assistant.chat') }}">
+                        AI Assistant
+                    </a>
+
+                    <a href="{{ url_for('user.dietary_profile') }}">
+                        My Dietary Profile
+                    </a>
+                {% endif %}
+
+                {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('admin.dashboard') }}">
+                        Admin
+                    </a>
+                {% endif %}
+
+                <form action="{{ url_for('auth.logout') }}" method="POST">
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button type="submit" class="nav-logout">
+                        Logout
+                    </button>
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+    <main class="container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <footer>
+        <p>LabelWise | BCA Final Year Project</p>
+    </footer>
+
+</body>
+</html>

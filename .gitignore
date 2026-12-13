@@ -1,0 +1,67 @@
+
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Database and backups
+instance/
+*.db
+*.sqlite
+*.sqlite3
+*.db-*
+*.sqlite3-*
+
+# Uploaded files and generated reports
+uploads/
+reports/
+*.pdf
+
+# Machine learning models
+*.pkl
+*.joblib
+
+# Development files
+.vscode/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Private backups and development data
+backup_before_email_verification/
+datasets/
+test_images/
+corrupted.jpg
+corrupt_test.jpg
+large_test.jpg
+test_invalid.jpg
+test_invalid.txt
+
+# Internal audit and debugging files
+ingredient_analyzer_code.txt
+ingredient_analyzer_numbered.txt
+ingredient_quality_audit.csv
+
+# Backup copies inside the application
+*.backup*
+*_backup.*
+*_backup_*
+backup_*/
+
+# Removed ML functionality
+ml/
+app/services/ml_service.py

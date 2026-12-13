@@ -1,0 +1,692 @@
+
+{% extends "base.html" %}
+
+{% block title %}Food Ingredient Analyzer | LabelWise{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* FULL ANALYZER PAGE BACKGROUND */
+
+.analyzer-page {
+    min-height: calc(100vh - 80px);
+    width: 100%;
+    padding: 45px 18px;
+    box-sizing: border-box;
+
+    background-image:
+        linear-gradient(
+            rgba(15, 23, 42, 0.45),
+            rgba(15, 23, 42, 0.55)
+        ),
+        url("https://images.unsplash.com/photo-1542838132-92c53300491e");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    font-family: Arial, sans-serif;
+}
+
+.analyzer-wrapper {
+    max-width: 850px;
+    margin: auto;
+}
+
+/* HERO SECTION */
+
+.hero {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.hero-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #fbcfe8, #bfdbfe);
+    font-size: 30px;
+}
+
+.hero h1 {
+    color: #ffffff;
+    font-size: 32px;
+    margin: 0 0 12px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.35);
+}
+
+.hero p {
+    color: #ffffff;
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 570px;
+    margin: auto;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+
+/* MAIN CARD */
+
+.analyzer-card {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #eeeaf5;
+    border-radius: 22px;
+    padding: 30px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+}
+
+/* SECTION HEADINGS */
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.step-number {
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fce7f3;
+    color: #be185d;
+    font-weight: bold;
+}
+
+.section-heading h3 {
+    color: #302c45;
+    font-size: 18px;
+    margin: 0;
+}
+
+.section-description {
+    color: #89859a;
+    font-size: 13px;
+    margin: 0 0 17px;
+}
+
+/* UPLOAD BOX */
+
+.upload-box {
+    border: 2px dashed #d9cde9;
+    background: #fcfaff;
+    padding: 27px 18px;
+    border-radius: 15px;
+    text-align: center;
+    transition: 0.2s;
+}
+
+.upload-box:hover {
+    border-color: #b58bdc;
+    background: #faf5ff;
+}
+
+.upload-icon {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.file-input {
+    display: block;
+    width: 100%;
+    max-width: 390px;
+    margin: 15px auto 0;
+    padding: 10px;
+    border: 1px solid #e5deed;
+    border-radius: 9px;
+    background: white;
+    color: #555;
+    box-sizing: border-box;
+}
+
+/* DIVIDER */
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: #aaa4b8;
+    font-size: 12px;
+    margin: 25px 0;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #eeeaf3;
+}
+
+/* CAMERA */
+
+.camera-box {
+    padding: 22px;
+    border: 1px solid #e9e2f2;
+    border-radius: 15px;
+    background: #fdfbff;
+}
+
+.camera-area {
+    display: none;
+    margin-top: 18px;
+}
+
+#cameraVideo {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    max-height: 380px;
+    margin: 0 auto 15px;
+    border-radius: 14px;
+    background: #171525;
+    object-fit: contain;
+}
+
+#capturedPreview {
+    display: none;
+    width: 100%;
+    max-width: 520px;
+    max-height: 380px;
+    object-fit: contain;
+    margin: 15px auto;
+    border-radius: 14px;
+    border: 1px solid #e8e1ef;
+}
+
+.preview-area {
+    display: none;
+    margin-top: 18px;
+    text-align: center;
+}
+
+.preview-title {
+    color: #454057;
+    font-weight: bold;
+}
+
+/* BUTTONS */
+
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 14px;
+}
+
+.action-button {
+    padding: 11px 19px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.action-button:hover,
+.analyze-button:hover {
+    transform: translateY(-2px);
+}
+
+.camera-button {
+    background: #e9ddff;
+    color: #6336a3;
+}
+
+.capture-button {
+    background: #2563eb;
+    color: white;
+}
+
+.close-button {
+    background: #fee2e2;
+    color: #b42318;
+}
+
+.retake-button {
+    background: #fce7f3;
+    color: #be185d;
+}
+
+/* BLUE ANALYZE BUTTON */
+
+.analyze-button {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    margin-top: 28px;
+
+    border: 1px solid #2878c7;
+    border-radius: 12px;
+
+    background: #2878c7;
+    color: #ffffff;
+
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.analyze-button:hover {
+    background: #1d5f9e;
+    border-color: #1d5f9e;
+    opacity: 1;
+}
+
+/* MESSAGES */
+
+.camera-message {
+    text-align: center;
+    color: #a33b68;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.info-note {
+    background: #f0f7ff;
+    border: 1px solid #dcecff;
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 22px;
+    color: #52647e;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.footer-note {
+    text-align: center;
+    color: #ffffff;
+    font-size: 12px;
+    margin-top: 25px;
+    text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .analyzer-page {
+        padding: 28px 12px;
+        background-attachment: scroll;
+    }
+
+    .hero h1 {
+        font-size: 25px;
+    }
+
+    .analyzer-card {
+        padding: 19px;
+    }
+
+    .camera-box {
+        padding: 15px;
+    }
+
+    .action-button {
+        flex: 1 1 auto;
+    }
+}
+
+</style>
+
+<div class="analyzer-page">
+
+    <div class="analyzer-wrapper">
+
+        <!-- HERO -->
+
+        <div class="hero">
+
+            <div class="hero-icon">🥗</div>
+
+            <h1>Food Ingredient Analyzer</h1>
+
+            <p>
+                Understand what's inside your food.
+                Upload an ingredient label or capture one with your camera
+                to analyze ingredients, allergens and available risk information.
+            </p>
+
+        </div>
+
+        <!-- ANALYZER CARD -->
+
+        <div class="analyzer-card">
+
+            <form method="POST"
+                  action="{{ url_for('analyzer.upload') }}"
+                  enctype="multipart/form-data">
+
+                {{ form.hidden_tag() if form is defined else '' }}
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <!-- UPLOAD OPTION -->
+
+                <div class="section-heading">
+                    <div class="step-number">01</div>
+                    <h3>Upload an Image</h3>
+                </div>
+
+                <div class="upload-box">
+
+                    <div class="upload-icon">📁</div>
+
+                    <strong>Choose an ingredient label</strong>
+
+                    <p class="section-description">
+                        Select a JPG, JPEG or PNG image from your device.
+                    </p>
+
+                    <input
+                        type="file"
+                        id="label_image"
+                        name="label_image"
+                        class="file-input"
+                        accept=".jpg,.jpeg,.png"
+                    >
+
+                </div>
+
+                <div class="divider">OR</div>
+
+                <!-- CAMERA OPTION -->
+
+                <div class="section-heading">
+                    <div class="step-number">02</div>
+                    <h3>Take a Photo</h3>
+                </div>
+
+                <div class="camera-box">
+
+                    <p class="section-description">
+                        Use your device camera to capture the food ingredient label.
+                    </p>
+
+                    <div style="text-align:center;">
+
+                        <button
+                            type="button"
+                            id="openCameraButton"
+                            class="action-button camera-button"
+                        >
+                            📷 Open Camera
+                        </button>
+
+                    </div>
+
+                    <div id="cameraArea" class="camera-area">
+
+                        <video
+                            id="cameraVideo"
+                            autoplay
+                            playsinline
+                        ></video>
+
+                        <div class="button-row">
+
+                            <button
+                                type="button"
+                                id="captureButton"
+                                class="action-button capture-button"
+                            >
+                                📸 Capture Photo
+                            </button>
+
+                            <button
+                                type="button"
+                                id="closeCameraButton"
+                                class="action-button close-button"
+                            >
+                                ✕ Close Camera
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <canvas id="photoCanvas" style="display:none;"></canvas>
+
+                    <div id="previewArea" class="preview-area">
+
+                        <p class="preview-title">Your Captured Photo</p>
+
+                        <img
+                            id="capturedPreview"
+                            alt="Captured ingredient label"
+                        >
+
+                        <div class="button-row">
+
+                            <button
+                                type="button"
+                                id="retakeButton"
+                                class="action-button retake-button"
+                            >
+                                ↻ Retake Photo
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <p id="cameraMessage" class="camera-message"></p>
+
+                </div>
+
+                <!-- INFORMATION -->
+
+                <div class="info-note">
+                    <strong>💡 For better results:</strong>
+                    Keep the ingredient list clearly visible, use good lighting,
+                    and make sure the text is not blurry or cut off.
+                </div>
+
+                <!-- BLUE SUBMIT BUTTON -->
+
+                <button type="submit" class="analyze-button">
+                    Analyze Ingredients
+                </button>
+
+            </form>
+
+        </div>
+
+        <p class="footer-note">
+            Food Ingredient Risk Analyzer | BCA Final Year Project
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+
+const imageInput = document.getElementById("label_image");
+
+const openCameraButton = document.getElementById("openCameraButton");
+const captureButton = document.getElementById("captureButton");
+const closeCameraButton = document.getElementById("closeCameraButton");
+const retakeButton = document.getElementById("retakeButton");
+
+const cameraArea = document.getElementById("cameraArea");
+const previewArea = document.getElementById("previewArea");
+
+const video = document.getElementById("cameraVideo");
+const canvas = document.getElementById("photoCanvas");
+const preview = document.getElementById("capturedPreview");
+
+const cameraMessage = document.getElementById("cameraMessage");
+
+let cameraStream = null;
+let previewUrl = null;
+
+async function openCamera() {
+
+    cameraMessage.textContent = "";
+
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia) {
+
+        cameraMessage.textContent =
+            "Camera requires a supported browser and a secure connection.";
+
+        return;
+    }
+
+    try {
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: { ideal: "environment" }
+            },
+            audio: false
+        });
+
+        video.srcObject = cameraStream;
+
+        cameraArea.style.display = "block";
+        previewArea.style.display = "none";
+        openCameraButton.style.display = "none";
+
+        await video.play();
+
+    } catch (error) {
+
+        cameraMessage.textContent =
+            "Camera could not open. Check your camera permission and try again.";
+
+    }
+}
+
+function closeCamera() {
+
+    if (cameraStream) {
+
+        cameraStream.getTracks().forEach(track => track.stop());
+
+        cameraStream = null;
+    }
+
+    video.srcObject = null;
+
+    cameraArea.style.display = "none";
+    openCameraButton.style.display = "inline-block";
+}
+
+function capturePhoto() {
+
+    if (!video.videoWidth || !video.videoHeight) {
+
+        cameraMessage.textContent =
+            "Please wait for the camera to load.";
+
+        return;
+    }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const context = canvas.getContext("2d");
+
+    context.drawImage(
+        video,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    canvas.toBlob(function(blob) {
+
+        if (!blob) {
+
+            cameraMessage.textContent =
+                "Photo capture failed. Please try again.";
+
+            return;
+        }
+
+        const capturedFile = new File(
+            [blob],
+            "captured_ingredient_label.jpg",
+            { type: "image/jpeg" }
+        );
+
+        const dataTransfer = new DataTransfer();
+
+        dataTransfer.items.add(capturedFile);
+
+        imageInput.files = dataTransfer.files;
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+        }
+
+        previewUrl = URL.createObjectURL(blob);
+
+        preview.src = previewUrl;
+        preview.style.display = "block";
+        previewArea.style.display = "block";
+
+        closeCamera();
+
+        cameraMessage.textContent =
+            "Photo captured successfully. You can now analyze it.";
+
+    }, "image/jpeg", 0.95);
+}
+
+openCameraButton.addEventListener("click", openCamera);
+
+captureButton.addEventListener("click", capturePhoto);
+
+closeCameraButton.addEventListener("click", closeCamera);
+
+retakeButton.addEventListener("click", function() {
+
+    imageInput.value = "";
+
+    previewArea.style.display = "none";
+    preview.src = "";
+
+    openCamera();
+
+});
+
+imageInput.addEventListener("change", function() {
+
+    if (imageInput.files.length > 0) {
+
+        closeCamera();
+
+        previewArea.style.display = "none";
+
+        cameraMessage.textContent =
+            "Image selected successfully.";
+
+    }
+
+});
+
+window.addEventListener("pagehide", closeCamera);
+
+</script>
+
+{% endblock %}

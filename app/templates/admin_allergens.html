@@ -1,0 +1,494 @@
+{% extends "base.html" %}
+
+{% block title %}Allergen Management{% endblock %}
+
+{% block content %}
+
+<style>
+.allergen-management {
+    width: 100%;
+    max-width: 1250px;
+    margin: 30px auto;
+    padding: 0 20px;
+    color: #26364a;
+    box-sizing: border-box;
+}
+
+.allergen-management *,
+.allergen-management *::before,
+.allergen-management *::after {
+    box-sizing: border-box;
+}
+
+.allergen-header {
+    margin-bottom: 22px;
+}
+
+.allergen-header h1 {
+    color: #173b70;
+    font-size: 29px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.allergen-header p {
+    color: #68778b;
+    font-size: 15px;
+    margin: 0;
+}
+
+.allergen-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.allergen-toolbar a {
+    display: inline-block;
+    padding: 11px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.add-allergen-btn {
+    background: #245da8;
+    color: #ffffff;
+}
+
+.back-dashboard-btn {
+    background: #edf4fc;
+    color: #245da8;
+    border: 1px solid #d8e5f5;
+}
+
+/* DESKTOP TABLE */
+
+.allergen-table-card {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #e3eaf3;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 4px 18px rgba(20, 40, 80, 0.06);
+    overflow-x: auto;
+}
+
+.allergen-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.allergen-table thead th {
+    background: #edf4fc;
+    color: #173b70;
+    padding: 15px 13px;
+    text-align: left;
+    font-weight: 700;
+    border-bottom: 1px solid #dce6f2;
+    white-space: nowrap;
+}
+
+.allergen-table tbody td {
+    padding: 14px 13px;
+    color: #46566b;
+    border-bottom: 1px solid #edf0f5;
+    vertical-align: middle;
+    line-height: 1.6;
+}
+
+.allergen-table tbody tr:hover {
+    background: #f7faff;
+}
+
+.allergen-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.allergen-table tbody td:nth-child(2) {
+    color: #263b57;
+    font-weight: 600;
+}
+
+.allergen-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.allergen-edit-btn {
+    display: inline-block;
+    padding: 7px 13px;
+    background: #edf4fc;
+    color: #245da8;
+    border: 1px solid #d8e5f5;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.allergen-delete-form {
+    width: auto;
+    margin: 0;
+}
+
+.allergen-delete-btn {
+    padding: 7px 13px;
+    background: #ffffff;
+    color: #c04444;
+    border: 1px solid #edcccc;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* MOBILE CARDS */
+
+.allergen-mobile-list {
+    display: none;
+}
+
+.allergen-mobile-card {
+    width: 100%;
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #e3eaf3;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 3px 12px rgba(20, 40, 80, 0.05);
+}
+
+.allergen-mobile-name {
+    color: #173b70;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    padding-bottom: 12px;
+    margin-bottom: 7px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.allergen-mobile-info {
+    display: grid;
+    grid-template-columns: minmax(90px, 38%) minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid #f0f2f6;
+    font-size: 13px;
+}
+
+.allergen-mobile-label {
+    color: #68778b;
+    line-height: 1.5;
+}
+
+.allergen-mobile-value {
+    color: #263b57;
+    font-weight: 600;
+    text-align: right;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+/* MOBILE ACTIONS */
+
+.allergen-mobile-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin-top: 16px;
+}
+
+.allergen-mobile-actions a,
+.allergen-mobile-actions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 9px 5px;
+    text-align: center;
+    white-space: nowrap;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.allergen-mobile-actions a {
+    background: #edf4fc;
+    color: #245da8;
+    border: 1px solid #d8e5f5;
+}
+
+.allergen-mobile-actions form {
+    display: block;
+    width: 100% !important;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.allergen-mobile-actions button {
+    background: #ffffff;
+    color: #c04444;
+    border: 1px solid #edcccc;
+}
+
+/* EMPTY STATE */
+
+.allergen-empty {
+    background: #ffffff;
+    padding: 30px;
+    text-align: center;
+    border: 1px solid #e3eaf3;
+    border-radius: 12px;
+    color: #68778b;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+    .allergen-management {
+        width: 100%;
+        max-width: 100%;
+        padding: 0 12px;
+        margin: 22px auto;
+    }
+
+    .allergen-header {
+        margin-bottom: 18px;
+    }
+
+    .allergen-header h1 {
+        font-size: 24px;
+    }
+
+    .allergen-header p {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .allergen-toolbar {
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .allergen-toolbar a {
+        display: block;
+        width: 100%;
+        padding: 12px;
+    }
+
+    .allergen-table-card {
+        display: none;
+    }
+
+    .allergen-mobile-list {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 360px) {
+    .allergen-management {
+        padding: 0 9px;
+    }
+
+    .allergen-mobile-card {
+        padding: 13px;
+    }
+
+    .allergen-mobile-info {
+        grid-template-columns: minmax(80px, 36%) minmax(0, 1fr);
+        gap: 7px;
+        font-size: 12px;
+    }
+
+    .allergen-mobile-actions {
+        gap: 7px;
+    }
+}
+</style>
+
+<div class="allergen-management">
+
+    <div class="allergen-header">
+        <h1>Allergen Management</h1>
+        <p>Manage allergens associated with food ingredients.</p>
+    </div>
+
+    <div class="allergen-toolbar">
+
+        <a href="{{ url_for('admin.add_allergen') }}"
+           class="add-allergen-btn">
+            + Add New Allergen
+        </a>
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="back-dashboard-btn">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    {% if allergens %}
+
+    <!-- DESKTOP TABLE -->
+
+    <div class="allergen-table-card">
+
+        <table class="allergen-table">
+
+            <thead>
+                <tr>
+                    <th>Allergen ID</th>
+                    <th>Allergen Name</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for allergen in allergens %}
+
+                <tr>
+
+                    <td>{{ allergen.allergen_id }}</td>
+
+                    <td>{{ allergen.allergen_name }}</td>
+
+                    <td>
+                        {{ allergen.description or "Not provided" }}
+                    </td>
+
+                    <td>
+                        <div class="allergen-actions">
+
+                            <a href="{{ url_for(
+                                'admin.edit_allergen',
+                                allergen_id=allergen.allergen_id
+                            ) }}"
+                               class="allergen-edit-btn">
+                                Edit
+                            </a>
+
+                            <form method="POST"
+                                  class="allergen-delete-form"
+                                  action="{{ url_for(
+                                      'admin.delete_allergen',
+                                      allergen_id=allergen.allergen_id
+                                  ) }}"
+                                  onsubmit="return confirm('Are you sure you want to delete this allergen and its ingredient links?');">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button type="submit"
+                                        class="allergen-delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- MOBILE CARDS -->
+
+    <div class="allergen-mobile-list">
+
+        {% for allergen in allergens %}
+
+        <div class="allergen-mobile-card">
+
+            <div class="allergen-mobile-name">
+                {{ allergen.allergen_name }}
+            </div>
+
+            <div class="allergen-mobile-info">
+                <span class="allergen-mobile-label">Allergen ID</span>
+                <span class="allergen-mobile-value">
+                    {{ allergen.allergen_id }}
+                </span>
+            </div>
+
+            <div class="allergen-mobile-info">
+                <span class="allergen-mobile-label">Description</span>
+                <span class="allergen-mobile-value">
+                    {{ allergen.description or "Not provided" }}
+                </span>
+            </div>
+
+            <div class="allergen-mobile-actions">
+
+                <a href="{{ url_for(
+                    'admin.edit_allergen',
+                    allergen_id=allergen.allergen_id
+                ) }}">
+                    Edit
+                </a>
+
+                <form method="POST"
+                      action="{{ url_for(
+                          'admin.delete_allergen',
+                          allergen_id=allergen.allergen_id
+                      ) }}"
+                      onsubmit="return confirm('Are you sure you want to delete this allergen and its ingredient links?');">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit">
+                        Delete
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="allergen-empty">
+        No allergens found.
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

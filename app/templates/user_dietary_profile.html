@@ -1,0 +1,235 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+.dietary-page {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 25px;
+    background: #f5f8ff;
+    border-radius: 16px;
+    color: #263247;
+}
+
+.dietary-card {
+    background: white;
+    padding: 25px;
+    border-radius: 13px;
+    border: 1px solid #dbe4f0;
+    margin-top: 20px;
+}
+
+.dietary-page h1 {
+    color: #1e3a8a;
+    margin-bottom: 10px;
+}
+
+.dietary-page .description {
+    color: #64748b;
+    line-height: 1.7;
+}
+
+.dietary-page label {
+    display: block;
+    font-weight: 600;
+    margin: 18px 0 8px;
+}
+
+.dietary-page textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    resize: vertical;
+}
+
+.dietary-page textarea:focus {
+    outline: none;
+    border-color: #3b82f6;
+}
+
+.consent-section {
+    background: #eff6ff;
+    padding: 15px;
+    border-radius: 9px;
+    margin-top: 20px;
+}
+
+.consent-section label {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-weight: 500;
+    margin: 0;
+}
+
+.consent-section input {
+    margin-top: 5px;
+}
+
+.save-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 20px;
+}
+
+.delete-btn {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.privacy-note {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 18px;
+}
+
+</style>
+
+
+<div class="container dietary-page">
+
+    <h1>My Dietary Profile</h1>
+
+    <p class="description">
+        Save your food preferences and ingredients you would
+        like to exclude from product comparisons.
+    </p>
+
+    <div class="dietary-card">
+
+        <form method="POST"
+              action="{{ url_for('user.dietary_profile') }}">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <label for="dietary_considerations">
+                Dietary Considerations
+            </label>
+
+            <textarea
+                id="dietary_considerations"
+                name="dietary_considerations"
+                placeholder="Enter optional food-related considerations"
+            >{{ profile.dietary_considerations if profile and profile.dietary_considerations else '' }}</textarea>
+
+
+            <label for="food_preferences">
+                Food Preferences
+            </label>
+
+            <textarea
+                id="food_preferences"
+                name="food_preferences"
+                placeholder="For example: vegetarian or plant-based preferences"
+            >{{ profile.food_preferences if profile and profile.food_preferences else '' }}</textarea>
+
+
+            <label for="excluded_ingredients">
+                Ingredients You Prefer to Exclude
+            </label>
+
+            <textarea
+                id="excluded_ingredients"
+                name="excluded_ingredients"
+                placeholder="Enter food ingredients you prefer to avoid"
+            >{{ profile.excluded_ingredients if profile and profile.excluded_ingredients else '' }}</textarea>
+
+
+            <div class="consent-section">
+
+                <label>
+
+                    <input
+                        type="checkbox"
+                        name="consent_given"
+                        required
+                        {% if profile and profile.consent_given %}
+                            checked
+                        {% endif %}
+                    >
+
+                    <span>
+                        I agree to save these food preferences
+                        in my LabelWise account. I understand
+                        that I can delete my profile later.
+                    </span>
+
+                </label>
+
+            </div>
+
+
+            <p class="privacy-note">
+                This profile is optional. Only enter information
+                you are comfortable storing. Do not enter private
+                medical details. Always check original food
+                packaging for ingredient and allergen information.
+            </p>
+
+
+            <button type="submit" class="save-btn">
+                Save Dietary Profile
+            </button>
+
+        </form>
+
+    </div>
+
+
+    {% if profile %}
+
+        <div class="dietary-card">
+
+            <h3>Manage Your Profile</h3>
+
+            <p>
+                You can permanently delete your saved dietary
+                profile and its stored preferences.
+            </p>
+
+            <form
+                method="POST"
+                action="{{ url_for('user.delete_dietary_profile') }}"
+                onsubmit="return confirm('Delete your dietary profile?');"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button type="submit" class="delete-btn">
+                    Delete Dietary Profile
+                </button>
+
+            </form>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

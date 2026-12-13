@@ -1,0 +1,212 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.add-allergen-page {
+    max-width: 720px;
+    margin: 40px auto;
+    padding: 0 20px;
+    color: #26364a;
+}
+
+.add-allergen-card {
+    background: #ffffff;
+    padding: 32px;
+    border: 1px solid #e3eaf3;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(20, 40, 80, 0.07);
+}
+
+.add-allergen-heading {
+    margin-bottom: 28px;
+}
+
+.add-allergen-heading h1 {
+    color: #173b70;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.add-allergen-heading p {
+    color: #68778b;
+    font-size: 14px;
+    margin: 0;
+}
+
+.add-allergen-form label {
+    display: block;
+    color: #263b57;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.add-allergen-form input[type="text"],
+.add-allergen-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 22px;
+    background: #ffffff;
+    color: #34445a;
+    border: 1px solid #d5dfeb;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: 0.2s;
+    box-sizing: border-box;
+}
+
+.add-allergen-form input[type="text"] {
+    min-height: 46px;
+}
+
+.add-allergen-form textarea {
+    resize: vertical;
+    min-height: 115px;
+    line-height: 1.6;
+}
+
+.add-allergen-form input:focus,
+.add-allergen-form textarea:focus {
+    border-color: #3976bd;
+    box-shadow: 0 0 0 3px rgba(57, 118, 189, 0.12);
+}
+
+.add-allergen-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 5px;
+    flex-wrap: wrap;
+}
+
+.save-allergen-btn {
+    padding: 12px 22px;
+    background: #245da8;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.save-allergen-btn:hover {
+    background: #19477f;
+}
+
+.cancel-allergen-btn {
+    display: inline-block;
+    padding: 11px 21px;
+    background: #edf4fc;
+    color: #245da8;
+    border: 1px solid #d8e5f5;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.cancel-allergen-btn:hover {
+    background: #dceafa;
+}
+
+@media (max-width: 600px) {
+    .add-allergen-page {
+        margin: 25px auto;
+        padding: 0 12px;
+    }
+
+    .add-allergen-card {
+        padding: 22px 18px;
+    }
+
+    .add-allergen-heading h1 {
+        font-size: 24px;
+    }
+
+    .add-allergen-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .save-allergen-btn,
+    .cancel-allergen-btn {
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="add-allergen-page">
+
+    <div class="add-allergen-card">
+
+        <div class="add-allergen-heading">
+            <h1>Add New Allergen</h1>
+            <p>Enter the allergen name and its description.</p>
+        </div>
+
+        <form method="POST" class="add-allergen-form">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <label for="allergen_name">
+                Allergen Name
+            </label>
+
+            <input
+                type="text"
+                id="allergen_name"
+                name="allergen_name"
+                placeholder="Example: Peanuts"
+                required
+            >
+
+            <label for="description">
+                Description
+            </label>
+
+            <textarea
+                id="description"
+                name="description"
+                placeholder="Enter allergen description"
+                rows="4"
+            ></textarea>
+
+            <div class="add-allergen-actions">
+
+                <button
+                    type="submit"
+                    class="save-allergen-btn"
+                >
+                    Save Allergen
+                </button>
+
+                <a
+                    href="{{ url_for('admin.allergens') }}"
+                    class="cancel-allergen-btn"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,219 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .edit-ingredient-page {
+        max-width: 850px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .edit-ingredient-card {
+        background: #ffffff;
+        border: 1px solid #e1e8f0;
+        border-radius: 14px;
+        padding: 32px;
+        box-shadow: 0 5px 20px rgba(23, 59, 112, 0.07);
+    }
+
+    .edit-ingredient-card h1 {
+        color: #173b70;
+        font-size: 28px;
+        margin: 0 0 8px;
+    }
+
+    .edit-ingredient-subtitle {
+        color: #68778b;
+        margin-bottom: 28px;
+        font-size: 15px;
+    }
+
+    .edit-ingredient-form label {
+        display: block;
+        color: #263b56;
+        font-weight: 600;
+        margin: 18px 0 8px;
+        font-size: 14px;
+    }
+
+    .edit-ingredient-form input,
+    .edit-ingredient-form select,
+    .edit-ingredient-form textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1px solid #d5dfeb;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #263b56;
+        font-size: 14px;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .edit-ingredient-form input:focus,
+    .edit-ingredient-form select:focus,
+    .edit-ingredient-form textarea:focus {
+        border-color: #245da8;
+        box-shadow: 0 0 0 3px rgba(36, 93, 168, 0.12);
+    }
+
+    .edit-ingredient-form textarea {
+        min-height: 95px;
+        resize: vertical;
+        line-height: 1.5;
+    }
+
+    .edit-ingredient-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 28px;
+        flex-wrap: wrap;
+    }
+
+    .edit-ingredient-submit {
+        border: none;
+        border-radius: 8px;
+        padding: 12px 22px;
+        background: #245da8;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .edit-ingredient-submit:hover {
+        background: #19477f;
+    }
+
+    .edit-ingredient-cancel {
+        display: inline-block;
+        text-decoration: none;
+        color: #245da8;
+        background: #edf4fc;
+        border: 1px solid #d5e3f4;
+        border-radius: 8px;
+        padding: 11px 22px;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s;
+    }
+
+    .edit-ingredient-cancel:hover {
+        background: #dfeafa;
+    }
+
+    @media (max-width: 600px) {
+        .edit-ingredient-page {
+            margin: 24px auto;
+            padding: 0 12px;
+        }
+
+        .edit-ingredient-card {
+            padding: 22px 18px;
+        }
+
+        .edit-ingredient-card h1 {
+            font-size: 24px;
+        }
+
+        .edit-ingredient-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .edit-ingredient-submit,
+        .edit-ingredient-cancel {
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="edit-ingredient-page">
+    <div class="edit-ingredient-card">
+
+        <h1>Edit Ingredient</h1>
+        <p class="edit-ingredient-subtitle">
+            Update the ingredient information.
+        </p>
+
+        <form method="POST" class="edit-ingredient-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label>Ingredient Name</label>
+            <input
+                type="text"
+                name="ingredient_name"
+                value="{{ ingredient.ingredient_name }}"
+                required
+            >
+
+            <label>Additive Code</label>
+            <input
+                type="text"
+                name="additive_code"
+                value="{{ ingredient.additive_code or '' }}"
+            >
+
+            <label>Ingredient Category</label>
+            <select name="category_id">
+                <option value="">Select Category</option>
+
+                {% for category in categories %}
+                <option
+                    value="{{ category.category_id }}"
+                    {% if ingredient.category_id == category.category_id %}selected{% endif %}
+                >
+                    {{ category.category_name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label>Risk Classification</label>
+            <select name="risk_id">
+                <option value="">Select Classification</option>
+
+                {% for risk in risks %}
+                <option
+                    value="{{ risk.risk_id }}"
+                    {% if ingredient.risk_id == risk.risk_id %}selected{% endif %}
+                >
+                    {{ risk.classification_name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label>Description</label>
+            <textarea name="description">{{ ingredient.description or '' }}</textarea>
+
+            <label>Food Purpose</label>
+            <textarea name="food_purpose">{{ ingredient.food_purpose or '' }}</textarea>
+
+            <label>Health Concerns</label>
+            <textarea name="health_concerns">{{ ingredient.health_concerns or '' }}</textarea>
+
+            <label>Regulatory Information</label>
+            <textarea name="regulatory_information">{{ ingredient.regulatory_information or '' }}</textarea>
+
+            <div class="edit-ingredient-actions">
+                <button type="submit" class="edit-ingredient-submit">
+                    Update Ingredient
+                </button>
+
+                <a href="{{ url_for('admin.ingredients') }}" class="edit-ingredient-cancel">
+                    Cancel
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

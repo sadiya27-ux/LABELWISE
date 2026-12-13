@@ -1,0 +1,15 @@
+Flask
+Flask-SQLAlchemy
+Flask-WTF
+Flask-Login
+Flask-Mail
+python-dotenv
+opencv-python-headless
+pytesseract
+Pillow
+pandas
+numpy
+rapidfuzz
+email-validator
+reportlab
+gunicorn

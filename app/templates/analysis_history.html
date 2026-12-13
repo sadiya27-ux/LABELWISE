@@ -1,0 +1,282 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analysis History{% endblock %}
+
+{% block content %}
+
+<style>
+    .history-page {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding-top: 25px;
+        padding-bottom: 30px;
+    }
+
+    .history-page h1 {
+        margin-bottom: 10px;
+    }
+
+    .history-page > p {
+        margin-bottom: 20px;
+    }
+
+    /* DESKTOP TABLE */
+    .history-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        margin-top: 20px;
+    }
+
+    .history-table-wrapper .result-table {
+        width: 100%;
+        min-width: 650px;
+        border-collapse: collapse;
+    }
+
+    .history-table-wrapper .result-table th,
+    .history-table-wrapper .result-table td {
+        padding: 12px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .history-table-wrapper .result-table td a {
+        color: #2563eb;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    /* MOBILE CARDS - HIDDEN ON DESKTOP */
+    .history-mobile-list {
+        display: none;
+    }
+
+    .history-card {
+        width: 100%;
+        background: var(--surface, #ffffff);
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .history-card-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--text, #1f2937);
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        margin-bottom: 14px;
+    }
+
+    .history-card-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 9px 0;
+        border-bottom: 1px solid #eeeeee;
+        font-size: 14px;
+    }
+
+    .history-card-label {
+        color: #6b7280;
+        flex-shrink: 0;
+    }
+
+    .history-card-value {
+        font-weight: 600;
+        color: var(--text, #1f2937);
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .history-card-action {
+        display: block;
+        width: 100%;
+        text-align: center;
+        margin-top: 15px;
+        padding: 11px;
+        border-radius: 8px;
+        background: #2563eb;
+        color: #ffffff !important;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .history-card-action:hover {
+        background: #1d4ed8;
+    }
+
+    /* BOTTOM ACTION */
+    .report-actions {
+        margin-top: 25px;
+    }
+
+    .report-actions a {
+        display: inline-block;
+        padding: 11px 18px;
+        background: #2563eb;
+        color: #ffffff;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .report-actions a:hover {
+        background: #1d4ed8;
+    }
+
+    /* MOBILE RESPONSIVE */
+    @media (max-width: 600px) {
+
+        .history-page {
+            padding: 20px 12px 25px;
+        }
+
+        .history-page h1 {
+            font-size: 24px;
+        }
+
+        .history-page > p {
+            font-size: 14px;
+        }
+
+        /* Hide desktop table */
+        .history-table-wrapper {
+            display: none;
+        }
+
+        /* Show mobile cards */
+        .history-mobile-list {
+            display: block;
+            margin-top: 20px;
+        }
+
+        .history-card {
+            padding: 15px;
+        }
+
+        .report-actions {
+            margin-top: 20px;
+        }
+
+        .report-actions a {
+            display: block;
+            width: 100%;
+            text-align: center;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="container history-page">
+
+    <h1>Analysis History</h1>
+
+    <p>View your previously analyzed food products.</p>
+
+    {% if analyses %}
+
+        <!-- DESKTOP TABLE -->
+
+        <div class="history-table-wrapper">
+
+            <table class="result-table">
+
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Input Method</th>
+                        <th>Date</th>
+                        <th>Ingredients</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for analysis in analyses %}
+
+                    <tr>
+                        <td>{{ analysis.original_input }}</td>
+                        <td>{{ analysis.input_method }}</td>
+                        <td>{{ analysis.created_at|ist_datetime }}</td>
+                        <td>{{ analysis.details|length }}</td>
+                        <td>
+                            <a href="{{ url_for('analyzer.history_detail', analysis_id=analysis.analysis_id) }}">
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- MOBILE CARD LAYOUT -->
+
+        <div class="history-mobile-list">
+
+            {% for analysis in analyses %}
+
+            <div class="history-card">
+
+                <div class="history-card-title">
+                    {{ analysis.original_input }}
+                </div>
+
+                <div class="history-card-info">
+                    <span class="history-card-label">Input Method</span>
+                    <span class="history-card-value">
+                        {{ analysis.input_method }}
+                    </span>
+                </div>
+
+                <div class="history-card-info">
+                    <span class="history-card-label">Date</span>
+                    <span class="history-card-value">
+                        {{ analysis.created_at|ist_datetime }}
+                    </span>
+                </div>
+
+                <div class="history-card-info">
+                    <span class="history-card-label">Ingredients</span>
+                    <span class="history-card-value">
+                        {{ analysis.details|length }}
+                    </span>
+                </div>
+
+                <a class="history-card-action"
+                   href="{{ url_for('analyzer.history_detail', analysis_id=analysis.analysis_id) }}">
+                    View Details
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <p>No analysis history found.</p>
+
+    {% endif %}
+
+    <div class="report-actions">
+
+        <a href="{{ url_for('analyzer.upload') }}">
+            Analyze Another Product
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

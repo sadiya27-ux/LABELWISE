@@ -1,0 +1,214 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.add-alias-page {
+    max-width: 720px;
+    margin: 40px auto;
+    padding: 0 20px;
+    color: #26364a;
+}
+
+.add-alias-card {
+    background: #ffffff;
+    padding: 32px;
+    border: 1px solid #e3eaf3;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(20, 40, 80, 0.07);
+}
+
+.add-alias-heading {
+    margin-bottom: 28px;
+}
+
+.add-alias-heading h1 {
+    color: #173b70;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.add-alias-heading p {
+    color: #68778b;
+    font-size: 14px;
+    margin: 0;
+}
+
+.add-alias-form label {
+    display: block;
+    color: #263b57;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.add-alias-form input[type="text"],
+.add-alias-form select {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 14px;
+    margin-bottom: 22px;
+    background: #ffffff;
+    color: #34445a;
+    border: 1px solid #d5dfeb;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    box-sizing: border-box;
+    transition: 0.2s;
+}
+
+.add-alias-form input:focus,
+.add-alias-form select:focus {
+    border-color: #3976bd;
+    box-shadow: 0 0 0 3px rgba(57, 118, 189, 0.12);
+}
+
+.add-alias-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 5px;
+    flex-wrap: wrap;
+}
+
+.save-alias-btn {
+    padding: 12px 22px;
+    background: #245da8;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.save-alias-btn:hover {
+    background: #19477f;
+}
+
+.cancel-alias-btn {
+    display: inline-block;
+    padding: 11px 21px;
+    background: #edf4fc;
+    color: #245da8;
+    border: 1px solid #d8e5f5;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.cancel-alias-btn:hover {
+    background: #dceafa;
+}
+
+@media (max-width: 600px) {
+    .add-alias-page {
+        margin: 25px auto;
+        padding: 0 12px;
+    }
+
+    .add-alias-card {
+        padding: 22px 18px;
+    }
+
+    .add-alias-heading h1 {
+        font-size: 24px;
+    }
+
+    .add-alias-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .save-alias-btn,
+    .cancel-alias-btn {
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="add-alias-page">
+
+    <div class="add-alias-card">
+
+        <div class="add-alias-heading">
+            <h1>Add Ingredient Alias</h1>
+            <p>Add an alternative name for an existing ingredient.</p>
+        </div>
+
+        <form method="POST" class="add-alias-form">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <label for="alias_name">
+                Alias Name
+            </label>
+
+            <input
+                type="text"
+                id="alias_name"
+                name="alias_name"
+                placeholder="Example: Vitamin C"
+                required
+            >
+
+            <label for="ingredient_id">
+                Select Original Ingredient
+            </label>
+
+            <select
+                name="ingredient_id"
+                id="ingredient_id"
+                required
+            >
+
+                <option value="">Select Ingredient</option>
+
+                {% for ingredient in ingredients %}
+
+                <option value="{{ ingredient.ingredient_id }}">
+                    {{ ingredient.ingredient_name }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <div class="add-alias-actions">
+
+                <button
+                    type="submit"
+                    class="save-alias-btn"
+                >
+                    Save Alias
+                </button>
+
+                <a
+                    href="{{ url_for('admin.aliases') }}"
+                    class="cancel-alias-btn"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

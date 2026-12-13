@@ -1,0 +1,681 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analysis Details{% endblock %}
+
+{% block content %}
+
+<style>
+    .history-detail-page {
+        width: 100%;
+        max-width: 1050px;
+        min-width: 0;
+        margin: 30px auto;
+        padding: 24px;
+        background: #f8fafc;
+        border-radius: 16px;
+        color: #263247;
+        box-sizing: border-box;
+    }
+
+    .history-detail-page * {
+        box-sizing: border-box;
+    }
+
+    /* PAGE HEADER */
+
+    .history-detail-page .page-header {
+        margin-bottom: 22px;
+    }
+
+    .history-detail-page h1 {
+        color: #172554;
+        font-size: 28px;
+        font-weight: 750;
+        margin: 0 0 8px;
+    }
+
+    .history-detail-page .subtitle {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    /* PRODUCT INFORMATION */
+
+    .history-detail-page .product-card {
+        background: linear-gradient(135deg, #eff6ff, #dbeafe);
+        border: 1px solid #bfdbfe;
+        border-radius: 14px;
+        padding: 23px;
+        margin-bottom: 20px;
+    }
+
+    .history-detail-page .product-card h2 {
+        color: #1e3a8a;
+        font-size: 23px;
+        margin: 0 0 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .history-detail-page .product-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .history-detail-page .meta-item {
+        background: #ffffff;
+        border: 1px solid #dbeafe;
+        border-radius: 8px;
+        padding: 10px 13px;
+        color: #475569;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .history-detail-page .meta-item strong {
+        color: #1d4ed8;
+    }
+
+    /* PDF BUTTON */
+
+    .history-detail-page .download-area {
+        margin: 0 0 20px;
+    }
+
+    .history-detail-page .download-btn {
+        display: inline-block;
+        background: #2563eb;
+        color: #ffffff;
+        padding: 11px 18px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .history-detail-page .download-btn:hover {
+        background: #1d4ed8;
+        color: #ffffff;
+    }
+
+    /* GENERAL SECTIONS */
+
+    .history-detail-page .section-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 13px;
+        padding: 22px;
+        margin: 18px 0;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.035);
+        min-width: 0;
+    }
+
+    .history-detail-page .section-card > h2 {
+        color: #1e3a8a;
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0 0 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .history-detail-page h3 {
+        color: #1e40af;
+        font-size: 17px;
+    }
+
+    .history-detail-page h4 {
+        color: #334155;
+        font-size: 14px;
+        margin: 14px 0 9px;
+    }
+
+    .history-detail-page p {
+        color: #475569;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .history-detail-page strong {
+        color: #1e293b;
+    }
+
+    /* EXTRACTED TEXT */
+
+    .history-detail-page .ingredient-text {
+        background: #f8faff;
+        border: 1px solid #dbeafe;
+        border-left: 4px solid #3b82f6;
+        border-radius: 9px;
+        padding: 16px;
+        color: #334155;
+        line-height: 1.8;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+    }
+
+    /* ALLERGEN DECLARATIONS */
+
+    .history-detail-page .allergen-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .history-detail-page .allergen-box {
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        border-radius: 10px;
+        padding: 16px;
+        min-width: 0;
+    }
+
+    .history-detail-page .allergen-box.may-contain {
+        background: #fffbeb;
+        border-color: #fde68a;
+    }
+
+    .history-detail-page .allergen-box h4 {
+        margin: 0 0 9px;
+        color: #9a3412;
+        font-size: 15px;
+    }
+
+    .history-detail-page .allergen-box p {
+        margin: 0;
+        color: #7c2d12;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    /* INGREDIENT RESULT */
+
+    .history-detail-page .ingredient-result {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 11px;
+        padding: 18px;
+        margin: 15px 0;
+        min-width: 0;
+    }
+
+    .history-detail-page .ingredient-result h3 {
+        margin: 0 0 16px;
+        padding-bottom: 11px;
+        border-bottom: 1px solid #e2e8f0;
+        overflow-wrap: anywhere;
+    }
+
+    /* DETAIL GRID */
+
+    .history-detail-page .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+    }
+
+    .history-detail-page .detail-item {
+        background: #f8fafc;
+        border: 1px solid #edf0f5;
+        border-radius: 8px;
+        padding: 12px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .history-detail-page .detail-item strong {
+        display: block;
+        color: #64748b;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 7px;
+    }
+
+    .history-detail-page .detail-value {
+        display: block;
+        color: #334155;
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    /* BADGES */
+
+    .history-detail-page .info-badge,
+    .history-detail-page .risk-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .history-detail-page .info-badge {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .history-detail-page .risk-badge {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    /* INGREDIENT ALLERGEN LIST */
+
+    .history-detail-page .ingredient-result ul {
+        padding-left: 21px;
+        margin: 10px 0;
+    }
+
+    .history-detail-page .ingredient-result li {
+        color: #334155;
+        padding: 5px 0;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .history-detail-page hr {
+        border: 0;
+        border-top: 1px solid #e2e8f0;
+        margin: 18px 0;
+    }
+
+    /* DISCLAIMERS */
+
+    .history-detail-page .disclaimer {
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        border-left: 4px solid #f59e0b;
+        border-radius: 9px;
+        padding: 15px;
+        margin: 18px 0;
+        color: #9a3412;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .history-detail-page .disclaimer strong {
+        color: #9a3412;
+    }
+
+    /* NAVIGATION */
+
+    .history-detail-page .report-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    .history-detail-page .action-link {
+        display: inline-block;
+        background: #eaf1ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        padding: 11px 17px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .history-detail-page .action-link:hover {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    /* TABLET AND MOBILE */
+
+    @media (max-width: 700px) {
+
+        .history-detail-page {
+            width: auto;
+            margin: 12px;
+            padding: 16px;
+            border-radius: 12px;
+        }
+
+        .history-detail-page h1 {
+            font-size: 24px;
+        }
+
+        .history-detail-page .product-card {
+            padding: 17px;
+        }
+
+        .history-detail-page .product-card h2 {
+            font-size: 20px;
+        }
+
+        .history-detail-page .product-meta {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .history-detail-page .meta-item {
+            width: 100%;
+        }
+
+        .history-detail-page .section-card {
+            padding: 16px;
+            margin: 15px 0;
+        }
+
+        .history-detail-page .section-card > h2 {
+            font-size: 18px;
+        }
+
+        .history-detail-page .allergen-grid,
+        .history-detail-page .detail-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .history-detail-page .ingredient-result {
+            padding: 14px;
+        }
+
+        .history-detail-page .report-actions {
+            flex-direction: column;
+        }
+
+        .history-detail-page .action-link,
+        .history-detail-page .download-btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+        }
+    }
+
+    @media (max-width: 360px) {
+        .history-detail-page {
+            margin: 8px;
+            padding: 12px;
+        }
+
+        .history-detail-page .section-card {
+            padding: 13px;
+        }
+
+        .history-detail-page .product-card {
+            padding: 14px;
+        }
+    }
+</style>
+
+<div class="container history-detail-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="page-header">
+        <h1>Analysis Details</h1>
+
+        <p class="subtitle">
+            Review extracted ingredients, allergen declarations and database analysis.
+        </p>
+    </div>
+
+    <!-- PRODUCT INFORMATION -->
+
+    <div class="product-card">
+
+        <h2>{{ analysis.original_input }}</h2>
+
+        <div class="product-meta">
+
+            <div class="meta-item">
+                <strong>Analysis ID:</strong>
+                #{{ analysis.analysis_id }}
+            </div>
+
+            <div class="meta-item">
+                <strong>Input:</strong>
+                {{ analysis.input_method }}
+            </div>
+
+            <div class="meta-item">
+                <strong>Date:</strong>
+                {{ analysis.created_at|ist_datetime }}
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- PDF DOWNLOAD -->
+
+    {% if analysis.pdf_filename %}
+
+        <div class="download-area">
+            <a href="{{ url_for('analyzer.download_report', filename=analysis.pdf_filename) }}"
+               class="download-btn">
+                Download PDF Report
+            </a>
+        </div>
+
+    {% endif %}
+
+    <!-- EXTRACTED INGREDIENT TEXT -->
+
+    <div class="section-card">
+
+        <h2>Extracted Ingredient Text</h2>
+
+        <div class="ingredient-text">
+            {{ analysis.ocr_extracted_text or 'No extracted text available.' }}
+        </div>
+
+    </div>
+
+    <!-- ALLERGEN DECLARATIONS -->
+
+    <div class="section-card">
+
+        <h2>Allergen Declarations from Product Label</h2>
+
+        <div class="allergen-grid">
+
+            <div class="allergen-box">
+
+                <h4>Contains</h4>
+
+                {% if analysis.declared_contains %}
+                    <p>{{ analysis.declared_contains }}</p>
+                {% else %}
+                    <p>No "Contains" declaration identified.</p>
+                {% endif %}
+
+            </div>
+
+            <div class="allergen-box may-contain">
+
+                <h4>May Contain</h4>
+
+                {% if analysis.declared_may_contain %}
+                    <p>{{ analysis.declared_may_contain }}</p>
+                {% else %}
+                    <p>No "May Contain" declaration identified.</p>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ALLERGEN DISCLAIMER -->
+
+    <div class="disclaimer">
+
+        <strong>Important:</strong>
+
+        These declarations were extracted from the original product label.
+        OCR may misread text. Verify the original packaging.
+        Missing declarations do not establish that a product is allergen-free.
+
+    </div>
+
+    <!-- INDIVIDUAL INGREDIENT ANALYSIS -->
+
+    <div class="section-card">
+
+        <h2>Individual Ingredient Analysis</h2>
+
+        {% if analysis.details %}
+
+            {% for detail in analysis.details %}
+
+                <div class="ingredient-result">
+
+                    <h3>{{ detail.entered_name }}</h3>
+
+                    <div class="detail-grid">
+
+                        <div class="detail-item">
+
+                            <strong>Identification</strong>
+
+                            <div class="detail-value">
+                                <span class="info-badge">
+                                    {{ detail.identification_status or 'Not available' }}
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div class="detail-item">
+
+                            <strong>Match Method</strong>
+
+                            <div class="detail-value">
+                                {{ detail.match_method or 'Not available' }}
+                            </div>
+
+                        </div>
+
+                        <div class="detail-item">
+
+                            <strong>Category</strong>
+
+                            <div class="detail-value">
+                                {{ detail.predicted_category or 'Not available' }}
+                            </div>
+
+                        </div>
+
+                        <div class="detail-item">
+
+                            <strong>Risk Classification</strong>
+
+                            <div class="detail-value">
+
+                                {% if detail.ingredient and detail.ingredient.risk_classification %}
+
+                                    <span class="risk-badge">
+                                        {{ detail.ingredient.risk_classification.classification_name }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="risk-badge">
+                                        Not available
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <h4>Database Allergen Information</h4>
+
+                    {% if detail.ingredient and detail.ingredient.allergen_links %}
+
+                        <ul>
+
+                            {% for link in detail.ingredient.allergen_links %}
+
+                                <li>
+
+                                    <strong>
+                                        {{ link.allergen.allergen_name }}
+                                    </strong>
+
+                                    <span class="info-badge">
+                                        {{ link.relationship_type }}
+                                    </span>
+
+                                </li>
+
+                            {% endfor %}
+
+                        </ul>
+
+                    {% else %}
+
+                        <p>
+                            No allergen associations are recorded for this
+                            ingredient in the current database.
+                        </p>
+
+                    {% endif %}
+
+                    <hr>
+
+                    <p>
+                        <strong>Explanation:</strong><br>
+                        {{ detail.result_explanation or 'No explanation available.' }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No ingredient details found.</p>
+
+        {% endif %}
+
+    </div>
+
+    <!-- DATABASE DISCLAIMER -->
+
+    <div class="disclaimer">
+
+        <strong>Database Notice:</strong>
+
+        Allergen associations depend on available database records.
+        Missing associations do not prove that an ingredient is allergen-free.
+        Always verify the original product packaging.
+
+    </div>
+
+    <!-- NAVIGATION -->
+
+    <div class="report-actions">
+
+        <a href="{{ url_for('analyzer.history') }}" class="action-link">
+            Back to Analysis History
+        </a>
+
+        <a href="{{ url_for('analyzer.upload') }}" class="action-link">
+            Analyze Another Product
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

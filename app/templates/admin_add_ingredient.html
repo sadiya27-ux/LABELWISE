@@ -1,0 +1,275 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+/* Add Ingredient Page */
+
+.ingredient-page {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 0 18px;
+}
+
+.ingredient-card {
+    background: #ffffff;
+    border: 1px solid #e5eaf2;
+    border-radius: 14px;
+    padding: 32px;
+    box-shadow: 0 5px 22px rgba(20, 40, 80, 0.07);
+}
+
+.ingredient-heading {
+    color: #173b70;
+    font-size: 27px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.ingredient-subtitle {
+    color: #68778b;
+    margin-bottom: 28px;
+    font-size: 14px;
+}
+
+.ingredient-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 19px 22px;
+}
+
+.ingredient-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ingredient-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.ingredient-field label {
+    color: #263b57;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ingredient-field input,
+.ingredient-field select,
+.ingredient-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d5deea;
+    border-radius: 8px;
+    padding: 12px 13px;
+    background: #ffffff;
+    color: #26364a;
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.ingredient-field input,
+.ingredient-field select {
+    min-height: 45px;
+}
+
+.ingredient-field textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+.ingredient-field input:focus,
+.ingredient-field select:focus,
+.ingredient-field textarea:focus {
+    outline: none;
+    border-color: #3478c8;
+    box-shadow: 0 0 0 3px rgba(52, 120, 200, 0.12);
+}
+
+.ingredient-field input::placeholder,
+.ingredient-field textarea::placeholder {
+    color: #9aa6b5;
+}
+
+.ingredient-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 22px;
+    border-top: 1px solid #edf0f5;
+}
+
+.ingredient-save {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 23px;
+    background: #245da8;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.ingredient-save:hover {
+    background: #19477f;
+}
+
+.ingredient-cancel {
+    display: inline-block;
+    padding: 11px 22px;
+    border: 1px solid #d5deea;
+    border-radius: 8px;
+    color: #46566b;
+    background: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ingredient-cancel:hover {
+    background: #f2f5f9;
+}
+
+@media (max-width: 650px) {
+    .ingredient-card {
+        padding: 22px 17px;
+    }
+
+    .ingredient-form {
+        grid-template-columns: 1fr;
+    }
+
+    .ingredient-field.full-width,
+    .ingredient-actions {
+        grid-column: 1;
+    }
+
+    .ingredient-heading {
+        font-size: 23px;
+    }
+
+    .ingredient-actions {
+        flex-wrap: wrap;
+    }
+}
+</style>
+
+<div class="ingredient-page">
+
+    <div class="ingredient-card">
+
+        <h1 class="ingredient-heading">Add New Ingredient</h1>
+
+        <p class="ingredient-subtitle">
+            Enter the ingredient information below.
+        </p>
+
+        <form method="POST" class="ingredient-form">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="ingredient-field full-width">
+                <label>Ingredient Name</label>
+                <input
+                    type="text"
+                    name="ingredient_name"
+                    placeholder="Example: Vegetable Oil"
+                    required
+                >
+            </div>
+
+            <div class="ingredient-field">
+                <label>Additive Code</label>
+                <input
+                    type="text"
+                    name="additive_code"
+                    placeholder="Example: E322"
+                >
+            </div>
+
+            <div class="ingredient-field">
+                <label>Ingredient Category</label>
+                <select name="category_id">
+                    <option value="">Select Category</option>
+
+                    {% for category in categories %}
+                    <option value="{{ category.category_id }}">
+                        {{ category.category_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="ingredient-field full-width">
+                <label>Risk Classification</label>
+                <select name="risk_id">
+                    <option value="">Select Classification</option>
+
+                    {% for risk in risks %}
+                    <option value="{{ risk.risk_id }}">
+                        {{ risk.classification_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="ingredient-field full-width">
+                <label>Description</label>
+                <textarea
+                    name="description"
+                    placeholder="Describe the ingredient"
+                ></textarea>
+            </div>
+
+            <div class="ingredient-field full-width">
+                <label>Food Purpose</label>
+                <textarea
+                    name="food_purpose"
+                    placeholder="Explain its purpose in food products"
+                ></textarea>
+            </div>
+
+            <div class="ingredient-field full-width">
+                <label>Health Concerns</label>
+                <textarea
+                    name="health_concerns"
+                    placeholder="Enter documented health concerns, if any"
+                ></textarea>
+            </div>
+
+            <div class="ingredient-field full-width">
+                <label>Regulatory Information</label>
+                <textarea
+                    name="regulatory_information"
+                    placeholder="Enter relevant regulatory information"
+                ></textarea>
+            </div>
+
+            <div class="ingredient-actions">
+
+                <button type="submit" class="ingredient-save">
+                    Save Ingredient
+                </button>
+
+                <a
+                    href="{{ url_for('admin.ingredients') }}"
+                    class="ingredient-cancel"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

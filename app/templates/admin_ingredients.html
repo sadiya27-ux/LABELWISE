@@ -1,0 +1,526 @@
+{% extends "base.html" %}
+
+{% block title %}Ingredient Management{% endblock %}
+
+{% block content %}
+
+<style>
+    .ingredient-management {
+        width: 100%;
+        max-width: 1250px;
+        margin: 30px auto;
+        padding: 0 20px;
+        color: #26364a;
+        box-sizing: border-box;
+    }
+
+    .ingredient-management *,
+    .ingredient-management *::before,
+    .ingredient-management *::after {
+        box-sizing: border-box;
+    }
+
+    .ingredient-header {
+        margin-bottom: 22px;
+    }
+
+    .ingredient-header h1 {
+        color: #173b70;
+        font-size: 29px;
+        font-weight: 700;
+        margin: 0 0 8px;
+    }
+
+    .ingredient-header p {
+        color: #68778b;
+        font-size: 15px;
+        margin: 0;
+    }
+
+    /* TOP ACTIONS */
+
+    .ingredient-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .ingredient-toolbar a {
+        display: inline-block;
+        padding: 11px 18px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .add-ingredient-btn {
+        background: #245da8;
+        color: #ffffff;
+    }
+
+    .back-dashboard-btn {
+        background: #edf4fc;
+        color: #245da8;
+        border: 1px solid #d8e5f5;
+    }
+
+    /* DESKTOP TABLE */
+
+    .ingredient-table-card {
+        width: 100%;
+        background: #ffffff;
+        border: 1px solid #e3eaf3;
+        border-radius: 12px;
+        padding: 15px;
+        box-shadow: 0 4px 18px rgba(20, 40, 80, 0.06);
+        overflow-x: auto;
+    }
+
+    .ingredient-table {
+        width: 100%;
+        min-width: 850px;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .ingredient-table th {
+        background: #edf4fc;
+        color: #173b70;
+        padding: 15px 13px;
+        text-align: left;
+        font-weight: 700;
+        border-bottom: 1px solid #dce6f2;
+        white-space: nowrap;
+    }
+
+    .ingredient-table td {
+        padding: 13px;
+        color: #46566b;
+        border-bottom: 1px solid #edf0f5;
+        vertical-align: middle;
+    }
+
+    .ingredient-table tbody tr:hover {
+        background: #f7faff;
+    }
+
+    .ingredient-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .ingredient-table tbody td:nth-child(2) {
+        color: #263b57;
+        font-weight: 600;
+    }
+
+    .ingredient-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .ingredient-edit-btn {
+        display: inline-block;
+        padding: 7px 13px;
+        background: #edf4fc;
+        color: #245da8;
+        border: 1px solid #d8e5f5;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .ingredient-delete-form {
+        width: auto;
+        margin: 0;
+    }
+
+    .ingredient-delete-btn {
+        padding: 7px 13px;
+        background: #ffffff;
+        color: #c04444;
+        border: 1px solid #edcccc;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    /* MOBILE CARDS */
+
+    .ingredient-mobile-list {
+        display: none;
+    }
+
+    .ingredient-mobile-card {
+        width: 100%;
+        min-width: 0;
+        background: #ffffff;
+        border: 1px solid #e3eaf3;
+        border-radius: 12px;
+        padding: 17px;
+        margin-bottom: 15px;
+        box-shadow: 0 3px 12px rgba(20, 40, 80, 0.05);
+    }
+
+    .ingredient-mobile-name {
+        color: #173b70;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        padding-bottom: 12px;
+        margin-bottom: 7px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .ingredient-mobile-info {
+        display: grid;
+        grid-template-columns: minmax(105px, 40%) minmax(0, 1fr);
+        align-items: start;
+        gap: 10px;
+        padding: 11px 0;
+        border-bottom: 1px solid #f0f2f6;
+        font-size: 13px;
+    }
+
+    .ingredient-mobile-label {
+        color: #68778b;
+        line-height: 1.5;
+    }
+
+    .ingredient-mobile-value {
+        color: #263b57;
+        font-weight: 600;
+        text-align: right;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+        min-width: 0;
+    }
+
+    /* MOBILE ACTION BUTTONS */
+
+    .ingredient-mobile-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        width: 100%;
+        margin-top: 16px;
+    }
+
+    .ingredient-mobile-actions a,
+    .ingredient-mobile-actions button {
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 9px 5px;
+        text-align: center;
+        white-space: nowrap;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .ingredient-mobile-actions a {
+        background: #edf4fc;
+        color: #245da8;
+        border: 1px solid #d8e5f5;
+    }
+
+    .ingredient-mobile-actions form {
+        display: block;
+        width: 100% !important;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+    }
+
+    .ingredient-mobile-actions button {
+        background: #ffffff;
+        color: #c04444;
+        border: 1px solid #edcccc;
+    }
+
+    /* EMPTY STATE */
+
+    .ingredient-empty {
+        background: #ffffff;
+        padding: 30px;
+        text-align: center;
+        border: 1px solid #e3eaf3;
+        border-radius: 12px;
+        color: #68778b;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 650px) {
+        .ingredient-management {
+            width: 100%;
+            max-width: 100%;
+            padding: 0 12px;
+            margin: 22px auto;
+        }
+
+        .ingredient-header {
+            margin-bottom: 18px;
+        }
+
+        .ingredient-header h1 {
+            font-size: 24px;
+        }
+
+        .ingredient-header p {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .ingredient-toolbar {
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .ingredient-toolbar a {
+            display: block;
+            width: 100%;
+            padding: 12px;
+        }
+
+        .ingredient-table-card {
+            display: none;
+        }
+
+        .ingredient-mobile-list {
+            display: block;
+            width: 100%;
+            min-width: 0;
+        }
+    }
+
+    @media (max-width: 360px) {
+        .ingredient-management {
+            padding: 0 9px;
+        }
+
+        .ingredient-mobile-card {
+            padding: 13px;
+        }
+
+        .ingredient-mobile-info {
+            grid-template-columns: minmax(90px, 38%) minmax(0, 1fr);
+            gap: 7px;
+            font-size: 12px;
+        }
+
+        .ingredient-mobile-actions {
+            gap: 7px;
+        }
+    }
+</style>
+
+<div class="ingredient-management">
+
+    <div class="ingredient-header">
+        <h1>Ingredient Management</h1>
+        <p>Manage the food ingredient database.</p>
+    </div>
+
+    <div class="ingredient-toolbar">
+
+        <a href="{{ url_for('admin.add_ingredient') }}"
+           class="add-ingredient-btn">
+            + Add New Ingredient
+        </a>
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="back-dashboard-btn">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    {% if ingredients %}
+
+    <!-- DESKTOP TABLE -->
+
+    <div class="ingredient-table-card">
+
+        <table class="ingredient-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Ingredient</th>
+                    <th>Additive Code</th>
+                    <th>Category</th>
+                    <th>Risk Classification</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for ingredient in ingredients %}
+                <tr>
+                    <td>{{ ingredient.ingredient_id }}</td>
+
+                    <td>{{ ingredient.ingredient_name }}</td>
+
+                    <td>{{ ingredient.additive_code or 'N/A' }}</td>
+
+                    <td>
+                        {% if ingredient.category %}
+                            {{ ingredient.category.category_name }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if ingredient.risk_classification %}
+                            {{ ingredient.risk_classification.classification_name }}
+                        {% else %}
+                            Not classified
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="ingredient-actions">
+
+                            <a href="{{ url_for(
+                                'admin.edit_ingredient',
+                                ingredient_id=ingredient.ingredient_id
+                            ) }}" class="ingredient-edit-btn">
+                                Edit
+                            </a>
+
+                            <form method="POST"
+                                  class="ingredient-delete-form"
+                                  action="{{ url_for(
+                                      'admin.delete_ingredient',
+                                      ingredient_id=ingredient.ingredient_id
+                                  ) }}"
+                                  onsubmit="return confirm('Are you sure you want to delete this ingredient?');">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button type="submit"
+                                        class="ingredient-delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- MOBILE CARDS -->
+
+    <div class="ingredient-mobile-list">
+
+        {% for ingredient in ingredients %}
+
+        <div class="ingredient-mobile-card">
+
+            <div class="ingredient-mobile-name">
+                {{ ingredient.ingredient_name }}
+            </div>
+
+            <div class="ingredient-mobile-info">
+                <span class="ingredient-mobile-label">ID</span>
+                <span class="ingredient-mobile-value">
+                    {{ ingredient.ingredient_id }}
+                </span>
+            </div>
+
+            <div class="ingredient-mobile-info">
+                <span class="ingredient-mobile-label">Additive Code</span>
+                <span class="ingredient-mobile-value">
+                    {{ ingredient.additive_code or 'N/A' }}
+                </span>
+            </div>
+
+            <div class="ingredient-mobile-info">
+                <span class="ingredient-mobile-label">Category</span>
+                <span class="ingredient-mobile-value">
+                    {% if ingredient.category %}
+                        {{ ingredient.category.category_name }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="ingredient-mobile-info">
+                <span class="ingredient-mobile-label">Risk Classification</span>
+                <span class="ingredient-mobile-value">
+                    {% if ingredient.risk_classification %}
+                        {{ ingredient.risk_classification.classification_name }}
+                    {% else %}
+                        Not classified
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="ingredient-mobile-actions">
+
+                <a href="{{ url_for(
+                    'admin.edit_ingredient',
+                    ingredient_id=ingredient.ingredient_id
+                ) }}">
+                    Edit
+                </a>
+
+                <form method="POST"
+                      action="{{ url_for(
+                          'admin.delete_ingredient',
+                          ingredient_id=ingredient.ingredient_id
+                      ) }}"
+                      onsubmit="return confirm('Are you sure you want to delete this ingredient?');">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit">
+                        Delete
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="ingredient-empty">
+        No ingredients found.
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,193 @@
+
+{% extends "base.html" %}
+
+{% block title %}Compare Products{% endblock %}
+
+{% block content %}
+
+<style>
+    .compare-page {
+        min-height: 80vh;
+        padding: 35px 15px;
+        background: linear-gradient(135deg, #fdf2f8, #eff6ff, #f5f3ff);
+    }
+
+    .compare-wrapper {
+        max-width: 750px;
+        margin: auto;
+    }
+
+    .compare-card {
+        background: white;
+        padding: 28px;
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 8px 25px rgba(55,45,90,0.06);
+    }
+
+    .compare-card h1 {
+        color: #263b5c;
+    }
+
+    .compare-card p {
+        color: #64748b;
+        line-height: 1.7;
+    }
+
+    .compare-field {
+        margin-top: 22px;
+    }
+
+    .compare-field label {
+        display: block;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 9px;
+    }
+
+    .compare-field select {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        background: white;
+        font-size: 14px;
+    }
+
+    .compare-button {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        margin-top: 28px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 9px;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .compare-button:hover {
+        background: #1d4ed8;
+    }
+
+    .compare-note {
+        margin-top: 20px;
+        padding: 14px;
+        background: #eff6ff;
+        border-radius: 9px;
+        color: #31558a;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+</style>
+
+<div class="compare-page">
+
+    <div class="compare-wrapper">
+
+        <div class="compare-card">
+
+            <h1>Compare Products</h1>
+
+            <p>
+                Select two products from your saved products
+                to compare their ingredients and nutrition information.
+            </p>
+
+            <form
+                method="POST"
+                action="{{ url_for('products.compare_products') }}"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="compare-field">
+
+                    <label for="product_a">
+                        Select First Product
+                    </label>
+
+                    <select
+                        id="product_a"
+                        name="product_a"
+                        required
+                    >
+
+                        <option value="">
+                            Choose first product
+                        </option>
+
+                        {% for product in saved_products %}
+
+                            <option value="{{ product.product_id }}">
+                                {{ product.product_name }}
+                                - ID {{ product.product_id }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="compare-field">
+
+                    <label for="product_b">
+                        Select Second Product
+                    </label>
+
+                    <select
+                        id="product_b"
+                        name="product_b"
+                        required
+                    >
+
+                        <option value="">
+                            Choose second product
+                        </option>
+
+                        {% for product in saved_products %}
+
+                            <option value="{{ product.product_id }}">
+                                {{ product.product_name }}
+                                - ID {{ product.product_id }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <button type="submit" class="compare-button">
+                    Compare Selected Products
+                </button>
+
+            </form>
+
+
+            <div class="compare-note">
+                <strong>Comparison information:</strong>
+
+                Nutrition values will be normalized to per 100 g
+                when the saved measurement basis and serving size
+                allow a valid conversion.
+
+                Missing values will be displayed as unavailable.
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

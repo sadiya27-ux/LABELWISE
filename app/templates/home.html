@@ -1,0 +1,61 @@
+
+{% extends "base.html" %}
+
+{% block title %}LabelWise{% endblock %}
+
+{% block content %}
+
+<div class="card home-card">
+
+    <h1>LabelWise</h1>
+
+    <p>
+        Analyze food product ingredients, identify potential allergens
+        and understand ingredient risk information.
+    </p>
+
+    {% if current_user.is_authenticated %}
+
+        <h3>Welcome, {{ current_user.name }}!</h3>
+
+        <p>Your role: {{ current_user.role }}</p>
+
+        {% if current_user.role == "admin" %}
+
+            <a href="{{ url_for('admin.dashboard') }}" class="btn">
+                Admin Dashboard
+            </a>
+
+        {% else %}
+
+            <a href="{{ url_for('analyzer.upload') }}" class="btn">
+                Analyze Food Product
+            </a>
+
+            <a href="{{ url_for('products.index') }}" class="btn">
+                Product Recommendation Assistant
+            </a>
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="home-auth-actions">
+
+            <a href="{{ url_for('auth.register') }}"
+               class="btn home-register-btn">
+                Create Account
+            </a>
+
+            <a href="{{ url_for('auth.login') }}"
+               class="btn home-login-btn">
+                Login
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

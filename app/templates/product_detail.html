@@ -1,0 +1,458 @@
+﻿
+{% extends "base.html" %}
+
+{% block title %}Product Details{% endblock %}
+
+{% block content %}
+
+<style>
+    .detail-page {
+        min-height: 85vh;
+        padding: 35px 15px;
+        background: linear-gradient(135deg, #fdf2f8, #eff6ff, #f5f3ff);
+    }
+
+    .detail-wrapper {
+        max-width: 850px;
+        margin: auto;
+    }
+
+    .detail-card {
+        background: white;
+        border-radius: 18px;
+        padding: 25px;
+        margin-bottom: 22px;
+        border: 1px solid #eeeaf5;
+        box-shadow: 0 8px 25px rgba(55,45,90,0.06);
+    }
+
+    .detail-card h2 {
+        color: #302c45;
+        margin-top: 0;
+    }
+
+    .detail-card p {
+        color: #77738d;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .nutrition-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid #eeeaf5;
+    }
+
+    .nutrition-row:last-child {
+        border-bottom: none;
+    }
+
+    .missing-value {
+        color: #946016;
+        font-weight: normal;
+    }
+
+    .empty-message {
+        background: #fff8e8;
+        border: 1px solid #f4e2b7;
+        padding: 16px;
+        border-radius: 10px;
+        color: #765b27;
+        line-height: 1.6;
+    }
+
+    .manual-review-warning {
+        background: #fff8e8;
+        border: 1px solid #f4d28c;
+        padding: 16px;
+        border-radius: 10px;
+        color: #765b27;
+        line-height: 1.6;
+        margin-top: 16px;
+        margin-bottom: 18px;
+    }
+
+    .manual-review-warning strong {
+        color: #80520d;
+    }
+
+    .manual-review-warning ul {
+        margin-bottom: 0;
+        padding-left: 22px;
+    }
+
+    .back-button {
+        display: inline-block;
+        padding: 12px 20px;
+        border-radius: 10px;
+        background: #2563eb;
+        color: white;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .basis-info {
+        background: #eff6ff;
+        padding: 12px;
+        border-radius: 9px;
+        color: #31558a;
+        font-size: 13px;
+    }
+
+    /* DIETARY PREFERENCE CHECK */
+
+    .preference-card {
+        background: #f8faff;
+        border: 1px solid #dbeafe;
+        padding: 17px;
+        border-radius: 11px;
+        margin-top: 15px;
+    }
+
+    .preference-card strong {
+        color: #263b5c;
+    }
+
+    .preference-match {
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+        color: #9f1239;
+        padding: 13px;
+        border-radius: 9px;
+        margin: 12px 0;
+    }
+
+    .preference-no-match {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+        padding: 13px;
+        border-radius: 9px;
+        margin: 12px 0;
+    }
+
+    .preference-link {
+        display: inline-block;
+        margin-top: 10px;
+        color: #2563eb;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .preference-link:hover {
+        text-decoration: underline;
+    }
+
+    .preference-note {
+        font-size: 12px;
+        color: #64748b !important;
+        line-height: 1.6;
+        margin-top: 18px;
+    }
+
+    @media(max-width: 600px) {
+        .detail-card {
+            padding: 18px;
+        }
+
+        .nutrition-row {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+
+<div class="detail-page">
+
+<div class="detail-wrapper">
+
+    <h1>Product Details</h1>
+
+
+    <!-- PRODUCT INFORMATION -->
+
+    <div class="detail-card">
+
+        <h2>{{ product.product_name }}</h2>
+
+        <p>
+            <strong>Manufacturer:</strong>
+            {{ product.manufacturer or "Not provided" }}
+        </p>
+
+        <p>
+            <strong>Barcode:</strong>
+            {{ product.barcode or "Not provided" }}
+        </p>
+
+        <h3>Ingredient Information</h3>
+
+        <p>
+            {{ product.ingredients_text or "No ingredient information saved." }}
+        </p>
+
+    </div>
+
+
+    <!-- DIETARY PREFERENCE CHECK -->
+
+    <div class="detail-card">
+
+        <h2>Dietary Preference Check</h2>
+
+        {% if dietary_profile %}
+
+            <p>
+                Your saved dietary preferences are checked
+                against this product's extracted ingredient text.
+            </p>
+
+            {% if dietary_profile.dietary_considerations %}
+
+                <div class="preference-card">
+                    <strong>Dietary Considerations</strong>
+                    <p>{{ dietary_profile.dietary_considerations }}</p>
+                </div>
+
+            {% endif %}
+
+            {% if dietary_profile.food_preferences %}
+
+                <div class="preference-card">
+                    <strong>Food Preferences</strong>
+                    <p>{{ dietary_profile.food_preferences }}</p>
+                </div>
+
+            {% endif %}
+
+            {% if dietary_profile.excluded_ingredients %}
+
+                <div class="preference-card">
+                    <strong>Your Excluded Ingredients</strong>
+                    <p>{{ dietary_profile.excluded_ingredients }}</p>
+                </div>
+
+                {% if matched_excluded_ingredients %}
+
+                    <div class="preference-match">
+                        <strong>Matching ingredient terms found</strong>
+                        <ul>
+                            {% for ingredient in matched_excluded_ingredients %}
+                                <li>{{ ingredient }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                {% else %}
+
+                    <div class="preference-no-match">
+                        <strong>No exact text matches found.</strong>
+                        <p>
+                            None of your saved excluded-ingredient
+                            terms were found in the extracted ingredient text.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+                {% if unmatched_excluded_ingredients %}
+
+                    <div class="preference-card">
+                        <strong>Excluded terms not found in extracted text</strong>
+                        <ul>
+                            {% for ingredient in unmatched_excluded_ingredients %}
+                                <li>{{ ingredient }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                {% endif %}
+
+            {% else %}
+
+                <p>
+                    You have not entered any excluded ingredients
+                    in your dietary profile.
+                </p>
+
+            {% endif %}
+
+            <a
+                href="{{ url_for('user.dietary_profile') }}"
+                class="preference-link"
+            >
+                Edit My Dietary Profile
+            </a>
+
+            <p class="preference-note">
+                Important: This is a basic text-matching feature.
+                OCR errors, alternative ingredient names and incomplete
+                labels may affect results. No text match does not prove
+                an ingredient is absent. Always verify the original
+                product packaging.
+            </p>
+
+        {% else %}
+
+            <div class="empty-message">
+                No consented dietary profile is available
+                for your account.
+                <br>
+                Create a profile to check products against
+                your saved ingredient preferences.
+                <br>
+                <a
+                    href="{{ url_for('user.dietary_profile') }}"
+                    class="preference-link"
+                >
+                    Create Dietary Profile
+                </a>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- CONFIRMED NUTRITION INFORMATION -->
+
+    <div class="detail-card">
+
+        <h2>Confirmed Nutrition Information</h2>
+
+        {% if nutrition %}
+
+            <div class="basis-info">
+
+                <strong>Measurement basis:</strong>
+
+                {% if nutrition.basis == "per_100g" %}
+                    Per 100 g
+                {% elif nutrition.basis == "per_serving" %}
+                    Per serving
+                {% else %}
+                    Not specified
+                {% endif %}
+
+                {% if nutrition.serving_size_g %}
+                    <br>
+                    <strong>Serving size:</strong>
+                    {{ nutrition.serving_size_g }} g
+                {% endif %}
+
+            </div>
+
+
+            <!-- NUTRITION VALIDATION WARNINGS -->
+
+            {% if nutrition.validation and not nutrition.validation.complete %}
+
+                <div class="manual-review-warning">
+
+                    {% if nutrition.validation.missing_fields %}
+
+                        <strong>Incomplete Nutrition Information</strong>
+
+                        <p>
+                            Some nutrition values are missing.
+                            The information below may not represent
+                            the complete nutritional profile.
+                        </p>
+
+                        <strong>Missing fields:</strong>
+
+                        <ul>
+                            {% for field in nutrition.validation.missing_fields %}
+                                <li>{{ field.replace("_", " ") | title }}</li>
+                            {% endfor %}
+                        </ul>
+
+                    {% endif %}
+
+
+                    {% if nutrition.warnings %}
+
+                        <p>
+                            <strong>Values Requiring Verification</strong>
+                        </p>
+
+                        <ul>
+                            {% for warning in nutrition.warnings %}
+                                <li>{{ warning }}</li>
+                            {% endfor %}
+                        </ul>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+
+            {% set nutrient_labels = [
+                ("energy_kcal", "Energy", "kcal"),
+                ("carbohydrates_g", "Carbohydrates", "g"),
+                ("total_sugars_g", "Total sugars", "g"),
+                ("added_sugars_g", "Added sugars", "g"),
+                ("protein_g", "Protein", "g"),
+                ("total_fat_g", "Total fat", "g"),
+                ("saturated_fat_g", "Saturated fat", "g"),
+                ("trans_fat_g", "Trans fat", "g"),
+                ("sodium_mg", "Sodium", "mg")
+            ] %}
+
+
+            {% for field, label, unit in nutrient_labels %}
+
+                <div class="nutrition-row">
+
+                    <span>{{ label }}</span>
+
+                    {% if nutrition.get(field) is not none %}
+
+                        <strong>
+                            {{ nutrition.get(field) }} {{ unit }}
+                        </strong>
+
+                    {% else %}
+
+                        <span class="missing-value">
+                            Not provided
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+
+            <p>
+                <strong>Review status:</strong>
+                {{ nutrition.extraction_status or "Saved — review status unavailable" }}
+            </p>
+
+        {% else %}
+
+            <div class="empty-message">
+                Nutrition information has not been confirmed yet.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- NAVIGATION -->
+
+    <a href="{{ url_for('products.index') }}" class="back-button">
+        Analyze Another Product
+    </a>
+
+
+</div>
+</div>
+
+{% endblock %}

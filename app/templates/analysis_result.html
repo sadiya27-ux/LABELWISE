@@ -1,0 +1,611 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analysis Results | LabelWise{% endblock %}
+
+{% block content %}
+
+<style>
+    body:has(.analysis-report-page) {
+        background-image:
+            linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.55)),
+            url("https://images.unsplash.com/photo-1542838132-92c53300491e");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+
+    .analysis-report-page {
+        width: 100%;
+        min-height: 100vh;
+        padding: 35px 18px;
+        box-sizing: border-box;
+    }
+
+    .report-shell {
+        max-width: 1050px;
+        margin: 0 auto;
+        padding: 35px;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        border-radius: 18px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .report-header {
+        text-align: center;
+        padding: 10px 0 25px;
+    }
+
+    .report-header h2 {
+        color: #173b68;
+        font-size: 29px;
+        margin-bottom: 10px;
+    }
+
+    .report-product {
+        color: #52677e;
+        font-size: 19px;
+        margin: 8px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .generated-date {
+        color: #778397;
+        font-size: 13px;
+    }
+
+    .report-section {
+        margin-top: 28px;
+    }
+
+    .report-section > h3 {
+        color: #173b68;
+        font-size: 21px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #dce8f5;
+        margin-bottom: 18px;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin: 20px 0;
+    }
+
+    .summary-item {
+        background: #f0f6fd;
+        border: 1px solid #d8e7f7;
+        border-radius: 13px;
+        padding: 22px 12px;
+        text-align: center;
+    }
+
+    .summary-item h4 {
+        color: #2468a8;
+        font-size: 30px;
+        margin: 0 0 8px;
+    }
+
+    .summary-item p {
+        color: #52677e;
+        font-size: 13px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .ingredient-text {
+        background: #f7f9fc;
+        border-left: 4px solid #4285c5;
+        border-radius: 8px;
+        padding: 18px;
+        color: #34445a;
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .ingredient-result {
+        background: #ffffff;
+        border: 1px solid #dce5ef;
+        border-radius: 12px;
+        padding: 22px;
+        margin: 18px 0;
+        box-shadow: 0 3px 12px rgba(30, 60, 90, 0.06);
+        overflow-wrap: anywhere;
+    }
+
+    .ingredient-result h4 {
+        color: #1e568b;
+        font-size: 19px;
+        margin: 0 0 15px;
+    }
+
+    .ingredient-result h5 {
+        color: #285b89;
+        font-size: 15px;
+        margin: 20px 0 10px;
+    }
+
+    .ingredient-result p,
+    .ingredient-result li {
+        color: #465568;
+        line-height: 1.7;
+        font-size: 14px;
+    }
+
+    .ingredient-result ul {
+        padding-left: 22px;
+    }
+
+    .ingredient-result hr {
+        border: 0;
+        border-top: 1px solid #e6ebf1;
+        margin: 18px 0;
+    }
+
+    .subingredient-result {
+        margin: 18px 0 5px 22px;
+        background: #f8fbff;
+        border-left: 4px solid #9bbddd;
+    }
+
+    .result-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 15px 0;
+        border-radius: 9px;
+        overflow: hidden;
+    }
+
+    .result-table th {
+        background: #eaf2fb;
+        color: #214d79;
+        text-align: left;
+        padding: 13px;
+    }
+
+    .result-table td {
+        padding: 13px;
+        border-bottom: 1px solid #e5ebf2;
+        color: #465568;
+    }
+
+    .result-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .disclaimer {
+        background: #fff8e9;
+        border-left: 4px solid #e5ad45;
+        border-radius: 7px;
+        padding: 14px 17px;
+        color: #725b32;
+        font-size: 13px;
+        line-height: 1.7;
+        margin: 18px 0;
+    }
+
+    .ingredient-result a {
+        color: #2878c7;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .ingredient-result a:hover {
+        text-decoration: underline;
+    }
+
+    .report-actions {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 32px 0 25px;
+    }
+
+    .report-actions .btn {
+        display: inline-block;
+        padding: 12px 20px;
+        border-radius: 8px;
+        background: #2878c7;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: center;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .report-actions .btn:hover {
+        background: #1d5f9e;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 700px) {
+        .analysis-report-page {
+            padding: 15px 8px;
+        }
+
+        .report-shell {
+            padding: 20px 15px;
+        }
+
+        .summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .report-header h2 {
+            font-size: 23px;
+        }
+
+        .subingredient-result {
+            margin-left: 8px;
+        }
+
+        .report-actions {
+            flex-direction: column;
+        }
+
+        .report-actions .btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+{% macro render_ingredient_details(item) %}
+
+    <h4>{{ item.ingredient_name|title }}</h4>
+
+    {% if item.identification_status == "identified" %}
+        <p>
+            <strong>Identification:</strong>
+            Matched in ingredient database.
+        </p>
+
+        <p>
+            <strong>Database Record Status:</strong>
+            {{ item.data_status_label or "Not recorded" }}
+        </p>
+    {% else %}
+        <p>
+            <strong>Identification:</strong>
+            Not identified in the current ingredient database.
+        </p>
+
+        <p>
+            This ingredient could not be matched to an existing
+            database record. Its identity and properties have
+            not been verified by LabelWise.
+        </p>
+    {% endif %}
+
+    {% if item.category %}
+        <p>
+            <strong>Category:</strong>
+            {{ item.category }}
+        </p>
+    {% endif %}
+
+    {% if item.description %}
+        <h5>About This Ingredient</h5>
+        <p>{{ item.description }}</p>
+    {% endif %}
+
+    {% if item.food_purpose %}
+        <h5>Why Is It Used in Food?</h5>
+        <p>{{ item.food_purpose }}</p>
+    {% endif %}
+
+    <hr>
+
+    <h5>Database Allergen Information</h5>
+
+    {% if item.allergens %}
+        <ul>
+            {% for allergen in item.allergens %}
+                <li>
+                    {{ allergen.allergen_name }}
+                    ({{ allergen.relationship_type }})
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>
+            No allergen associations are recorded for this
+            ingredient in the current database.
+            This does not confirm that the ingredient is allergen-free.
+        </p>
+    {% endif %}
+
+    <h5>Risk Classification</h5>
+
+    {% if item.risk_classification %}
+        <p>
+            <strong>
+                {{ item.risk_classification.classification_name }}
+            </strong>
+        </p>
+
+        {% if item.risk_classification.description %}
+            <p>{{ item.risk_classification.description }}</p>
+        {% endif %}
+
+        {% if item.risk_classification.criteria %}
+            <p>
+                <strong>Classification Criteria:</strong>
+                {{ item.risk_classification.criteria }}
+            </p>
+        {% endif %}
+    {% else %}
+        <p>
+            <strong>Not assessed.</strong>
+            No risk classification is recorded for this ingredient.
+        </p>
+    {% endif %}
+
+    {% if item.health_concerns %}
+        <h5>Health Information</h5>
+        <p>{{ item.health_concerns }}</p>
+    {% endif %}
+
+    {% if item.regulatory_information %}
+        <h5>Regulatory Information</h5>
+        <p>{{ item.regulatory_information }}</p>
+    {% endif %}
+
+    {% if item.references %}
+        <h5>References</h5>
+        <ul>
+            {% for reference in item.references %}
+                <li>
+                    <strong>{{ reference.source_name }}</strong>:
+                    {{ reference.title }}
+
+                    {% if reference.jurisdiction %}
+                        ({{ reference.jurisdiction }})
+                    {% endif %}
+
+                    {% if reference.source_url %}
+                        <br>
+                        <a
+                            href="{{ reference.source_url }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            View Source
+                        </a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>
+            <strong>References:</strong>
+            No references available in the database.
+        </p>
+    {% endif %}
+
+{% endmacro %}
+
+
+<div class="analysis-report-page">
+
+    <div class="report-shell">
+
+        <div class="report-header">
+            <h2>Food Ingredient Analysis Report</h2>
+
+            <h3 class="report-product">
+                {{ report.product_name or "Product name not provided" }}
+            </h3>
+
+            <p class="generated-date">
+                Generated: {{ report.generated_at }}
+            </p>
+        </div>
+
+        <section class="report-section">
+            <h3>Ingredient Summary</h3>
+
+            <div class="summary-grid">
+
+                <div class="summary-item">
+                    <h4>{{ report.summary.total_ingredients }}</h4>
+                    <p>Total Ingredients</p>
+                </div>
+
+                <div class="summary-item">
+                    <h4>{{ report.summary.identified_ingredients }}</h4>
+                    <p>Matched in Database</p>
+                </div>
+
+                <div class="summary-item">
+                    <h4>{{ report.summary.unidentified_ingredients }}</h4>
+                    <p>Not Identified</p>
+                </div>
+
+                <div class="summary-item">
+                    <h4>{{ report.summary.total_detected_allergens }}</h4>
+                    <p>Unique Allergens</p>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="report-section">
+            <h3>Extracted Ingredient Text</h3>
+
+            <div class="ingredient-text">
+                {{ results.ingredient_text }}
+            </div>
+        </section>
+
+        <section class="report-section">
+            <h3>Allergen Declarations from Product Label</h3>
+
+            <p>
+                The following information was extracted directly from
+                the product label using OCR.
+            </p>
+
+            <div class="ingredient-result">
+
+                <h5>Contains</h5>
+
+                {% if allergen_declarations.contains %}
+                    <p>{{ allergen_declarations.contains }}</p>
+                {% else %}
+                    <p>No "Contains" declaration was identified on the label.</p>
+                {% endif %}
+
+                <hr>
+
+                <h5>May Contain</h5>
+
+                {% if allergen_declarations.may_contain %}
+                    <p>{{ allergen_declarations.may_contain }}</p>
+                {% else %}
+                    <p>No "May Contain" declaration was identified on the label.</p>
+                {% endif %}
+
+            </div>
+
+            <p class="disclaimer">
+                <strong>Important:</strong>
+                These declarations are extracted from the product label.
+                OCR may misread text, so verify the original packaging.
+                The absence of a declaration does not mean that a product
+                is allergen-free.
+            </p>
+        </section>
+
+        <section class="report-section">
+            <h3>Database Allergen Summary</h3>
+
+            {% if report.allergen_summary %}
+
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th>Allergen</th>
+                            <th>Occurrences</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for allergen, count in report.allergen_summary.items() %}
+                            <tr>
+                                <td>{{ allergen }}</td>
+                                <td>{{ count }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            {% else %}
+
+                <p>
+                    No allergen associations are recorded in the current
+                    database for the analyzed ingredients.
+                </p>
+
+            {% endif %}
+
+            <p class="disclaimer">
+                Database allergen associations are based on available records.
+                Missing associations do not confirm that an ingredient or product
+                is allergen-free. Check the original product label.
+            </p>
+        </section>
+
+        <section class="report-section">
+            <h3>Individual Ingredient Analysis</h3>
+
+            {% for item in report.ingredient_details %}
+
+                {% if not item.parent_ingredient %}
+
+                    <div class="ingredient-result">
+
+                        {% if item.is_parent_ingredient %}
+
+                            <p><strong>Parent Ingredient</strong></p>
+
+                            {{ render_ingredient_details(item) }}
+
+                            {% for child in report.ingredient_details %}
+
+                                {% if child.parent_ingredient == item.ingredient_name %}
+
+                                    <div class="ingredient-result subingredient-result">
+
+                                        <h5>
+                                            Subingredient:
+                                            {{ child.ingredient_name|title }}
+                                        </h5>
+
+                                        {{ render_ingredient_details(child) }}
+
+                                    </div>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            {{ render_ingredient_details(item) }}
+
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+        </section>
+
+        <div class="report-actions">
+
+            <a
+                href="{{ url_for('analyzer.download_report', filename=pdf_filename) }}"
+                class="btn"
+            >
+                Download PDF Report
+            </a>
+
+            <a
+                href="{{ url_for('analyzer.upload') }}"
+                class="btn"
+            >
+                Analyze Another Product
+            </a>
+
+            <a
+                href="{{ url_for('auth.home') }}"
+                class="btn"
+            >
+                Back to Home
+            </a>
+
+        </div>
+
+        <p class="disclaimer">
+            <strong>Disclaimer:</strong>
+            LabelWise matches extracted ingredient names against its
+            available ingredient database. A database match does not
+            guarantee that every detail has been independently verified.
+            Results also depend on OCR accuracy and database completeness.
+            Missing information does not establish that an ingredient
+            is safe or allergen-free. Always verify allergen information
+            using the original product packaging.
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}

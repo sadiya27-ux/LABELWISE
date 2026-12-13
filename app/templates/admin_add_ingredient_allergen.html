@@ -1,0 +1,246 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.mapping-page {
+    max-width: 760px;
+    margin: 40px auto;
+    padding: 0 20px;
+    color: #26364a;
+}
+
+.mapping-card {
+    background: #ffffff;
+    padding: 32px;
+    border: 1px solid #e3eaf3;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(20, 40, 80, 0.07);
+}
+
+.mapping-heading {
+    margin-bottom: 28px;
+}
+
+.mapping-heading h1 {
+    color: #173b70;
+    font-size: 27px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.mapping-heading p {
+    color: #68778b;
+    font-size: 14px;
+    margin: 0;
+}
+
+.mapping-form .mapping-field {
+    margin-bottom: 22px;
+}
+
+.mapping-form label {
+    display: block;
+    color: #263b57;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.mapping-form select {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 13px;
+    background: #ffffff;
+    color: #34445a;
+    border: 1px solid #d5dfeb;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.mapping-form select:focus {
+    border-color: #3976bd;
+    box-shadow: 0 0 0 3px rgba(57, 118, 189, 0.12);
+}
+
+.mapping-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.mapping-submit {
+    padding: 12px 21px;
+    background: #245da8;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.mapping-submit:hover {
+    background: #19477f;
+}
+
+.mapping-cancel {
+    display: inline-block;
+    padding: 11px 20px;
+    background: #edf4fc;
+    color: #245da8;
+    border: 1px solid #d8e5f5;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.mapping-cancel:hover {
+    background: #dceafa;
+}
+
+@media (max-width: 600px) {
+    .mapping-page {
+        margin: 25px auto;
+        padding: 0 12px;
+    }
+
+    .mapping-card {
+        padding: 22px 18px;
+    }
+
+    .mapping-heading h1 {
+        font-size: 23px;
+    }
+
+    .mapping-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .mapping-submit,
+    .mapping-cancel {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+
+<div class="mapping-page">
+
+    <div class="mapping-card">
+
+        <div class="mapping-heading">
+            <h1>Add Ingredient-Allergen Mapping</h1>
+            <p>Connect an ingredient with its associated allergen.</p>
+        </div>
+
+        <form method="POST" class="mapping-form">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="mapping-field">
+
+                <label for="ingredient_id">
+                    Select Ingredient
+                </label>
+
+                <select
+                    name="ingredient_id"
+                    id="ingredient_id"
+                    required
+                >
+
+                    <option value="">Choose Ingredient</option>
+
+                    {% for ingredient in ingredients %}
+
+                    <option value="{{ ingredient.ingredient_id }}">
+                        {{ ingredient.ingredient_name }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="mapping-field">
+
+                <label for="allergen_id">
+                    Select Allergen
+                </label>
+
+                <select
+                    name="allergen_id"
+                    id="allergen_id"
+                    required
+                >
+
+                    <option value="">Choose Allergen</option>
+
+                    {% for allergen in allergens %}
+
+                    <option value="{{ allergen.allergen_id }}">
+                        {{ allergen.allergen_name }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="mapping-field">
+
+                <label for="relationship_type">
+                    Relationship Type
+                </label>
+
+                <select
+                    name="relationship_type"
+                    id="relationship_type"
+                    required
+                >
+
+                    <option value="direct">Direct</option>
+                    <option value="cross">Cross</option>
+
+                </select>
+
+            </div>
+
+            <div class="mapping-actions">
+
+                <button type="submit" class="mapping-submit">
+                    Add Mapping
+                </button>
+
+                <a
+                    href="{{ url_for('admin.ingredient_allergens') }}"
+                    class="mapping-cancel"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

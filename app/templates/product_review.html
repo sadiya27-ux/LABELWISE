@@ -1,0 +1,459 @@
+﻿
+{% extends "base.html" %}
+
+{% block title %}Review Product Analysis{% endblock %}
+
+{% block content %}
+
+<style>
+    body:has(.review-page) {
+        background-image:
+            linear-gradient(
+                rgba(15, 23, 42, 0.45),
+                rgba(15, 23, 42, 0.55)
+            ),
+            url("https://images.unsplash.com/photo-1542838132-92c53300491e");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+
+    .review-page {
+        min-height: 100vh;
+        padding: 40px 18px;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    .review-wrapper {
+        max-width: 950px;
+        margin: auto;
+    }
+
+    .review-header {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+    .review-header h1 {
+        color: white;
+        font-size: 29px;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .review-header p {
+        color: white;
+        line-height: 1.7;
+        text-shadow: 0 1px 5px rgba(0, 0, 0, 0.6);
+    }
+
+    .review-card {
+        background: rgba(255, 255, 255, 0.97);
+        padding: 27px;
+        margin-bottom: 22px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.13);
+    }
+
+    .review-card h2 {
+        color: #173b68;
+        font-size: 21px;
+        margin-top: 0;
+        margin-bottom: 18px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e1ebf6;
+    }
+
+    .review-card p {
+        color: #526174;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .ingredient-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 15px 12px;
+        border-bottom: 1px solid #e9eef4;
+    }
+
+    .ingredient-item:last-child {
+        border-bottom: none;
+    }
+
+    .ingredient-item strong {
+        color: #344b64;
+        overflow-wrap: anywhere;
+    }
+
+    .ingredient-item p {
+        margin: 6px 0 0;
+        font-size: 12px;
+        color: #7a8796;
+    }
+
+    .status {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 11px;
+        border-radius: 20px;
+        background: #e8f7ee;
+        color: #267346;
+        white-space: nowrap;
+    }
+
+    .unidentified {
+        background: #fff2df;
+        color: #946016;
+    }
+
+    .nutrition-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 22px;
+    }
+
+    .nutrition-field label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #344b64;
+        margin-bottom: 8px;
+    }
+
+    .nutrition-field input,
+    .nutrition-field select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px;
+        border: 1px solid #d6e0eb;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #334155;
+        font-size: 14px;
+    }
+
+    .nutrition-field input:focus,
+    .nutrition-field select:focus {
+        outline: none;
+        border-color: #2878c7;
+        box-shadow: 0 0 0 3px rgba(40, 120, 199, 0.12);
+    }
+
+    .nutrition-field input.needs-review {
+        border: 1px solid #d69b35;
+        background: #fffaf0;
+    }
+
+    .notice {
+        background: #fff8e8;
+        border: 1px solid #f0dfb8;
+        padding: 15px;
+        border-radius: 10px;
+        color: #765b27;
+        font-size: 13px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .notice ul {
+        padding-left: 22px;
+    }
+
+    .success-notice {
+        background: #eaf8ef;
+        border: 1px solid #bce5ca;
+        color: #267346;
+        padding: 14px;
+        border-radius: 10px;
+        font-size: 13px;
+    }
+
+    .field-hint {
+        display: block;
+        margin-top: 7px;
+        font-size: 11px;
+        color: #946016;
+        line-height: 1.5;
+    }
+
+    .primary-button {
+        display: block;
+        width: 100%;
+        padding: 15px;
+        margin-top: 22px;
+        border: none;
+        border-radius: 9px;
+        background: #2878c7;
+        color: white;
+        font-weight: bold;
+        font-size: 15px;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .primary-button:hover {
+        background: #1d5f9e;
+        transform: translateY(-2px);
+    }
+
+    @media(max-width: 600px) {
+        .review-page {
+            padding: 25px 10px;
+        }
+
+        .review-card {
+            padding: 19px;
+        }
+
+        .review-header h1 {
+            font-size: 24px;
+        }
+
+        .nutrition-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ingredient-item {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="review-page">
+
+    <div class="review-wrapper">
+
+        <div class="review-header">
+            <h1>Product Analysis Review</h1>
+            <p>
+                Review the extracted information before confirming
+                the nutrition data.
+            </p>
+        </div>
+
+        <div class="review-card">
+            <h2>Product Information</h2>
+
+            <p>
+                <strong>Product:</strong>
+                {{ product.product_name }}
+            </p>
+
+            <p>
+                <strong>Manufacturer:</strong>
+                {{ product.manufacturer or "Not provided" }}
+            </p>
+
+            <p>
+                <strong>Barcode:</strong>
+                {{ product.barcode or "Not provided" }}
+            </p>
+        </div>
+
+        <div class="review-card">
+            <h2>Ingredient Analysis</h2>
+
+            {% for item in ingredient_analysis.analysis_results %}
+
+                <div class="ingredient-item">
+                    <div>
+                        <strong>{{ item.entered_name }}</strong>
+
+                        {% if item.parent_ingredient %}
+                            <p>
+                                Subingredient of {{ item.parent_ingredient }}
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    {% if item.identification_status == "identified" %}
+                        <span class="status">Identified</span>
+                    {% else %}
+                        <span class="status unidentified">Unidentified</span>
+                    {% endif %}
+                </div>
+
+            {% else %}
+                <p>No ingredients were extracted.</p>
+            {% endfor %}
+        </div>
+
+        <div class="review-card">
+            <h2>Allergen Declarations</h2>
+
+            <p>
+                <strong>Contains:</strong>
+                {{ ingredient_analysis.allergen_declarations.contains or "Not detected" }}
+            </p>
+
+            <p>
+                <strong>May contain:</strong>
+                {{ ingredient_analysis.allergen_declarations.may_contain or "Not detected" }}
+            </p>
+        </div>
+
+        <div class="review-card">
+            <h2>Nutrition Information</h2>
+
+            {% set nutrition = nutrition_analysis.nutrition %}
+            {% set validation = nutrition_analysis.validation %}
+
+            <div class="notice">
+                <strong>Important:</strong>
+                OCR can misread numbers, units and nutrition columns.
+                Compare every value with the original packaging before saving.
+            </div>
+
+            <p>
+                <strong>Extraction status:</strong>
+
+                {% if validation.complete %}
+                    <span class="status">Required fields extracted</span>
+                {% else %}
+                    <span class="status unidentified">Needs manual review</span>
+                {% endif %}
+            </p>
+
+            {% if validation.missing_fields %}
+                <div class="notice">
+                    <strong>Missing nutrition fields:</strong>
+
+                    <ul>
+                        {% for field in validation.missing_fields %}
+                            <li>{{ field.replace("_", " ")|title }}</li>
+                        {% endfor %}
+                    </ul>
+
+                    Enter these values manually only after checking the package.
+                </div>
+            {% endif %}
+
+            {% if validation.warnings %}
+                <div class="notice" style="margin-top:15px;">
+                    <strong>Validation warnings:</strong>
+
+                    {% for warning in validation.warnings %}
+                        <p>{{ warning }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form
+                method="POST"
+                action="{{ url_for('products.save_nutrition', product_id=product.product_id) }}"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="nutrition-grid">
+
+                    {% for field, label, unit in [
+                        ("energy_kcal", "Energy", "kcal"),
+                        ("carbohydrates_g", "Carbohydrates", "g"),
+                        ("total_sugars_g", "Total sugars", "g"),
+                        ("added_sugars_g", "Added sugars", "g"),
+                        ("protein_g", "Protein", "g"),
+                        ("total_fat_g", "Total fat", "g"),
+                        ("saturated_fat_g", "Saturated fat", "g"),
+                        ("trans_fat_g", "Trans fat", "g"),
+                        ("sodium_mg", "Sodium", "mg")
+                    ] %}
+
+                        {% set field_value = nutrition.get(field) %}
+
+                        {% set field_needs_review = (
+                            field_value is none or
+                            (field == "protein_g" and field_value > 50)
+                        ) %}
+
+                        <div class="nutrition-field">
+
+                            <label for="{{ field }}">
+                                {{ label }} ({{ unit }})
+                            </label>
+
+                            <input
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                id="{{ field }}"
+                                name="{{ field }}"
+                                class="{% if field_needs_review %}needs-review{% endif %}"
+                                value="{{ field_value if field_value is not none else '' }}"
+                                placeholder="Enter verified value"
+                            >
+
+                            {% if field_value is none %}
+
+                                <span class="field-hint">
+                                    Not extracted — manual verification needed
+                                </span>
+
+                            {% elif field == "protein_g" and field_value > 50 %}
+
+                                <span class="field-hint">
+                                    Unusual value — check the decimal point
+                                    against the original label.
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="nutrition-field" style="margin-top:22px;">
+                    <label for="basis">Nutrition measurement basis</label>
+
+                    <select id="basis" name="basis" required>
+                        <option value="">Select basis from packaging</option>
+                        <option value="per_100g">Per 100 g</option>
+                        <option value="per_serving">Per serving</option>
+                    </select>
+                </div>
+
+                <div class="nutrition-field" style="margin-top:17px;">
+                    <label for="serving_size_g">
+                        Serving size in grams (if applicable)
+                    </label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        id="serving_size_g"
+                        name="serving_size_g"
+                        placeholder="Enter serving size"
+                    >
+                </div>
+
+                <div class="notice" style="margin-top:20px;">
+                    Select the measurement basis exactly as printed on
+                    the packaging. Do not mix per-serving values with
+                    per-100-g values. Do not guess missing values.
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Confirm and Save Nutrition
+                </button>
+
+            </form>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

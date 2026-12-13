@@ -1,0 +1,277 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Saved Products - LabelWise{% endblock %}
+
+{% block content %}
+
+<style>
+    body:has(.product-page) {
+        background-image:
+            linear-gradient(
+                rgba(15, 23, 42, 0.45),
+                rgba(15, 23, 42, 0.55)
+            ),
+            url("https://images.unsplash.com/photo-1542838132-92c53300491e");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+
+    .product-page {
+        min-height: 100vh;
+        padding: 45px 18px;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    .product-wrapper {
+        max-width: 850px;
+        margin: auto;
+    }
+
+    .product-hero {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .product-hero h1 {
+        color: white;
+        font-size: 30px;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .product-hero p {
+        color: white;
+        line-height: 1.7;
+        text-shadow: 0 1px 5px rgba(0, 0, 0, 0.6);
+    }
+
+    .saved-products-card {
+        background: rgba(255, 255, 255, 0.98);
+        border-radius: 18px;
+        padding: 28px;
+        margin-bottom: 25px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .saved-products-card h2 {
+        color: #173b68;
+        margin-top: 0;
+        margin-bottom: 8px;
+    }
+
+    .saved-products-description {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+
+    .compare-products-button {
+        display: inline-block;
+        padding: 13px 22px;
+        margin: 5px 0 18px;
+        background: #2563eb;
+        color: white;
+        text-decoration: none;
+        border-radius: 9px;
+        font-weight: bold;
+        font-size: 14px;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .compare-products-button:hover {
+        background: #1d4ed8;
+        transform: translateY(-2px);
+    }
+
+    .saved-product-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 17px;
+        margin-top: 12px;
+        background: #f5f9fe;
+        border: 1px solid #dbe7f4;
+        border-radius: 11px;
+        flex-wrap: wrap;
+    }
+
+    .saved-product-info {
+        flex: 1;
+        min-width: 160px;
+    }
+
+    .saved-product-info h3 {
+        color: #173b68;
+        font-size: 16px;
+        margin: 0 0 7px;
+        overflow-wrap: anywhere;
+    }
+
+    .saved-product-info p {
+        color: #64748b;
+        font-size: 13px;
+        margin: 4px 0;
+    }
+
+    .view-details-button {
+        display: inline-block;
+        background: #2878c7;
+        color: white;
+        padding: 11px 17px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: bold;
+        white-space: nowrap;
+        transition: background 0.2s ease;
+    }
+
+    .view-details-button:hover {
+        background: #1d5f9e;
+    }
+
+    .no-saved-products {
+        background: #f5f9fe;
+        border: 1px dashed #a9c6e3;
+        padding: 20px;
+        text-align: center;
+        border-radius: 11px;
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    @media(max-width: 600px) {
+        .product-page {
+            padding: 28px 12px;
+        }
+
+        .saved-products-card {
+            padding: 20px;
+        }
+
+        .product-hero h1 {
+            font-size: 25px;
+        }
+
+        .saved-product-item {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .view-details-button {
+            width: 100%;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .compare-products-button {
+            display: block;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="product-page">
+    <div class="product-wrapper">
+
+        <div class="product-hero">
+            <h1>My Saved Products</h1>
+
+            <p>
+                View the products you have previously uploaded
+                and their confirmed ingredient and nutrition information.
+            </p>
+        </div>
+
+        <div class="saved-products-card">
+
+            <h2>My Saved Products</h2>
+
+            <p class="saved-products-description">
+                View the products you have previously uploaded
+                and their confirmed ingredient and nutrition information.
+            </p>
+
+            {% if saved_products and saved_products|length >= 2 %}
+
+                <a
+                    href="{{ url_for('products.compare_products') }}"
+                    class="compare-products-button"
+                >
+                    Compare Products
+                </a>
+
+            {% endif %}
+
+            {% if saved_products %}
+
+                {% for product in saved_products %}
+
+                    <div class="saved-product-item">
+
+                        <div class="saved-product-info">
+
+                            <h3>
+                                {{ product.product_name }}
+                            </h3>
+
+                            <p>
+                                <strong>Manufacturer:</strong>
+                                {{ product.manufacturer or "Not provided" }}
+                            </p>
+
+                            <p>
+                                <strong>Product ID:</strong>
+                                #{{ product.product_id }}
+                            </p>
+
+                            {% if product.barcode %}
+                                <p>
+                                    <strong>Barcode:</strong>
+                                    {{ product.barcode }}
+                                </p>
+                            {% endif %}
+
+                        </div>
+
+                        <a
+                            href="{{ url_for(
+                                'products.product_detail',
+                                product_id=product.product_id
+                            ) }}"
+                            class="view-details-button"
+                        >
+                            View Details
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="no-saved-products">
+
+                    <strong>No saved products yet.</strong>
+
+                    <p>
+                        Your uploaded products will appear here
+                        after they are saved.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,187 @@
+
+{% extends "base.html" %}
+
+{% block title %}LabelWise Assistant{% endblock %}
+
+{% block content %}
+
+<style>
+    .assistant-container {
+        max-width: 850px;
+        margin: 35px auto;
+    }
+
+    .assistant-header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .assistant-header h1 {
+        color: #315b91;
+        margin-bottom: 10px;
+    }
+
+    .assistant-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+        margin-bottom: 20px;
+    }
+
+    .assistant-form label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .assistant-form input {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid #ccc;
+        border-radius: 7px;
+        font-size: 15px;
+        box-sizing: border-box;
+        margin-bottom: 15px;
+    }
+
+    .assistant-form button {
+        background: #315b91;
+        color: white;
+        border: none;
+        padding: 12px 22px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 15px;
+    }
+
+    .assistant-form button:hover {
+        background: #24466f;
+    }
+
+    .assistant-answer {
+        white-space: pre-wrap;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+        background: #f7f9fc;
+        padding: 20px;
+        border-radius: 8px;
+        border-left: 4px solid #315b91;
+    }
+
+    .assistant-error {
+        color: #b42318;
+        background: #fff1f0;
+        padding: 12px;
+        border-radius: 7px;
+        margin-bottom: 15px;
+    }
+
+    .assistant-examples {
+        color: #555;
+        line-height: 1.8;
+    }
+
+    .assistant-note {
+        font-size: 13px;
+        color: #666;
+        line-height: 1.6;
+        margin-top: 18px;
+    }
+</style>
+
+<div class="assistant-container">
+
+    <div class="assistant-header">
+        <h1>LabelWise Assistant</h1>
+
+        <p>
+            Ask about food ingredients and additive codes
+            using information available in the LabelWise database.
+        </p>
+    </div>
+
+    <div class="assistant-card">
+
+        <form method="POST" class="assistant-form">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <label for="question">
+                Enter an ingredient name or additive code
+            </label>
+
+            <input
+                type="text"
+                id="question"
+                name="question"
+                value="{{ question }}"
+                placeholder="Example: Sugar, Citric Acid, INS 330"
+                maxlength="150"
+                required
+            >
+
+            <button type="submit">
+                Ask LabelWise
+            </button>
+
+        </form>
+
+        <p class="assistant-examples">
+            <strong>Try these examples:</strong><br>
+            Sugar<br>
+            Citric Acid<br>
+            INS 330<br>
+            INS 224<br>
+            Potassium Metabisulphite
+        </p>
+
+    </div>
+
+    {% if error %}
+
+        <div class="assistant-error">
+            {{ error }}
+        </div>
+
+    {% endif %}
+
+    {% if result %}
+
+        <div class="assistant-card">
+
+            <h2>Assistant Response</h2>
+
+            <div class="assistant-answer">{{ result.answer }}</div>
+
+        </div>
+
+    {% endif %}
+
+    <div class="assistant-card">
+
+        <h3>About this Assistant</h3>
+
+        <p>
+            LabelWise Assistant retrieves ingredient information
+            from the project's database, including descriptions,
+            food purposes, health information, regulatory details,
+            allergen mappings and available references.
+        </p>
+
+        <p class="assistant-note">
+            Important: Responses are based on available database
+            records. Missing information does not mean an ingredient
+            is safe or allergen-free. This tool provides educational
+            information and is not a medical or food-safety guarantee.
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

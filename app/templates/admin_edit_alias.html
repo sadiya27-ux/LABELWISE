@@ -1,0 +1,202 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .edit-alias-page {
+        max-width: 700px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .edit-alias-card {
+        background: #ffffff;
+        border: 1px solid #e1e8f0;
+        border-radius: 14px;
+        padding: 32px;
+        box-shadow: 0 5px 20px rgba(23, 59, 112, 0.07);
+    }
+
+    .edit-alias-card h1 {
+        color: #173b70;
+        font-size: 28px;
+        margin: 0 0 8px;
+    }
+
+    .edit-alias-subtitle {
+        color: #68778b;
+        font-size: 15px;
+        line-height: 1.6;
+        margin-bottom: 28px;
+    }
+
+    .edit-alias-form .form-group {
+        margin-bottom: 22px;
+    }
+
+    .edit-alias-form label {
+        display: block;
+        color: #263b56;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .edit-alias-form input,
+    .edit-alias-form select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1px solid #d5dfeb;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #263b56;
+        font-size: 14px;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .edit-alias-form input:focus,
+    .edit-alias-form select:focus {
+        border-color: #245da8;
+        box-shadow: 0 0 0 3px rgba(36, 93, 168, 0.12);
+    }
+
+    .edit-alias-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 28px;
+        flex-wrap: wrap;
+    }
+
+    .edit-alias-submit {
+        border: none;
+        border-radius: 8px;
+        padding: 12px 22px;
+        background: #245da8;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .edit-alias-submit:hover {
+        background: #19477f;
+    }
+
+    .edit-alias-cancel {
+        display: inline-block;
+        text-decoration: none;
+        color: #245da8;
+        background: #edf4fc;
+        border: 1px solid #d5e3f4;
+        border-radius: 8px;
+        padding: 11px 22px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .edit-alias-cancel:hover {
+        background: #dfeafa;
+    }
+
+    @media (max-width: 600px) {
+        .edit-alias-page {
+            margin: 24px auto;
+            padding: 0 12px;
+        }
+
+        .edit-alias-card {
+            padding: 22px 18px;
+        }
+
+        .edit-alias-card h1 {
+            font-size: 24px;
+        }
+
+        .edit-alias-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .edit-alias-submit,
+        .edit-alias-cancel {
+            width: 100%;
+            text-align: center;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="edit-alias-page">
+    <div class="edit-alias-card">
+
+        <h1>Edit Ingredient Alias</h1>
+
+        <p class="edit-alias-subtitle">
+            Update the alternative ingredient name and its original ingredient.
+        </p>
+
+        <form method="POST" class="edit-alias-form">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="form-group">
+                <label for="alias_name">Alias Name</label>
+
+                <input
+                    type="text"
+                    id="alias_name"
+                    name="alias_name"
+                    value="{{ alias.alias_name }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="ingredient_id">Original Ingredient</label>
+
+                <select
+                    id="ingredient_id"
+                    name="ingredient_id"
+                    required
+                >
+                    {% for ingredient in ingredients %}
+                    <option
+                        value="{{ ingredient.ingredient_id }}"
+                        {% if ingredient.ingredient_id == alias.ingredient_id %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ ingredient.ingredient_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="edit-alias-actions">
+                <button type="submit" class="edit-alias-submit">
+                    Update Alias
+                </button>
+
+                <a
+                    href="{{ url_for('admin.aliases') }}"
+                    class="edit-alias-cancel"
+                >
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}
