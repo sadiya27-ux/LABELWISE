@@ -1,22 +1,47 @@
-
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
 
+APP_ENV = os.getenv("APP_ENV", "development").lower()
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///food_analyzer.db")
+SECRET_KEY = os.getenv("SECRET_KEY")
+
+# Use Psycopg 3 for PostgreSQL connections.
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgres://", "postgresql+psycopg://", 1
+    )
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgresql://", "postgresql+psycopg://", 1
+    )
+
+# Require secure configuration in production.
+if APP_ENV == "production":
+    if not SECRET_KEY or len(SECRET_KEY) < 32:
+        raise RuntimeError(
+            "Production requires a SECRET_KEY of at least 32 characters."
+        )
+
+    if not os.getenv("DATABASE_URL"):
+        raise RuntimeError(
+            "Production requires a DATABASE_URL."
+        )
+
+    if not DATABASE_URL.startswith("postgresql+psycopg://"):
+        raise RuntimeError(
+            "Production must use a PostgreSQL database with Psycopg 3."
+        )
 
 class Config:
-    SECRET_KEY = os.getenv(
-        "SECRET_KEY",
-        "development-key-change-before-deployment"
-    )
+    SECRET_KEY = SECRET_KEY or "development-key-change-before-deployment"
 
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL",
-        "sqlite:///food_analyzer.db"
-    )
-
+    SQLALCHEMY_DATABASE_URI = DATABASE_URL
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True
+    }
 
     # Email configuration
     MAIL_SERVER = os.getenv("MAIL_SERVER", "smtp.gmail.com")
@@ -27,17 +52,14 @@ class Config:
     MAIL_PASSWORD = os.getenv("MAIL_PASSWORD")
     MAIL_DEFAULT_SENDER = os.getenv("MAIL_DEFAULT_SENDER")
 
-    # Maximum uploaded request size: 10 MB
     MAX_CONTENT_LENGTH = 10 * 1024 * 1024
 
-    # Product label upload folder
     PRODUCT_UPLOAD_FOLDER = os.path.join(
         os.path.dirname(os.path.abspath(__file__)),
         "instance",
         "product_uploads"
     )
 
-    # Accepted image formats
     PRODUCT_ALLOWED_EXTENSIONS = {
         "png",
         "jpg",

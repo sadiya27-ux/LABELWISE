@@ -4,7 +4,7 @@ from datetime import timezone
 from zoneinfo import ZoneInfo
 
 from flask import Flask
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 
 from config import Config
 from app.extensions import db, login_manager, csrf, mail
@@ -22,7 +22,6 @@ def format_ist_datetime(value):
     if value is None:
         return "N/A"
 
-    # SQLite may return UTC timestamps without timezone information.
     if value.tzinfo is None:
         value = value.replace(tzinfo=timezone.utc)
 
@@ -30,22 +29,45 @@ def format_ist_datetime(value):
 
 
 # =====================================
-# DATABASE MIGRATION
+# DATABASE MIGRATION HELPERS
+# =====================================
+
+def add_missing_columns(table_name, required_columns):
+    """
+    Add missing columns using SQLAlchemy inspection.
+    Compatible with SQLite and PostgreSQL.
+    Existing records are preserved.
+    """
+
+    with db.engine.begin() as connection:
+
+        inspector = inspect(connection)
+
+        if not inspector.has_table(table_name):
+            return
+
+        existing_columns = {
+            column["name"]
+            for column in inspector.get_columns(table_name)
+        }
+
+        for column_name, column_type in required_columns.items():
+
+            if column_name not in existing_columns:
+
+                connection.execute(
+                    text(
+                        f'ALTER TABLE "{table_name}" '
+                        f'ADD COLUMN "{column_name}" {column_type}'
+                    )
+                )
+
+
+# =====================================
+# ANALYSIS HISTORY MIGRATION
 # =====================================
 
 def migrate_analysis_history():
-    """
-    Safely add missing analysis-history columns
-    without deleting existing records.
-    """
-
-    inspector_columns = db.session.execute(
-        text("PRAGMA table_info(analysis_history)")
-    ).fetchall()
-
-    existing_columns = {
-        column[1] for column in inspector_columns
-    }
 
     required_columns = {
         "declared_contains": "TEXT",
@@ -53,18 +75,10 @@ def migrate_analysis_history():
         "pdf_filename": "VARCHAR(255)"
     }
 
-    for column_name, column_type in required_columns.items():
-
-        if column_name not in existing_columns:
-
-            db.session.execute(
-                text(
-                    f"ALTER TABLE analysis_history "
-                    f"ADD COLUMN {column_name} {column_type}"
-                )
-            )
-
-    db.session.commit()
+    add_missing_columns(
+        "analysis_history",
+        required_columns
+    )
 
 
 # =====================================
@@ -72,57 +86,42 @@ def migrate_analysis_history():
 # =====================================
 
 def migrate_email_verification():
-    """
-    Add email-verification columns safely.
-
-    Existing accounts are marked as verified.
-    Existing users and passwords are preserved.
-    """
-
-    inspector_columns = db.session.execute(
-        text("PRAGMA table_info(users)")
-    ).fetchall()
-
-    existing_columns = {
-        column[1] for column in inspector_columns
-    }
 
     required_columns = {
-        "email_verified": "BOOLEAN NOT NULL DEFAULT 1",
+        "email_verified": "BOOLEAN NOT NULL DEFAULT TRUE",
         "verification_token": "VARCHAR(255)",
-        "verification_token_expiry": "DATETIME"
+        "verification_token_expiry": "TIMESTAMP"
     }
 
-    for column_name, column_type in required_columns.items():
+    add_missing_columns(
+        "users",
+        required_columns
+    )
 
-        if column_name not in existing_columns:
+    with db.engine.begin() as connection:
 
-            db.session.execute(
-                text(
-                    f"ALTER TABLE users "
-                    f"ADD COLUMN {column_name} {column_type}"
-                )
+        inspector = inspect(connection)
+
+        if not inspector.has_table("users"):
+            return
+
+        # Create unique index if it does not already exist.
+        connection.execute(
+            text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS "
+                "ix_users_verification_token "
+                "ON users (verification_token)"
             )
-
-    # Ensure verification tokens cannot be duplicated.
-    db.session.execute(
-        text(
-            "CREATE UNIQUE INDEX IF NOT EXISTS "
-            "ix_users_verification_token "
-            "ON users (verification_token)"
         )
-    )
 
-    # Existing accounts remain verified.
-    db.session.execute(
-        text(
-            "UPDATE users "
-            "SET email_verified = 1 "
-            "WHERE email_verified IS NULL"
+        # Preserve existing accounts as verified.
+        connection.execute(
+            text(
+                "UPDATE users "
+                "SET email_verified = TRUE "
+                "WHERE email_verified IS NULL"
+            )
         )
-    )
-
-    db.session.commit()
 
 
 # =====================================
@@ -138,12 +137,9 @@ def create_app(test_config=None):
 
     app.config.from_object(Config)
 
-    # Apply optional configuration overrides.
-    # Used by automated tests to select a separate database.
     if test_config:
         app.config.update(test_config)
 
-    # Register IST template filter.
     app.jinja_env.filters["ist_datetime"] = format_ist_datetime
 
     os.makedirs(app.instance_path, exist_ok=True)
@@ -190,12 +186,8 @@ def create_app(test_config=None):
     app.register_blueprint(assistant)
 
     # =================================
-    # SAFE DATABASE MIGRATIONS
+    # DATABASE MIGRATIONS
     # =================================
-
-    # Normal application startup runs migrations.
-    # Automated tests can skip them because their
-    # database schema will be created separately.
 
     if not app.config.get("SKIP_DB_MIGRATIONS", False):
 

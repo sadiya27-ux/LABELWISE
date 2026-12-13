@@ -13,3 +13,4 @@ rapidfuzz
 email-validator
 reportlab
 gunicorn
+psycopg[binary]
