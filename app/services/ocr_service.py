@@ -6,14 +6,63 @@ import cv2
 import numpy as np
 import pytesseract
 
+from pytesseract import Output
+
 
 class OCRService:
+    """
+    Adaptive OCR service for food ingredient labels.
+
+    Uses multiple image preprocessing variants, Tesseract
+    configurations, OCR confidence and ingredient-aware scoring.
+
+    Ingredient identity and risk classification remain the
+    responsibility of ingredient_analyzer.py.
+    """
+
+    NOT_FOUND = "Ingredient section not found."
+
+    OCR_CONFIGS = [
+        "--oem 3 --psm 6",
+        "--oem 3 --psm 11",
+        "--oem 3 --psm 4",
+        "--oem 3 --psm 3",
+        "--oem 3 --psm 12",
+    ]
+
+    INGREDIENT_TERMS = [
+        "flour", "sugar", "oil", "milk", "solids",
+        "syrup", "salt", "wheat", "maida", "atta",
+        "raising", "agent", "emulsifier", "preservative",
+        "flavour", "flavor", "acidity", "regulator",
+        "nuts", "cashew", "palm", "starch", "protein",
+        "lecithin", "citric", "vanilla", "colour",
+        "color", "extract", "powder", "corn", "rice",
+        "soy", "peanut", "almond", "butter"
+    ]
+
+    PACKAGING_TERMS = [
+        "nutrition information",
+        "nutritional information",
+        "manufactured by",
+        "marketed by",
+        "customer care",
+        "net weight",
+        "best before",
+        "use before",
+        "batch number",
+        "batch no",
+        "mrp",
+        "storage instructions",
+        "store in a cool",
+        "keep in a cool",
+    ]
 
     def __init__(self):
-        pass
+        self.last_ocr_candidates = []
 
     # ---------------------------------------------------------
-    # STEP 1: CHECK IMAGE
+    # STEP 1: IMAGE VALIDATION
     # ---------------------------------------------------------
 
     def check_image(self, image_path):
@@ -26,15 +75,148 @@ class OCRService:
         if image is None:
             raise ValueError("Unable to read the uploaded image.")
 
+        if len(image.shape) != 3:
+            raise ValueError("Unsupported image format.")
+
+        height, width = image.shape[:2]
+
+        if height < 50 or width < 50:
+            raise ValueError("Image resolution is too small.")
+
         return image
 
     # ---------------------------------------------------------
-    # STEP 2: PREPROCESS IMAGE
+    # STEP 2: IMAGE ORIENTATION
     # ---------------------------------------------------------
 
-    def preprocess_image(self, image_path):
+    def correct_orientation(self, image):
+        """
+        Attempt orientation correction using Tesseract OSD.
+        If orientation detection fails, retain the original.
+        """
 
-        image = self.check_image(image_path)
+        try:
+            osd = pytesseract.image_to_osd(
+                image,
+                config="--psm 0"
+            )
+
+            match = re.search(
+                r"Rotate:\s*(\d+)",
+                osd
+            )
+
+            if not match:
+                return image
+
+            angle = int(match.group(1)) % 360
+
+            if angle == 90:
+                return cv2.rotate(
+                    image,
+                    cv2.ROTATE_90_CLOCKWISE
+                )
+
+            if angle == 180:
+                return cv2.rotate(
+                    image,
+                    cv2.ROTATE_180
+                )
+
+            if angle == 270:
+                return cv2.rotate(
+                    image,
+                    cv2.ROTATE_90_COUNTERCLOCKWISE
+                )
+
+        except (
+            pytesseract.TesseractError,
+            RuntimeError,
+            ValueError
+        ):
+            pass
+
+        return image
+
+    # ---------------------------------------------------------
+    # STEP 3: DESKEW IMAGE
+    # ---------------------------------------------------------
+
+    def deskew_image(self, image):
+        """
+        Correct small text-line rotation using foreground pixels.
+        Avoids aggressive rotation for uncertain angles.
+        """
+
+        if image is None or image.size == 0:
+            return image
+
+        gray = cv2.cvtColor(
+            image,
+            cv2.COLOR_BGR2GRAY
+        )
+
+        blurred = cv2.GaussianBlur(
+            gray,
+            (3, 3),
+            0
+        )
+
+        binary = cv2.threshold(
+            blurred,
+            0,
+            255,
+            cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU
+        )[1]
+
+        coordinates = np.column_stack(
+            np.where(binary > 0)
+        )
+
+        if len(coordinates) < 100:
+            return image
+
+        angle = cv2.minAreaRect(
+            coordinates.astype(np.float32)
+        )[-1]
+
+        if angle < -45:
+            angle = -(90 + angle)
+        else:
+            angle = -angle
+
+        if abs(angle) < 0.4 or abs(angle) > 7:
+            return image
+
+        height, width = image.shape[:2]
+
+        center = (width // 2, height // 2)
+
+        matrix = cv2.getRotationMatrix2D(
+            center,
+            angle,
+            1.0
+        )
+
+        return cv2.warpAffine(
+            image,
+            matrix,
+            (width, height),
+            flags=cv2.INTER_CUBIC,
+            borderMode=cv2.BORDER_REPLICATE
+        )
+
+    # ---------------------------------------------------------
+    # STEP 4: IMAGE QUALITY
+    # ---------------------------------------------------------
+
+    def assess_image_quality(self, image):
+        """
+        Return basic image-quality measurements.
+
+        These measurements are diagnostic signals, not
+        a guarantee that OCR will succeed.
+        """
 
         gray = cv2.cvtColor(
             image,
@@ -43,14 +225,53 @@ class OCRService:
 
         height, width = gray.shape
 
-        if width < 1000:
-            scale = 4
-        elif width < 2000:
-            scale = 2
+        blur_score = float(
+            cv2.Laplacian(
+                gray,
+                cv2.CV_64F
+            ).var()
+        )
+
+        contrast = float(
+            np.std(gray)
+        )
+
+        return {
+            "width": width,
+            "height": height,
+            "blur_score": round(blur_score, 2),
+            "contrast": round(contrast, 2)
+        }
+
+    # ---------------------------------------------------------
+    # STEP 5: PREPROCESS IMAGE
+    # ---------------------------------------------------------
+
+    def preprocess_image(self, image_path):
+
+        image = self.check_image(image_path)
+
+        image = self.correct_orientation(image)
+        image = self.deskew_image(image)
+
+        gray = cv2.cvtColor(
+            image,
+            cv2.COLOR_BGR2GRAY
+        )
+
+        height, width = gray.shape
+
+        # Upscale small images, but avoid excessively large images.
+
+        if width < 900:
+            scale = min(3.0, 2400 / width)
+        elif width < 1600:
+            scale = min(2.0, 2600 / width)
         else:
-            scale = 1
+            scale = min(1.5, 3000 / width)
 
         if scale > 1:
+
             gray = cv2.resize(
                 gray,
                 None,
@@ -68,9 +289,9 @@ class OCRService:
 
         denoised = cv2.bilateralFilter(
             enhanced,
-            9,
-            75,
-            75
+            7,
+            50,
+            50
         )
 
         sharpen_kernel = np.array(
@@ -89,19 +310,31 @@ class OCRService:
         )
 
     # ---------------------------------------------------------
-    # STEP 3: CREATE IMAGE VARIANTS
+    # STEP 6: CREATE MULTIPLE IMAGE VARIANTS
     # ---------------------------------------------------------
 
     def create_image_variants(self, image_path):
 
-        enhanced = self.preprocess_image(image_path)
+        enhanced = self.preprocess_image(
+            image_path
+        )
 
-        _, otsu = cv2.threshold(
+        variants = {
+            "enhanced": enhanced
+        }
+
+        # Otsu thresholding.
+
+        otsu = cv2.threshold(
             enhanced,
             0,
             255,
             cv2.THRESH_BINARY + cv2.THRESH_OTSU
-        )
+        )[1]
+
+        variants["otsu"] = otsu
+
+        # Adaptive thresholding.
 
         adaptive = cv2.adaptiveThreshold(
             enhanced,
@@ -112,14 +345,29 @@ class OCRService:
             11
         )
 
-        return [
+        variants["adaptive"] = adaptive
+
+        # Light denoising with a different threshold.
+
+        blurred = cv2.GaussianBlur(
             enhanced,
-            otsu,
-            adaptive
-        ]
+            (3, 3),
+            0
+        )
+
+        denoised_otsu = cv2.threshold(
+            blurred,
+            0,
+            255,
+            cv2.THRESH_BINARY + cv2.THRESH_OTSU
+        )[1]
+
+        variants["denoised"] = denoised_otsu
+
+        return variants
 
     # ---------------------------------------------------------
-    # STEP 4: CORRECT COMMON OCR ERRORS
+    # STEP 7: CONSERVATIVE OCR CORRECTION
     # ---------------------------------------------------------
 
     def correct_ocr_words(self, text):
@@ -134,7 +382,8 @@ class OCRService:
             "fibofiavin": "riboflavin",
             "commeal": "cornmeal",
             "cornmeai": "cornmeal",
-            "degermed yellow commeal": "degermed yellow cornmeal",
+            "degermed yellow commeal":
+                "degermed yellow cornmeal",
             "soybean oll": "soybean oil",
             "soyabean oil": "soybean oil",
             "soybeanoil": "soybean oil",
@@ -142,30 +391,37 @@ class OCRService:
             "enrlched": "enriched",
             "maltedbarley": "malted barley",
             "folicacid": "folic acid",
-            "thiaminmononitrate": "thiamin mononitrate",
+            "thiaminmononitrate":
+                "thiamin mononitrate",
             "naturalflavor": "natural flavor",
             "natural flavour": "natural flavor",
             "ouch conditioner": "dough conditioner",
-            "refmed wheat flour": "refined wheat flour",
+            "refmed wheat flour":
+                "refined wheat flour",
             "refmed wheat": "refined wheat",
-            "refinedwheatflour": "refined wheat flour",
-            "ediblevegetableoil": "edible vegetable oil",
-            "edible vegetabie oil": "edible vegetable oil",
+            "refinedwheatflour":
+                "refined wheat flour",
+            "ediblevegetableoil":
+                "edible vegetable oil",
+            "edible vegetabie oil":
+                "edible vegetable oil",
             "milksolids": "milk solids",
-            "invertsugarsyrup": "invert sugar syrup",
-            "invert sugar syfup": "invert sugar syrup",
+            "invertsugarsyrup":
+                "invert sugar syrup",
+            "invert sugar syfup":
+                "invert sugar syrup",
             "cashewnuts": "cashew nuts",
             "lodised salt": "iodised salt",
-            "iodised salt": "iodised salt",
             "iodized salt": "iodised salt",
-            "emulsifier": "emulsifier",
-            "acidity regulator": "acidity regulator",
-            "artificialflavour": "artificial flavour",
-            "artificial flavor": "artificial flavour",
-            "artificial fiavour": "artificial flavour",
+            "artificialflavour":
+                "artificial flavour",
+            "artificial flavor":
+                "artificial flavour",
+            "artificial fiavour":
+                "artificial flavour",
             "palm oi1": "palm oil",
-            "potassium metabisulphite": "potassium metabisulphite",
-            "potassium metabisulfite": "potassium metabisulphite"
+            "potassium metabisulfite":
+                "potassium metabisulphite"
         }
 
         for wrong, right in phrase_corrections.items():
@@ -184,82 +440,6 @@ class OCRService:
             )
 
         corrected = re.sub(
-            r"\bascorbic\s+acid\s+ough\s+conditioner\s*\]",
-            "ascorbic acid [dough conditioner]",
-            corrected,
-            flags=re.IGNORECASE
-        )
-
-        corrected = re.sub(
-            r"\bascorbic\s+acid\s+dough\s+conditioner\s*\]?",
-            "ascorbic acid [dough conditioner]",
-            corrected,
-            flags=re.IGNORECASE
-        )
-
-        corrected = re.sub(
-            r"\bthiamin\s+[^A-Za-z0-9\s]{1,8}\s*mononitrate\b",
-            "thiamin mononitrate",
-            corrected,
-            flags=re.IGNORECASE
-        )
-
-        corrected = re.sub(
-            r"\bleaveni\b",
-            "leavening",
-            corrected,
-            flags=re.IGNORECASE
-        )
-
-        corrected = re.sub(
-            r"\bleavening\s+tak\s+soda\b",
-            "leavening (baking soda",
-            corrected,
-            flags=re.IGNORECASE
-        )
-
-        corrected = re.sub(
-            r"\bbak\s+soda\b",
-            "baking soda",
-            corrected,
-            flags=re.IGNORECASE
-        )
-
-        corrected = re.sub(
-            r"\bsodium\s+acid\s+pee\s*[:;|}]*",
-            "sodium acid pyrophosphate",
-            corrected,
-            flags=re.IGNORECASE
-        )
-
-        corrected = re.sub(
-            r"\bsodium\s+acid\s+pope\s*7\b",
-            "sodium acid pyrophosphate",
-            corrected,
-            flags=re.IGNORECASE
-        )
-
-        corrected = re.sub(
-            r"\bleavening\b"
-            r"[\s\"'|:;{}()\[\]]*"
-            r"baking\s+soda"
-            r"\s*[,;|:}]*\s*"
-            r"sodium\s+acid\s+pyrophosphate"
-            r"[\s\"'|:;{}()\[\]]*"
-            r"soybean\s+oil\b",
-            "leavening (baking soda, sodium acid pyrophosphate), soybean oil",
-            corrected,
-            flags=re.IGNORECASE
-        )
-
-        corrected = re.sub(
-            r"\bpyrophosphate\s*\|\s*soybean\s+oil\b",
-            "pyrophosphate), soybean oil",
-            corrected,
-            flags=re.IGNORECASE
-        )
-
-        corrected = re.sub(
             r"\bI\s*N\s*S\s*[-:]?\s*(\d{3,4})",
             r"INS \1",
             corrected,
@@ -273,25 +453,19 @@ class OCRService:
             flags=re.IGNORECASE
         )
 
-        # Repair a closing bracket misread as J, I or l
-        # immediately after a recognisable INS code.
-
         corrected = re.sub(
-            r"\b(INS\s*\d{3,4}(?:\s*\([ivx]+\))?)\s*[JIl]\b",
-            r"\1]",
+            r"\bINS\s*(\d{3,4})\s*\(\s*ii\s*\)",
+            r"INS \1(ii)",
             corrected,
             flags=re.IGNORECASE
         )
 
-        # Repair stray OCR separators between words.
-
         corrected = re.sub(
-            r"(?<=\w)\s+\|\s+(?=\w)",
-            " ",
-            corrected
+            r"\bINS\s*(\d{3,4})\s*\(\s*i\s*\)",
+            r"INS \1(i)",
+            corrected,
+            flags=re.IGNORECASE
         )
-
-        corrected = corrected.replace("|", " ")
 
         corrected = re.sub(
             r"[ \t]+",
@@ -302,7 +476,7 @@ class OCRService:
         return corrected.strip()
 
     # ---------------------------------------------------------
-    # STEP 5: SCORE OCR TEXT
+    # STEP 8: SCORE OCR TEXT
     # ---------------------------------------------------------
 
     def score_text(self, text):
@@ -310,29 +484,29 @@ class OCRService:
         if not text or not text.strip():
             return 0
 
-        score = 0
         text_lower = text.lower()
 
-        score += min(len(text), 2000) * 0.005
+        score = min(len(text), 2000) * 0.005
 
-        if re.search(r"\bingredients?\b", text_lower):
+        if re.search(
+            r"\bingredients?\b",
+            text_lower
+        ):
             score += 35
 
-        if re.search(r"\bmay\s+contain\b", text_lower):
+        if re.search(
+            r"\bmay\s+contain\b",
+            text_lower
+        ):
             score += 12
 
-        if re.search(r"\bcontains\b", text_lower):
+        if re.search(
+            r"\bcontains\b",
+            text_lower
+        ):
             score += 12
 
-        ingredient_terms = [
-            "flour", "sugar", "oil", "milk", "solids",
-            "syrup", "salt", "wheat", "maida", "atta",
-            "raising", "agent", "emulsifier", "preservative",
-            "flavour", "flavor", "acidity", "regulator",
-            "nuts", "cashew", "palm", "starch", "protein"
-        ]
-
-        for term in ingredient_terms:
+        for term in self.INGREDIENT_TERMS:
 
             if re.search(
                 r"\b" + re.escape(term) + r"\b",
@@ -355,12 +529,10 @@ class OCRService:
             )
         )
 
-        if len(text) > 0:
+        symbol_ratio = symbols / max(len(text), 1)
 
-            symbol_ratio = symbols / len(text)
-
-            if symbol_ratio > 0.12:
-                score -= 15
+        if symbol_ratio > 0.12:
+            score -= 15
 
         words = re.findall(
             r"[A-Za-z]+",
@@ -380,21 +552,120 @@ class OCRService:
         return score
 
     # ---------------------------------------------------------
-    # STEP 6: RUN TESSERACT OCR
+    # STEP 9: INGREDIENT CANDIDATE SCORE
+    # ---------------------------------------------------------
+
+    def ingredient_candidate_score(self, candidate):
+
+        if not candidate:
+            return 0
+
+        score = self.score_text(candidate)
+
+        heading = re.search(
+            r"\bingredients?\b\s*[:\-]?",
+            candidate,
+            flags=re.IGNORECASE
+        )
+
+        if not heading:
+            return score - 50
+
+        score += 60
+
+        ingredient_section = (
+            self.extract_ingredients_section(candidate)
+        )
+
+        if (
+            not ingredient_section
+            or ingredient_section == self.NOT_FOUND
+        ):
+            return score - 30
+
+        words = re.findall(
+            r"[A-Za-z]{3,}",
+            ingredient_section
+        )
+
+        score += min(len(words), 40)
+
+        nutrition_terms = re.findall(
+            r"\b(?:energy|protein|carbohydrates|cholesterol|"
+            r"sodium|total fat|saturated fat|trans fat|"
+            r"added sugars)\b",
+            ingredient_section,
+            flags=re.IGNORECASE
+        )
+
+        score -= len(nutrition_terms) * 8
+
+        packaging_matches = sum(
+            1
+            for term in self.PACKAGING_TERMS
+            if term in ingredient_section.lower()
+        )
+
+        score -= packaging_matches * 10
+
+        return score
+
+    # ---------------------------------------------------------
+    # STEP 10: OCR WORD CONFIDENCE
+    # ---------------------------------------------------------
+
+    def get_ocr_confidence(self, image, config):
+
+        try:
+
+            data = pytesseract.image_to_data(
+                image,
+                config=config,
+                output_type=Output.DICT
+            )
+
+            confidences = []
+
+            for value, word in zip(
+                data["conf"],
+                data["text"]
+            ):
+
+                word = str(word).strip()
+
+                if not word:
+                    continue
+
+                try:
+                    confidence = float(value)
+                except (TypeError, ValueError):
+                    continue
+
+                if confidence >= 0:
+                    confidences.append(confidence)
+
+            if not confidences:
+                return 0.0
+
+            return float(
+                np.mean(confidences)
+            )
+
+        except (
+            pytesseract.TesseractError,
+            RuntimeError
+        ):
+            return 0.0
+
+    # ---------------------------------------------------------
+    # STEP 11: RUN OCR ON AN IMAGE
     # ---------------------------------------------------------
 
     def run_ocr(self, image):
 
         candidates = []
 
-        configurations = [
-            "--oem 3 --psm 6",
-            "--oem 3 --psm 11",
-            "--oem 3 --psm 4",
-            "--oem 3 --psm 3"
-        ]
-
-        for config in configurations:
+        for config in self.OCR_CONFIGS:
 
             try:
 
@@ -403,13 +674,27 @@ class OCRService:
                     config=config
                 )
 
-                if extracted and extracted.strip():
+                if not extracted or not extracted.strip():
+                    continue
 
-                    extracted = self.correct_ocr_words(
-                        extracted
-                    )
+                original_text = extracted.strip()
 
-                    candidates.append(extracted)
+                corrected_text = (
+                    self.correct_ocr_words(original_text)
+                )
+
+                confidence = self.get_ocr_confidence(
+                    image,
+                    config
+                )
+
+                candidates.append({
+                    "text": corrected_text,
+                    "original_text": original_text,
+                    "config": config,
+                    "confidence": confidence,
+                    "score": self.score_text(corrected_text)
+                })
 
             except pytesseract.TesseractError:
                 continue
@@ -417,7 +702,37 @@ class OCRService:
         return candidates
 
     # ---------------------------------------------------------
-    # STEP 7: REMOVE NUTRITION NOISE
+    # STEP 12: SELECT BEST OCR CANDIDATE
+    # ---------------------------------------------------------
+
+    def select_best_candidate(self, candidates):
+
+        if not candidates:
+            return ""
+
+        def candidate_score(candidate):
+
+            text = candidate["text"]
+
+            quality_score = self.ingredient_candidate_score(
+                text
+            )
+
+            confidence_score = (
+                candidate["confidence"] * 0.35
+            )
+
+            return quality_score + confidence_score
+
+        selected = max(
+            candidates,
+            key=candidate_score
+        )
+
+        return selected["text"]
+
+    # ---------------------------------------------------------
+    # STEP 13: CLEAN NUTRITION LINES
     # ---------------------------------------------------------
 
     def clean_nutrition_line(self, line):
@@ -460,218 +775,81 @@ class OCRService:
         return line.strip()
 
     # ---------------------------------------------------------
-    # STEP 8: SCORE INGREDIENT CANDIDATES
-    # ---------------------------------------------------------
-
-    def ingredient_candidate_score(self, candidate):
-
-        if not candidate:
-            return 0
-
-        score = self.score_text(candidate)
-
-        heading_match = re.search(
-            r"\bingredients?\b\s*[:\-]?",
-            candidate,
-            flags=re.IGNORECASE
-        )
-
-        if not heading_match:
-            return score - 50
-
-        score += 60
-
-        ingredient_section = self.extract_ingredients_section(
-            candidate
-        )
-
-        if (
-            not ingredient_section
-            or ingredient_section == "Ingredient section not found."
-        ):
-            return score - 30
-
-        words = re.findall(
-            r"[A-Za-z]{3,}",
-            ingredient_section
-        )
-
-        score += min(len(words), 40)
-
-        nutrition_terms = re.findall(
-            r"\b(?:energy|protein|carbohydrates|cholesterol|sodium|"
-            r"total fat|saturated fat|trans fat|added sugars)\b",
-            ingredient_section,
-            flags=re.IGNORECASE
-        )
-
-        score -= len(nutrition_terms) * 8
-
-        return score
-
-    # ---------------------------------------------------------
-    # STEP 9: EXTRACT TEXT USING SPATIAL SEGMENTATION
+    # STEP 14: EXTRACT TEXT FROM IMAGE
     # ---------------------------------------------------------
 
     def extract_text(self, image_path):
 
         original = self.check_image(image_path)
 
-        height, width = original.shape[:2]
+        original = self.correct_orientation(original)
+        original = self.deskew_image(original)
 
-        def read_region(region, configs=None):
+        variants = self.create_image_variants(
+            image_path
+        )
 
-            if region.size == 0:
-                return ""
+        # Also process the orientation-corrected original.
+        gray_original = cv2.cvtColor(
+            original,
+            cv2.COLOR_BGR2GRAY
+        )
 
-            gray = cv2.cvtColor(
-                region,
-                cv2.COLOR_BGR2GRAY
+        variants["original_gray"] = gray_original
+
+        all_candidates = []
+
+        for variant_name, variant_image in variants.items():
+
+            candidates = self.run_ocr(
+                variant_image
             )
 
-            gray = cv2.resize(
-                gray,
-                None,
-                fx=3,
-                fy=3,
-                interpolation=cv2.INTER_CUBIC
-            )
+            for candidate in candidates:
 
-            gray = cv2.createCLAHE(
-                clipLimit=2.0,
-                tileGridSize=(8, 8)
-            ).apply(gray)
+                candidate["variant"] = variant_name
 
-            if configs is None:
-
-                configs = [
-                    "--oem 3 --psm 6",
-                    "--oem 3 --psm 4",
-                    "--oem 3 --psm 11"
-                ]
-
-            candidates = []
-
-            for config in configs:
-
-                try:
-
-                    result = pytesseract.image_to_string(
-                        gray,
-                        config=config
+                candidate["final_score"] = (
+                    self.ingredient_candidate_score(
+                        candidate["text"]
                     )
-
-                    if result and result.strip():
-
-                        result = self.correct_ocr_words(
-                            result
-                        )
-
-                        candidates.append(result)
-
-                except pytesseract.TesseractError:
-                    continue
-
-            if not candidates:
-                return ""
-
-            return max(
-                candidates,
-                key=self.score_text
-            )
-
-        # Existing spatial crop coordinates are preserved.
-        # Recalibrate only after inspecting the actual image.
-
-        ingredient_crop = original[
-            int(height * 0.12):int(height * 0.33),
-            int(width * 0.29):int(width * 0.66)
-        ]
-
-        ingredient_text = read_region(
-            ingredient_crop
-        )
-
-        # Compare the fixed crop with a full-image OCR reading.
-        # Use the full-image result only when an ingredient
-        # heading and a usable ingredient section are detected.
-
-        full_image_text = read_region(original)
-
-        if full_image_text.strip():
-
-            full_image_ingredients = (
-                self.extract_ingredients_section(
-                    full_image_text
+                    + candidate["confidence"] * 0.35
                 )
-            )
 
-            if (
-                full_image_ingredients
-                and full_image_ingredients
-                != "Ingredient section not found."
-                and self.score_text(full_image_ingredients)
-                >= self.score_text(ingredient_text)
-            ):
+                all_candidates.append(candidate)
 
-                ingredient_text = full_image_ingredients
+        self.last_ocr_candidates = all_candidates
 
-        allergen_crop = original[
-            int(height * 0.33):int(height * 0.44),
-            int(width * 0.29):int(width * 0.56)
-        ]
-
-        allergen_text = read_region(
-            allergen_crop
-        )
-
-        preservative_crop = original[
-            int(height * 0.85):int(height * 0.95),
-            int(width * 0.09):int(width * 0.51)
-        ]
-
-        preservative_text = read_region(
-            preservative_crop
-        )
-
-        if not ingredient_text.strip():
+        if not all_candidates:
 
             raise ValueError(
-                "Could not read the ingredient column. "
-                "Please upload a clearer image."
+                "OCR could not read the image. "
+                "Please upload a clearer food-label image."
             )
 
-        combined_text = (
-            "INGREDIENTS:\n"
-            + ingredient_text
+        selected = max(
+            all_candidates,
+            key=lambda item: item["final_score"]
         )
 
-        if allergen_text.strip():
+        selected_text = selected["text"]
 
-            combined_text += (
-                "\nALLERGEN INFORMATION:\n"
-                + allergen_text
+        if not selected_text.strip():
+
+            raise ValueError(
+                "No readable text was found in the image."
             )
 
-        if preservative_text.strip():
-
-            combined_text += (
-                "\nADDITIONAL PRESERVATIVE INFORMATION:\n"
-                + preservative_text
-            )
-
-        return self.correct_ocr_words(
-            combined_text
-        )
+        return selected_text
 
     # ---------------------------------------------------------
-    # STEP 10: EXTRACT INGREDIENT SECTION
+    # STEP 15: EXTRACT INGREDIENT SECTION
     # ---------------------------------------------------------
 
     def extract_ingredients_section(self, text):
 
         if not text:
-            return "Ingredient section not found."
+            return self.NOT_FOUND
 
         text = text.replace("\\n", "\n")
 
@@ -682,13 +860,13 @@ class OCRService:
         )
 
         if not heading_match:
-            return "Ingredient section not found."
+            return self.NOT_FOUND
 
-        ingredient_text = text[heading_match.end():]
+        ingredient_text = text[
+            heading_match.end():
+        ]
 
-        # =====================================
-        # REMOVE NUTRITION INFORMATION
-        # =====================================
+        # Stop at nutrition information.
 
         nutrition_boundary = re.search(
             r"(?:^|[.;,\n])\s*(?:"
@@ -716,9 +894,7 @@ class OCRService:
                 :nutrition_boundary.start()
             ]
 
-        # =====================================
-        # OTHER SECTION BOUNDARIES
-        # =====================================
+        # Stop at other package sections.
 
         section_boundary = re.search(
             r"\b(?:"
@@ -726,7 +902,6 @@ class OCRService:
             r"allergen[\W_]+declaration|"
             r"may\s+contain|"
             r"contains|"
-            r"additional\s+preservative|"
             r"nutrition(?:al)?[\W_]+information|"
             r"store\s+in|"
             r"away\s+from|"
@@ -746,21 +921,6 @@ class OCRService:
             ingredient_text = ingredient_text[
                 :section_boundary.start()
             ]
-
-        # =====================================
-        # REMOVE REPEATED INGREDIENT HEADING
-        # =====================================
-
-        ingredient_text = re.sub(
-            r"\bingredients?\s*:",
-            " ",
-            ingredient_text,
-            flags=re.IGNORECASE
-        )
-
-        # =====================================
-        # CLEAN INGREDIENT LINES
-        # =====================================
 
         cleaned_lines = []
 
@@ -788,7 +948,9 @@ class OCRService:
             if line.strip():
                 cleaned_lines.append(line)
 
-        ingredient_text = " ".join(cleaned_lines)
+        ingredient_text = " ".join(
+            cleaned_lines
+        )
 
         ingredient_text = re.sub(
             r"\s+",
@@ -801,14 +963,14 @@ class OCRService:
         )
 
         if not ingredient_text:
-            return "Ingredient section not found."
+            return self.NOT_FOUND
 
         return self.correct_ocr_words(
             ingredient_text
         )
 
     # ---------------------------------------------------------
-    # STEP 11: EXTRACT ALLERGEN DECLARATIONS
+    # STEP 16: EXTRACT ALLERGEN DECLARATIONS
     # ---------------------------------------------------------
 
     def extract_allergen_declarations(self, text):
@@ -823,8 +985,6 @@ class OCRService:
 
         cleaned_text = text.replace("\\n", "\n")
         cleaned_text = cleaned_text.replace("|", " ")
-
-        # Correct only a narrow, recognisable OCR error.
 
         cleaned_text = re.sub(
             r"\b(soy|soya)\s+an\s+(nuts?)\b",
@@ -872,23 +1032,10 @@ class OCRService:
             "sulfur dioxide"
         ]
 
-        allergen_heading = re.search(
-            r"allergen[\W_]+(?:information|declaration)\s*:?",
-            cleaned_text,
-            flags=re.IGNORECASE
-        )
-
-        if allergen_heading:
-
-            cleaned_text = cleaned_text[
-                allergen_heading.end():
-            ]
-
         packaging_boundary = re.compile(
             r"\b(?:"
             r"additional\s+preservative|"
             r"nutrition(?:al)?[\W_]+information|"
-            r"nutritional\s+information|"
             r"store\s+in|"
             r"away\s+from|"
             r"net\s+weight|"
@@ -923,7 +1070,9 @@ class OCRService:
 
             value = match.group(2).strip()
 
-            boundary = packaging_boundary.search(value)
+            boundary = packaging_boundary.search(
+                value
+            )
 
             if boundary:
                 value = value[:boundary.start()]
@@ -949,34 +1098,26 @@ class OCRService:
             if not contains_known_allergen:
                 continue
 
-            if heading == "may contain":
+            key = (
+                "may_contain"
+                if heading == "may contain"
+                else "contains"
+            )
 
-                existing = declarations["may_contain"]
+            existing = declarations[key]
 
-                if value.lower() not in existing.lower():
+            if value.lower() not in existing.lower():
 
-                    declarations["may_contain"] = (
-                        f"{existing}; {value}"
-                        if existing
-                        else value
-                    )
-
-            elif heading == "contains":
-
-                existing = declarations["contains"]
-
-                if value.lower() not in existing.lower():
-
-                    declarations["contains"] = (
-                        f"{existing}; {value}"
-                        if existing
-                        else value
-                    )
+                declarations[key] = (
+                    f"{existing}; {value}"
+                    if existing
+                    else value
+                )
 
         return declarations
 
     # ---------------------------------------------------------
-    # STEP 12: ANALYZE IMAGE
+    # STEP 17: ANALYZE IMAGE
     # ---------------------------------------------------------
 
     def analyze_image(self, image_path):
@@ -984,7 +1125,7 @@ class OCRService:
         Analyze a food-label image.
 
         Workflow:
-        1. Extract text using OCR.
+        1. Extract text using adaptive OCR.
         2. Extract allergen declarations.
         3. Extract the ingredient section.
         4. Identify ingredients using the database.
@@ -999,7 +1140,9 @@ class OCRService:
             analyze_ingredient_risks
         )
 
-        extracted_text = self.extract_text(image_path)
+        extracted_text = self.extract_text(
+            image_path
+        )
 
         if not extracted_text or not extracted_text.strip():
 
@@ -1014,13 +1157,15 @@ class OCRService:
             )
         )
 
-        ingredient_text = self.extract_ingredients_section(
-            extracted_text
+        ingredient_text = (
+            self.extract_ingredients_section(
+                extracted_text
+            )
         )
 
         if (
             not ingredient_text
-            or ingredient_text == "Ingredient section not found."
+            or ingredient_text == self.NOT_FOUND
         ):
 
             raise ValueError(

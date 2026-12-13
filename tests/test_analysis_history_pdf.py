@@ -83,7 +83,12 @@ def test_user_can_download_own_pdf(
 ):
     monkeypatch.setattr(app, "instance_path", str(tmp_path))
 
-    report_folder = Path(app.instance_path) / "reports"
+    report_folder = Path(tmp_path) / "reports"
+    monkeypatch.setitem(
+    app.config,
+    "REPORT_FOLDER",
+    str(report_folder)
+)
     report_folder.mkdir(parents=True)
 
     pdf_content = b"%PDF-1.4 test report"

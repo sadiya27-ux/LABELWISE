@@ -77,10 +77,9 @@ def upload():
 
         unique_filename = f"{uuid.uuid4().hex}.{extension}"
 
-        upload_folder = os.path.join(
-            current_app.instance_path,
-            "uploads"
-        )
+        upload_folder = current_app.config[
+        "ANALYZER_UPLOAD_FOLDER"
+        ]
 
         os.makedirs(upload_folder, exist_ok=True)
 
@@ -124,10 +123,9 @@ def upload():
 
             # GENERATE PDF
 
-            report_folder = os.path.join(
-                current_app.instance_path,
-                "reports"
-            )
+            report_folder = current_app.config[
+             "REPORT_FOLDER"
+            ]
 
             os.makedirs(report_folder, exist_ok=True)
 
@@ -321,10 +319,9 @@ def download_report(filename):
     if analysis is None:
         abort(404)
 
-    report_folder = os.path.join(
-        current_app.instance_path,
-        "reports"
-    )
+    report_folder = current_app.config[
+    "REPORT_FOLDER"
+    ]
 
     return send_from_directory(
         report_folder,

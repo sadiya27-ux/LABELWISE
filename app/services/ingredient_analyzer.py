@@ -55,6 +55,8 @@ def repair_known_ocr_errors(text):
         (r"\bsodium\s+acid\s+toga\b", "sodium acid pyrophosphate"),
         (r"\bsodium\s+acid\s+pee\b", "sodium acid pyrophosphate"),
         (r"\blodised\b", "iodised"),
+        (r"^\s*Gy\s+(?=Wheat\s+Flour\b)", ""),
+        (r"\bEdible\s+Vegetable\s*>\s*aE\s+Oil\b", "Edible Vegetable Oil"),
     ]
 
     for pattern, replacement in corrections:
@@ -395,6 +397,18 @@ def get_matching_variants(name):
     if normalized_percentage and normalized_percentage not in variants:
         variants.append(normalized_percentage)
 
+    if re.fullmatch(
+        r"\s*edible\s+vegetable\s+oil\s*",
+        name,
+        flags=re.IGNORECASE
+    ):
+        vegetable_oil_variant = normalize_ingredient_name(
+            "Vegetable oil"
+        )
+
+        if vegetable_oil_variant not in variants:
+            variants.append(vegetable_oil_variant)
+
     return variants
 
 
@@ -468,9 +482,12 @@ def build_ingredient_lookup():
 
 
 def match_single_ingredient(entered_name, ingredient_lookup):
-    """Match one ingredient using exact names or approved aliases."""
+    """Match using exact names or approved additive-code aliases."""
 
-    for variant in get_matching_variants(entered_name):
+    variants = get_matching_variants(entered_name)
+
+    # First, preserve existing exact and alias matching.
+    for variant in variants:
 
         if variant not in ingredient_lookup:
             continue
@@ -478,7 +495,6 @@ def match_single_ingredient(entered_name, ingredient_lookup):
         match = ingredient_lookup[variant]
 
         if match is None:
-
             return {
                 "entered_name": entered_name,
                 "ingredient": None,
@@ -494,6 +510,31 @@ def match_single_ingredient(entered_name, ingredient_lookup):
             "identification_status": "identified",
             "match_method": match_method
         }
+
+    # Then check an approved INS alias at the beginning.
+    code_match = re.match(
+        r"^\s*(INS\s+\d{3}(?:\s*\([ivx]+\))?)"
+        r"(?=\s*[-–—:]\s*|\s|$)",
+        entered_name,
+        flags=re.IGNORECASE
+    )
+
+    if code_match:
+        code_variant = normalize_ingredient_name(
+            code_match.group(1)
+        )
+
+        match = ingredient_lookup.get(code_variant)
+
+        if match is not None:
+            ingredient, match_method = match
+
+            return {
+                "entered_name": entered_name,
+                "ingredient": ingredient,
+                "identification_status": "identified",
+                "match_method": match_method
+            }
 
     return {
         "entered_name": entered_name,

@@ -53,10 +53,27 @@ class Config:
     MAIL_DEFAULT_SENDER = os.getenv("MAIL_DEFAULT_SENDER")
 
     MAX_CONTENT_LENGTH = 10 * 1024 * 1024
+    # Persistent storage configuration
+    STORAGE_ROOT = os.getenv(
+        "LABELWISE_STORAGE_PATH",
+        os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "instance"
+        )
+    )
+
+    ANALYZER_UPLOAD_FOLDER = os.path.join(
+        STORAGE_ROOT,
+        "uploads"
+    )
+
+    REPORT_FOLDER = os.path.join(
+        STORAGE_ROOT,
+        "reports"
+    )
 
     PRODUCT_UPLOAD_FOLDER = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        "instance",
+        STORAGE_ROOT,
         "product_uploads"
     )
 
