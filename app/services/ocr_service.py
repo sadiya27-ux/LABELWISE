@@ -12,24 +12,21 @@ from pytesseract import Output
 
 class OCRService:
     """
-    Adaptive OCR service for food ingredient labels.
+    Optimized OCR service for food ingredient labels.
 
-    Uses multiple image preprocessing variants, Tesseract
-    configurations, OCR confidence and ingredient-aware scoring.
+    Uses fast-first OCR, full-image fallback, confidence
+    scoring and ingredient-aware candidate selection.
 
-    Ingredient identity and risk classification remain the
-    responsibility of ingredient_analyzer.py.
+    Ingredient identification and risk classification remain
+    the responsibility of ingredient_analyzer.py.
+
+    ML predictions are intentionally excluded.
     """
 
     NOT_FOUND = "Ingredient section not found."
 
-    OCR_CONFIGS = [
-        "--oem 3 --psm 6",
-        "--oem 3 --psm 11",
-        "--oem 3 --psm 4",
-        "--oem 3 --psm 3",
-        "--oem 3 --psm 12",
-    ]
+    PRIMARY_CONFIG = "--oem 3 --psm 6"
+    FALLBACK_CONFIG = "--oem 3 --psm 11"
 
     INGREDIENT_TERMS = [
         "flour", "sugar", "oil", "milk", "solids",
@@ -228,9 +225,7 @@ class OCRService:
             ).var()
         )
 
-        contrast = float(
-            np.std(gray)
-        )
+        contrast = float(np.std(gray))
 
         return {
             "width": width,
@@ -251,7 +246,9 @@ class OCRService:
             image = self.deskew_image(image)
 
         if image is None or image.size == 0:
-            raise ValueError("Invalid image for preprocessing.")
+            raise ValueError(
+                "Invalid image for preprocessing."
+            )
 
         gray = cv2.cvtColor(
             image,
@@ -306,7 +303,7 @@ class OCRService:
         )
 
     # ---------------------------------------------------------
-    # STEP 6: CREATE MULTIPLE IMAGE VARIANTS
+    # STEP 6: CREATE IMAGE VARIANTS
     # ---------------------------------------------------------
 
     def create_image_variants(self, image):
@@ -315,10 +312,6 @@ class OCRService:
             image=image
         )
 
-        variants = {
-            "enhanced": enhanced
-        }
-
         otsu = cv2.threshold(
             enhanced,
             0,
@@ -326,35 +319,10 @@ class OCRService:
             cv2.THRESH_BINARY + cv2.THRESH_OTSU
         )[1]
 
-        variants["otsu"] = otsu
-
-        adaptive = cv2.adaptiveThreshold(
-            enhanced,
-            255,
-            cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-            cv2.THRESH_BINARY,
-            31,
-            11
-        )
-
-        variants["adaptive"] = adaptive
-
-        blurred = cv2.GaussianBlur(
-            enhanced,
-            (3, 3),
-            0
-        )
-
-        denoised_otsu = cv2.threshold(
-            blurred,
-            0,
-            255,
-            cv2.THRESH_BINARY + cv2.THRESH_OTSU
-        )[1]
-
-        variants["denoised"] = denoised_otsu
-
-        return variants
+        return {
+            "enhanced": enhanced,
+            "otsu": otsu
+        }
 
     # ---------------------------------------------------------
     # STEP 7: CONSERVATIVE OCR CORRECTION
@@ -592,105 +560,102 @@ class OCRService:
         return score
 
     # ---------------------------------------------------------
-    # STEP 10: OCR WORD CONFIDENCE
+    # STEP 10: RUN OCR
     # ---------------------------------------------------------
 
-    def get_ocr_confidence(self, image, config):
+    def run_ocr(self, image, config=None):
+
+        if config is None:
+            config = self.PRIMARY_CONFIG
+
+        start = time.perf_counter()
 
         try:
 
-            data = pytesseract.image_to_data(
+            extracted = pytesseract.image_to_string(
                 image,
-                config=config,
-                output_type=Output.DICT
+                config=config
+            ).strip()
+
+            if not extracted:
+                return []
+
+            corrected = self.correct_ocr_words(
+                extracted
             )
 
-            confidences = []
-
-            for value, word in zip(
-                data["conf"],
-                data["text"]
-            ):
-
-                word = str(word).strip()
-
-                if not word:
-                    continue
-
-                try:
-                    confidence = float(value)
-                except (TypeError, ValueError):
-                    continue
-
-                if confidence >= 0:
-                    confidences.append(confidence)
-
-            if not confidences:
-                return 0.0
-
-            return float(np.mean(confidences))
-
-        except (
-            pytesseract.TesseractError,
-            RuntimeError
-        ):
-            return 0.0
-
-    # ---------------------------------------------------------
-    # STEP 11: RUN OCR ON AN IMAGE
-    # ---------------------------------------------------------
-
-    def run_ocr(self, image):
-
-        candidates = []
-
-        for config in self.OCR_CONFIGS:
-
-            config_start = time.perf_counter()
+            confidence = 0.0
 
             try:
 
-                extracted = pytesseract.image_to_string(
+                data = pytesseract.image_to_data(
                     image,
-                    config=config
+                    config=config,
+                    output_type=Output.DICT
                 )
 
-                if not extracted or not extracted.strip():
-                    continue
+                confidences = []
 
-                original_text = extracted.strip()
+                for value in data.get("conf", []):
 
-                corrected_text = (
-                    self.correct_ocr_words(original_text)
-                )
+                    try:
+                        value = float(value)
 
-                confidence = self.get_ocr_confidence(
-                    image,
-                    config
-                )
+                        if value >= 0:
+                            confidences.append(value)
 
-                candidates.append({
-                    "text": corrected_text,
-                    "original_text": original_text,
-                    "config": config,
-                    "confidence": confidence,
-                    "score": self.score_text(corrected_text)
-                })
+                    except (TypeError, ValueError):
+                        continue
 
-            except pytesseract.TesseractError:
-                continue
+                if confidences:
+                    confidence = float(
+                        np.mean(confidences)
+                    )
 
-            finally:
-                print(
-                    f"[OCR TIMING] {config}: "
-                    f"{time.perf_counter() - config_start:.2f}s",
-                    flush=True
-                )
+            except (
+                pytesseract.TesseractError,
+                RuntimeError,
+                ValueError
+            ):
 
-        return candidates
+                if re.search(
+                    r"\bingredients?\b",
+                    corrected,
+                    flags=re.IGNORECASE
+                ):
+                    confidence = 55.0
+
+            candidate = {
+                "text": corrected,
+                "original_text": extracted,
+                "config": config,
+                "confidence": confidence,
+                "score": self.score_text(corrected)
+            }
+
+            print(
+                f"[OCR TIMING] {config}: "
+                f"{time.perf_counter() - start:.2f}s",
+                flush=True
+            )
+
+            return [candidate]
+
+        except (
+            pytesseract.TesseractError,
+            RuntimeError,
+            ValueError
+        ) as error:
+
+            print(
+                f"[OCR ERROR] {error}",
+                flush=True
+            )
+
+            return []
 
     # ---------------------------------------------------------
-    # STEP 12: SELECT BEST OCR CANDIDATE
+    # STEP 11: SELECT BEST OCR CANDIDATE
     # ---------------------------------------------------------
 
     def select_best_candidate(self, candidates):
@@ -700,10 +665,8 @@ class OCRService:
 
         def candidate_score(candidate):
 
-            text = candidate["text"]
-
             quality_score = self.ingredient_candidate_score(
-                text
+                candidate["text"]
             )
 
             confidence_score = (
@@ -720,7 +683,7 @@ class OCRService:
         return selected["text"]
 
     # ---------------------------------------------------------
-    # STEP 13: CLEAN NUTRITION LINES
+    # STEP 12: CLEAN NUTRITION LINES
     # ---------------------------------------------------------
 
     def clean_nutrition_line(self, line):
@@ -763,7 +726,7 @@ class OCRService:
         return line.strip()
 
     # ---------------------------------------------------------
-    # STEP 14: EXTRACT TEXT FROM IMAGE
+    # STEP 13: EXTRACT TEXT FROM IMAGE
     # ---------------------------------------------------------
 
     def extract_text(self, image_path):
@@ -775,75 +738,124 @@ class OCRService:
         original = self.correct_orientation(original)
         original = self.deskew_image(original)
 
-        # Corrected: pass the actual OpenCV image.
-        variants = self.create_image_variants(
-            original
+        preparation_start = time.perf_counter()
+
+        enhanced = self.preprocess_image(
+            image=original
         )
 
         print(
             f"[OCR TIMING] Image preparation: "
-            f"{time.perf_counter() - total_start:.2f}s",
+            f"{time.perf_counter() - preparation_start:.2f}s",
             flush=True
         )
 
-        gray_original = cv2.cvtColor(
-            original,
-            cv2.COLOR_BGR2GRAY
+        candidates = []
+
+        # First pass: enhanced image.
+        first_candidates = self.run_ocr(
+            enhanced,
+            self.PRIMARY_CONFIG
         )
 
-        variants["original_gray"] = gray_original
+        candidates.extend(first_candidates)
 
-        all_candidates = []
+        first_candidate = (
+            first_candidates[0]
+            if first_candidates else None
+        )
 
-        for variant_name, variant_image in variants.items():
+        needs_retry = (
+            first_candidate is None
+            or not re.search(
+                r"\bingredients?\b",
+                first_candidate["text"],
+                flags=re.IGNORECASE
+            )
+            or first_candidate["confidence"] < 55
+        )
 
-            candidates = self.run_ocr(
-                variant_image
+        if needs_retry:
+
+            print(
+                "[OCR] First result weak. Running full-image fallback.",
+                flush=True
             )
 
-            for candidate in candidates:
+            # Fallback uses the full original image.
+            full_image = cv2.cvtColor(
+                original,
+                cv2.COLOR_BGR2GRAY
+            )
 
-                candidate["variant"] = variant_name
+            height, width = full_image.shape
 
-                candidate["final_score"] = (
-                    self.ingredient_candidate_score(
-                        candidate["text"]
-                    )
-                    + candidate["confidence"] * 0.35
+            if width < 1600:
+                scale = min(2.0, 2400 / width)
+            else:
+                scale = min(1.5, 3000 / width)
+
+            if scale > 1:
+                full_image = cv2.resize(
+                    full_image,
+                    None,
+                    fx=scale,
+                    fy=scale,
+                    interpolation=cv2.INTER_CUBIC
                 )
 
-                all_candidates.append(candidate)
+            fallback_candidates = self.run_ocr(
+                full_image,
+                self.FALLBACK_CONFIG
+            )
 
-        print(
-            f"[OCR TIMING] Total OCR and candidate processing: "
-            f"{time.perf_counter() - total_start:.2f}s",
-            flush=True
-        )
+            candidates.extend(
+                fallback_candidates
+            )
 
-        self.last_ocr_candidates = all_candidates
+        if not candidates:
 
-        if not all_candidates:
+            self.last_ocr_candidates = []
+
             raise ValueError(
                 "OCR could not read the image. "
                 "Please upload a clearer food-label image."
             )
 
+        for candidate in candidates:
+
+            candidate["final_score"] = (
+                self.ingredient_candidate_score(
+                    candidate["text"]
+                )
+                + candidate["confidence"] * 0.35
+            )
+
         selected = max(
-            all_candidates,
+            candidates,
             key=lambda item: item["final_score"]
         )
 
         selected_text = selected["text"]
 
+        self.last_ocr_candidates = candidates
+
         if not selected_text.strip():
+
             raise ValueError(
                 "No readable text was found in the image."
             )
 
+        print(
+            f"[OCR TIMING] Total OCR processing: "
+            f"{time.perf_counter() - total_start:.2f}s",
+            flush=True
+        )
+
         return selected_text
 
     # ---------------------------------------------------------
-    # STEP 15: EXTRACT INGREDIENT SECTION
+    # STEP 14: EXTRACT INGREDIENT SECTION
     # ---------------------------------------------------------
 
     def extract_ingredients_section(self, text):
@@ -960,7 +972,7 @@ class OCRService:
         )
 
     # ---------------------------------------------------------
-    # STEP 16: EXTRACT ALLERGEN DECLARATIONS
+    # STEP 15: EXTRACT ALLERGEN DECLARATIONS
     # ---------------------------------------------------------
 
     def extract_allergen_declarations(self, text):
@@ -1083,7 +1095,7 @@ class OCRService:
         return declarations
 
     # ---------------------------------------------------------
-    # STEP 17: ANALYZE IMAGE
+    # STEP 16: ANALYZE IMAGE
     # ---------------------------------------------------------
 
     def analyze_image(self, image_path):
@@ -1109,6 +1121,7 @@ class OCRService:
         )
 
         if not extracted_text or not extracted_text.strip():
+
             raise ValueError(
                 "Could not extract readable text from the image. "
                 "Please upload a clearer food-label image."
@@ -1130,6 +1143,7 @@ class OCRService:
             not ingredient_text
             or ingredient_text == self.NOT_FOUND
         ):
+
             raise ValueError(
                 "Could not find the ingredient section. "
                 "Please upload an image showing the ingredients heading."
