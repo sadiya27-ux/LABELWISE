@@ -1,6 +1,7 @@
 
 import os
 import re
+import time
 
 import cv2
 import numpy as np
@@ -73,15 +74,21 @@ class OCRService:
         image = cv2.imread(image_path)
 
         if image is None:
-            raise ValueError("Unable to read the uploaded image.")
+            raise ValueError(
+                "Unable to read the uploaded image."
+            )
 
         if len(image.shape) != 3:
-            raise ValueError("Unsupported image format.")
+            raise ValueError(
+                "Unsupported image format."
+            )
 
         height, width = image.shape[:2]
 
         if height < 50 or width < 50:
-            raise ValueError("Image resolution is too small.")
+            raise ValueError(
+                "Image resolution is too small."
+            )
 
         return image
 
@@ -90,10 +97,6 @@ class OCRService:
     # ---------------------------------------------------------
 
     def correct_orientation(self, image):
-        """
-        Attempt orientation correction using Tesseract OSD.
-        If orientation detection fails, retain the original.
-        """
 
         try:
             osd = pytesseract.image_to_osd(
@@ -143,10 +146,6 @@ class OCRService:
     # ---------------------------------------------------------
 
     def deskew_image(self, image):
-        """
-        Correct small text-line rotation using foreground pixels.
-        Avoids aggressive rotation for uncertain angles.
-        """
 
         if image is None or image.size == 0:
             return image
@@ -190,7 +189,10 @@ class OCRService:
 
         height, width = image.shape[:2]
 
-        center = (width // 2, height // 2)
+        center = (
+            width // 2,
+            height // 2
+        )
 
         matrix = cv2.getRotationMatrix2D(
             center,
@@ -211,12 +213,6 @@ class OCRService:
     # ---------------------------------------------------------
 
     def assess_image_quality(self, image):
-        """
-        Return basic image-quality measurements.
-
-        These measurements are diagnostic signals, not
-        a guarantee that OCR will succeed.
-        """
 
         gray = cv2.cvtColor(
             image,
@@ -247,12 +243,15 @@ class OCRService:
     # STEP 5: PREPROCESS IMAGE
     # ---------------------------------------------------------
 
-    def preprocess_image(self, image_path):
+    def preprocess_image(self, image_path=None, image=None):
 
-        image = self.check_image(image_path)
+        if image is None:
+            image = self.check_image(image_path)
+            image = self.correct_orientation(image)
+            image = self.deskew_image(image)
 
-        image = self.correct_orientation(image)
-        image = self.deskew_image(image)
+        if image is None or image.size == 0:
+            raise ValueError("Invalid image for preprocessing.")
 
         gray = cv2.cvtColor(
             image,
@@ -260,8 +259,6 @@ class OCRService:
         )
 
         height, width = gray.shape
-
-        # Upscale small images, but avoid excessively large images.
 
         if width < 900:
             scale = min(3.0, 2400 / width)
@@ -271,7 +268,6 @@ class OCRService:
             scale = min(1.5, 3000 / width)
 
         if scale > 1:
-
             gray = cv2.resize(
                 gray,
                 None,
@@ -313,17 +309,15 @@ class OCRService:
     # STEP 6: CREATE MULTIPLE IMAGE VARIANTS
     # ---------------------------------------------------------
 
-    def create_image_variants(self, image_path):
+    def create_image_variants(self, image):
 
         enhanced = self.preprocess_image(
-            image_path
+            image=image
         )
 
         variants = {
             "enhanced": enhanced
         }
-
-        # Otsu thresholding.
 
         otsu = cv2.threshold(
             enhanced,
@@ -333,8 +327,6 @@ class OCRService:
         )[1]
 
         variants["otsu"] = otsu
-
-        # Adaptive thresholding.
 
         adaptive = cv2.adaptiveThreshold(
             enhanced,
@@ -346,8 +338,6 @@ class OCRService:
         )
 
         variants["adaptive"] = adaptive
-
-        # Light denoising with a different threshold.
 
         blurred = cv2.GaussianBlur(
             enhanced,
@@ -488,22 +478,13 @@ class OCRService:
 
         score = min(len(text), 2000) * 0.005
 
-        if re.search(
-            r"\bingredients?\b",
-            text_lower
-        ):
+        if re.search(r"\bingredients?\b", text_lower):
             score += 35
 
-        if re.search(
-            r"\bmay\s+contain\b",
-            text_lower
-        ):
+        if re.search(r"\bmay\s+contain\b", text_lower):
             score += 12
 
-        if re.search(
-            r"\bcontains\b",
-            text_lower
-        ):
+        if re.search(r"\bcontains\b", text_lower):
             score += 12
 
         for term in self.INGREDIENT_TERMS:
@@ -647,9 +628,7 @@ class OCRService:
             if not confidences:
                 return 0.0
 
-            return float(
-                np.mean(confidences)
-            )
+            return float(np.mean(confidences))
 
         except (
             pytesseract.TesseractError,
@@ -666,6 +645,8 @@ class OCRService:
         candidates = []
 
         for config in self.OCR_CONFIGS:
+
+            config_start = time.perf_counter()
 
             try:
 
@@ -698,6 +679,13 @@ class OCRService:
 
             except pytesseract.TesseractError:
                 continue
+
+            finally:
+                print(
+                    f"[OCR TIMING] {config}: "
+                    f"{time.perf_counter() - config_start:.2f}s",
+                    flush=True
+                )
 
         return candidates
 
@@ -780,16 +768,24 @@ class OCRService:
 
     def extract_text(self, image_path):
 
+        total_start = time.perf_counter()
+
         original = self.check_image(image_path)
 
         original = self.correct_orientation(original)
         original = self.deskew_image(original)
 
+        # Corrected: pass the actual OpenCV image.
         variants = self.create_image_variants(
-            image_path
+            original
         )
 
-        # Also process the orientation-corrected original.
+        print(
+            f"[OCR TIMING] Image preparation: "
+            f"{time.perf_counter() - total_start:.2f}s",
+            flush=True
+        )
+
         gray_original = cv2.cvtColor(
             original,
             cv2.COLOR_BGR2GRAY
@@ -818,10 +814,15 @@ class OCRService:
 
                 all_candidates.append(candidate)
 
+        print(
+            f"[OCR TIMING] Total OCR and candidate processing: "
+            f"{time.perf_counter() - total_start:.2f}s",
+            flush=True
+        )
+
         self.last_ocr_candidates = all_candidates
 
         if not all_candidates:
-
             raise ValueError(
                 "OCR could not read the image. "
                 "Please upload a clearer food-label image."
@@ -835,7 +836,6 @@ class OCRService:
         selected_text = selected["text"]
 
         if not selected_text.strip():
-
             raise ValueError(
                 "No readable text was found in the image."
             )
@@ -862,11 +862,7 @@ class OCRService:
         if not heading_match:
             return self.NOT_FOUND
 
-        ingredient_text = text[
-            heading_match.end():
-        ]
-
-        # Stop at nutrition information.
+        ingredient_text = text[heading_match.end():]
 
         nutrition_boundary = re.search(
             r"(?:^|[.;,\n])\s*(?:"
@@ -889,12 +885,9 @@ class OCRService:
         )
 
         if nutrition_boundary:
-
             ingredient_text = ingredient_text[
                 :nutrition_boundary.start()
             ]
-
-        # Stop at other package sections.
 
         section_boundary = re.search(
             r"\b(?:"
@@ -917,7 +910,6 @@ class OCRService:
         )
 
         if section_boundary:
-
             ingredient_text = ingredient_text[
                 :section_boundary.start()
             ]
@@ -948,9 +940,7 @@ class OCRService:
             if line.strip():
                 cleaned_lines.append(line)
 
-        ingredient_text = " ".join(
-            cleaned_lines
-        )
+        ingredient_text = " ".join(cleaned_lines)
 
         ingredient_text = re.sub(
             r"\s+",
@@ -1000,36 +990,14 @@ class OCRService:
         )
 
         known_allergens = [
-            "wheat",
-            "gluten",
-            "milk",
-            "dairy",
-            "nuts",
-            "tree nuts",
-            "cashew",
-            "almond",
-            "walnut",
-            "pistachio",
-            "hazelnut",
-            "pecan",
-            "macadamia",
-            "peanut",
-            "peanuts",
-            "groundnut",
-            "soy",
-            "soya",
-            "egg",
-            "fish",
-            "crustacean",
-            "shellfish",
-            "shrimp",
-            "prawn",
-            "crab",
-            "sesame",
-            "sulphites",
-            "sulfites",
-            "sulphur dioxide",
-            "sulfur dioxide"
+            "wheat", "gluten", "milk", "dairy",
+            "nuts", "tree nuts", "cashew", "almond",
+            "walnut", "pistachio", "hazelnut", "pecan",
+            "macadamia", "peanut", "peanuts", "groundnut",
+            "soy", "soya", "egg", "fish", "crustacean",
+            "shellfish", "shrimp", "prawn", "crab",
+            "sesame", "sulphites", "sulfites",
+            "sulphur dioxide", "sulfur dioxide"
         ]
 
         packaging_boundary = re.compile(
@@ -1070,9 +1038,7 @@ class OCRService:
 
             value = match.group(2).strip()
 
-            boundary = packaging_boundary.search(
-                value
-            )
+            boundary = packaging_boundary.search(value)
 
             if boundary:
                 value = value[:boundary.start()]
@@ -1124,7 +1090,6 @@ class OCRService:
         """
         Analyze a food-label image.
 
-        Workflow:
         1. Extract text using adaptive OCR.
         2. Extract allergen declarations.
         3. Extract the ingredient section.
@@ -1132,7 +1097,6 @@ class OCRService:
         5. Analyze available ingredient risk information.
 
         ML predictions are intentionally excluded.
-        Ingredient identity comes from database matching.
         """
 
         from app.services.ingredient_analyzer import (
@@ -1145,7 +1109,6 @@ class OCRService:
         )
 
         if not extracted_text or not extracted_text.strip():
-
             raise ValueError(
                 "Could not extract readable text from the image. "
                 "Please upload a clearer food-label image."
@@ -1167,7 +1130,6 @@ class OCRService:
             not ingredient_text
             or ingredient_text == self.NOT_FOUND
         ):
-
             raise ValueError(
                 "Could not find the ingredient section. "
                 "Please upload an image showing the ingredients heading."

@@ -1,3 +1,4 @@
+﻿
 import re
 import math
 
@@ -20,34 +21,15 @@ class NutritionService:
     ]
 
     LABEL_PATTERNS = {
-        "energy_kcal": (
-            r"^(?:energy|calories|e\s*kcal)\b"
-        ),
-        "carbohydrates_g": (
-            r"^(?:total\s+carbohydrates?|carbohydrates?|carbs?)\b"
-        ),
-        "total_sugars_g": (
-            r"^(?:total\s+sugars?|otal\s+sugars?|"
-            r"t0tal\s+sugars?|sugars?)\b"
-        ),
-        "added_sugars_g": (
-            r"^added\s+sugars?\b"
-        ),
-        "protein_g": (
-            r"^protein\b"
-        ),
-        "total_fat_g": (
-            r"^(?:total\s+fat|fat)\b"
-        ),
-        "saturated_fat_g": (
-            r"^(?:saturated\s+fat|sat\.?\s*fat)\b"
-        ),
-        "trans_fat_g": (
-            r"^trans\s+fat\b"
-        ),
-        "sodium_mg": (
-            r"^sodium\b"
-        )
+        "energy_kcal": r"^(?:energy|calories|e\s*kcal)\b",
+        "carbohydrates_g": r"^(?:total\s+carbohydrates?|carbohydrates?|carbs?)\b",
+        "total_sugars_g": r"^(?:total\s+sugars?|otal\s+sugars?|t0tal\s+sugars?|sugars?)\b",
+        "added_sugars_g": r"^added\s+sugars?\b",
+        "protein_g": r"^protein\b",
+        "total_fat_g": r"^(?:total\s+fat|fat)\b",
+        "saturated_fat_g": r"^(?:saturated\s+fat|sat\.?\s*fat)\b",
+        "trans_fat_g": r"^trans\s+fat\b",
+        "sodium_mg": r"^sodium\b"
     }
 
     REQUIRED_FIELDS = [
@@ -57,9 +39,15 @@ class NutritionService:
         "total_fat_g"
     ]
 
-    # =====================================
-    # TEXT NORMALIZATION
-    # =====================================
+    GRAM_FIELDS_IN_ORDER = [
+        "added_sugars_g",
+        "saturated_fat_g",
+        "trans_fat_g",
+        "total_sugars_g",
+        "carbohydrates_g",
+        "total_fat_g",
+        "protein_g"
+    ]
 
     def normalize_text(self, text):
 
@@ -73,10 +61,6 @@ class NutritionService:
         text = re.sub(r"[ \t]+", " ", text)
 
         return text
-
-    # =====================================
-    # EXTRACT ONE NUTRITION VALUE
-    # =====================================
 
     def _extract_line_value(self, line, nutrient):
 
@@ -105,9 +89,6 @@ class NutritionService:
             flags=re.IGNORECASE
         )
 
-        # FIX 1: strip a unit written right after a number
-        # ("18g", "25 g", "0.2g"). Previously a bare "g" glued to the
-        # number made the whole value get rejected.
         remainder = re.sub(
             r"(?<=\d)\s*(?:grams?|gm|mg|kcal|kj|g)\b",
             " ",
@@ -115,8 +96,6 @@ class NutritionService:
             flags=re.IGNORECASE
         )
 
-        # FIX 2: (?!\.[0-9]) stops the regex from backtracking from
-        # "0.2x" to "0" and silently returning 0 instead of rejecting.
         number_match = re.search(
             r"(?<![A-Za-z0-9])"
             r"([0-9]+(?:\.[0-9]+)?)"
@@ -127,8 +106,6 @@ class NutritionService:
         if not number_match:
             return None
 
-        # FIX 3: a first number followed by "%" is a percentage
-        # (an ingredient percentage or %RDA), not a nutrient amount.
         if remainder[number_match.end():].lstrip().startswith("%"):
             return None
 
@@ -156,24 +133,14 @@ class NutritionService:
                     unit_match
                     and unit_match.group(1).lower() == "kj"
                 ):
-                    value = value / 4.184
+                    value /= 4.184
 
             return round(value, 4)
 
         except (ValueError, TypeError):
             return None
 
-    # =====================================
-    # EXTRACT NUTRITION FROM OCR TEXT
-    # =====================================
-
     def extract_nutrition(self, text):
-        """
-        Extract nutrition values from OCR text.
-
-        Extracted values must be checked against
-        the original food packaging.
-        """
 
         normalized = self.normalize_text(text)
 
@@ -217,29 +184,7 @@ class NutritionService:
 
         return result
 
-    # =====================================
-    # DETECT POSSIBLE "g" -> "9" OCR MISREADS
-    # =====================================
-
-    GRAM_FIELDS_IN_ORDER = [
-        "added_sugars_g",
-        "saturated_fat_g",
-        "trans_fat_g",
-        "total_sugars_g",
-        "carbohydrates_g",
-        "total_fat_g",
-        "protein_g"
-    ]
-
     def find_possible_unit_misreads(self, text):
-        """
-        OCR on blurry or tilted photos often reads the unit "g" as the
-        digit 9 and glues it to the number: "18 g" -> "189".
-
-        This flags (never corrects) gram fields where a single-column
-        line is just a number ending in 9 with no unit after it.
-        Returns {field: value_that_was_read}.
-        """
 
         suspects = {}
 
@@ -266,7 +211,6 @@ class NutritionService:
 
                 remainder = line[label_match.end():]
 
-                # Unit stated in the header, e.g. "Protein (g) 7.7 2.4".
                 if re.search(
                     r"\(\s*(?:g|9|gm|grams?)\s*\)",
                     remainder,
@@ -279,9 +223,16 @@ class NutritionService:
                 if (
                     len(tokens) == 1
                     and len(tokens[0]) >= 2
-                    and re.fullmatch(r"[0-9]*\.?[0-9]*9", tokens[0])
+                    and re.fullmatch(
+                        r"[0-9]*\.?[0-9]*9",
+                        tokens[0]
+                    )
                 ):
-                    value = self._extract_line_value(line, field)
+
+                    value = self._extract_line_value(
+                        line,
+                        field
+                    )
 
                     if value is not None:
                         suspects[field] = value
@@ -290,16 +241,7 @@ class NutritionService:
 
         return suspects
 
-    # =====================================
-    # VALIDATE NUTRITION
-    # =====================================
-
     def validate_nutrition(self, nutrition):
-        """
-        Check completeness and suspicious values.
-
-        Does not automatically correct OCR values.
-        """
 
         missing_fields = [
             field
@@ -390,8 +332,6 @@ class NutritionService:
                 "Check the source label."
             )
 
-        # Energy should roughly equal 4 x carbohydrates + 4 x protein
-        # + 9 x fat. A large gap usually means one value was misread.
         if (
             energy is not None
             and carbohydrates is not None
@@ -400,18 +340,24 @@ class NutritionService:
         ):
 
             estimated_energy = (
-                4 * (carbohydrates + protein) + 9 * total_fat
+                4 * (carbohydrates + protein)
+                + 9 * total_fat
             )
 
-            difference = abs(energy - estimated_energy)
+            difference = abs(
+                energy - estimated_energy
+            )
 
             if (
                 difference > 30
-                and difference > 0.25 * max(energy, estimated_energy)
+                and difference > 0.25 * max(
+                    energy,
+                    estimated_energy
+                )
             ):
                 warnings.append(
-                    "Energy does not match the carbohydrate, protein and "
-                    f"fat values (they suggest about "
+                    "Energy does not match the carbohydrate, protein "
+                    "and fat values (they suggest about "
                     f"{round(estimated_energy)} kcal). "
                     "Check the source label."
                 )
@@ -430,10 +376,6 @@ class NutritionService:
                 or len(warnings) > 0
             )
         }
-
-    # =====================================
-    # VALIDATE NUMERIC VALUES
-    # =====================================
 
     def _validate_numeric_values(self, nutrition):
 
@@ -454,9 +396,22 @@ class NutritionService:
                     f"Invalid value for {field}."
                 )
 
-    # =====================================
-    # SAVE PRODUCT NUTRITION
-    # =====================================
+    def _to_per_100g(self, nutrition, basis, serving_size_g):
+
+        factor = (
+            1.0
+            if basis == "per_100g"
+            else 100.0 / serving_size_g
+        )
+
+        return {
+            field: (
+                None
+                if nutrition.get(field) is None
+                else nutrition[field] * factor
+            )
+            for field in self.FIELDS
+        }
 
     def save_product_nutrition(
         self,
@@ -507,41 +462,34 @@ class NutritionService:
 
         self._validate_numeric_values(nutrition)
 
-        protein = nutrition.get("protein_g")
-        carbohydrates = nutrition.get("carbohydrates_g")
-        total_sugars = nutrition.get("total_sugars_g")
-        added_sugars = nutrition.get("added_sugars_g")
-        total_fat = nutrition.get("total_fat_g")
-        saturated_fat = nutrition.get("saturated_fat_g")
+        normalized_nutrition = {
+            field: nutrition.get(field)
+            for field in self.FIELDS
+        }
 
-        factor = (
-            1.0
-            if basis == "per_100g"
-            else 100.0 / serving_size_g
+        nutrition_100g = self._to_per_100g(
+            normalized_nutrition,
+            basis,
+            serving_size_g if basis == "per_serving" else 100
         )
 
-        def per_100g(value):
-            if value is None:
-                return None
-            return value * factor
+        protein = nutrition_100g["protein_g"]
+        carbohydrates = nutrition_100g["carbohydrates_g"]
+        total_sugars = nutrition_100g["total_sugars_g"]
+        added_sugars = nutrition_100g["added_sugars_g"]
+        total_fat = nutrition_100g["total_fat_g"]
+        saturated_fat = nutrition_100g["saturated_fat_g"]
 
-        protein_100g = per_100g(protein)
-        carbohydrates_100g = per_100g(carbohydrates)
-        total_sugars_100g = per_100g(total_sugars)
-        added_sugars_100g = per_100g(added_sugars)
-        total_fat_100g = per_100g(total_fat)
-        saturated_fat_100g = per_100g(saturated_fat)
-
-        if protein_100g is not None and protein_100g > 50:
+        if protein is not None and protein > 50:
             raise ValueError(
                 "Protein value is unusually high. "
                 "Verify the original food label before saving."
             )
 
         if (
-            carbohydrates_100g is not None
-            and total_sugars_100g is not None
-            and total_sugars_100g > carbohydrates_100g
+            carbohydrates is not None
+            and total_sugars is not None
+            and total_sugars > carbohydrates
         ):
             raise ValueError(
                 "Total sugars cannot exceed carbohydrates. "
@@ -549,9 +497,9 @@ class NutritionService:
             )
 
         if (
-            total_sugars_100g is not None
-            and added_sugars_100g is not None
-            and added_sugars_100g > total_sugars_100g
+            total_sugars is not None
+            and added_sugars is not None
+            and added_sugars > total_sugars
         ):
             raise ValueError(
                 "Added sugars cannot exceed total sugars. "
@@ -559,16 +507,18 @@ class NutritionService:
             )
 
         if (
-            total_fat_100g is not None
-            and saturated_fat_100g is not None
-            and saturated_fat_100g > total_fat_100g
+            total_fat is not None
+            and saturated_fat is not None
+            and saturated_fat > total_fat
         ):
             raise ValueError(
                 "Saturated fat cannot exceed total fat. "
                 "Verify the original food label."
             )
 
-        validation = self.validate_nutrition(nutrition)
+        validation = self.validate_nutrition(
+            nutrition_100g
+        )
 
         record = ProductNutrition.query.filter_by(
             product_id=product_id
@@ -585,11 +535,10 @@ class NutritionService:
         record.source_text = source_text
 
         for field in self.FIELDS:
-
             setattr(
                 record,
                 field,
-                nutrition.get(field)
+                normalized_nutrition[field]
             )
 
         try:
@@ -607,10 +556,6 @@ class NutritionService:
             "nutrition_id": record.nutrition_id,
             "validation": validation
         }
-
-    # =====================================
-    # GET PRODUCT NUTRITION
-    # =====================================
 
     def get_product_nutrition(self, product_id):
 
@@ -633,28 +578,23 @@ class NutritionService:
         for field in self.FIELDS:
             result[field] = getattr(record, field)
 
-        # Validate using a per-100-g equivalent when
-        # the stored record is based on one serving.
-
         validation_data = {
             field: result[field]
             for field in self.FIELDS
         }
 
-        if (
-            record.basis == "per_serving"
-            and record.serving_size_g
-            and record.serving_size_g > 0
-        ):
+        if record.basis == "per_serving":
 
-            factor = 100.0 / record.serving_size_g
+            if not record.serving_size_g or record.serving_size_g <= 0:
+                raise ValueError(
+                    "Stored serving size is invalid."
+                )
 
-            for field in self.FIELDS:
-
-                value = validation_data[field]
-
-                if value is not None:
-                    validation_data[field] = value * factor
+            validation_data = self._to_per_100g(
+                validation_data,
+                "per_serving",
+                record.serving_size_g
+            )
 
         validation = self.validate_nutrition(
             validation_data

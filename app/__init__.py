@@ -34,9 +34,8 @@ def format_ist_datetime(value):
 
 def add_missing_columns(table_name, required_columns):
     """
-    Add missing columns using SQLAlchemy inspection.
+    Add missing columns while preserving existing records.
     Compatible with SQLite and PostgreSQL.
-    Existing records are preserved.
     """
 
     with db.engine.begin() as connection:
@@ -105,7 +104,6 @@ def migrate_email_verification():
         if not inspector.has_table("users"):
             return
 
-        # Create unique index if it does not already exist.
         connection.execute(
             text(
                 "CREATE UNIQUE INDEX IF NOT EXISTS "
@@ -114,7 +112,6 @@ def migrate_email_verification():
             )
         )
 
-        # Preserve existing accounts as verified.
         connection.execute(
             text(
                 "UPDATE users "
@@ -161,7 +158,10 @@ def create_app(test_config=None):
     @login_manager.user_loader
     def load_user(user_id):
 
-        return db.session.get(User, int(user_id))
+        try:
+            return db.session.get(User, int(user_id))
+        except (ValueError, TypeError):
+            return None
 
     # =================================
     # IMPORT BLUEPRINTS
@@ -186,13 +186,20 @@ def create_app(test_config=None):
     app.register_blueprint(assistant)
 
     # =================================
-    # DATABASE MIGRATIONS
+    # DATABASE INITIALIZATION
     # =================================
 
     if not app.config.get("SKIP_DB_MIGRATIONS", False):
 
         with app.app_context():
 
+            # Import all model definitions before creating tables.
+            from app import models
+
+            # Create missing database tables.
+            db.create_all()
+
+            # Apply existing column migrations.
             migrate_analysis_history()
             migrate_email_verification()
 

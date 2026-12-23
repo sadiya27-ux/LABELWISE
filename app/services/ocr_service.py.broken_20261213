@@ -1,0 +1,122 @@
+
+    def extract_allergen_declarations(self, text):
+        declarations = {
+            "contains": "",
+            "may_contain": ""
+        }
+
+        if not text:
+            return declarations
+
+        # Normalize line breaks and OCR text
+        cleaned_text = str(text)
+        cleaned_text = cleaned_text.replace("\\n", "\n")
+        cleaned_text = re.sub(r"\r\n?", "\n", cleaned_text)
+
+        # Correct common OCR spelling errors
+        cleaned_text = re.sub(
+            r"\b(soy|soya)\s+an\s+(nuts?)\b",
+            r"\1 and \2",
+            cleaned_text,
+            flags=re.IGNORECASE
+        )
+
+        known_allergens = [
+            "wheat", "gluten", "milk", "dairy",
+            "nuts", "tree nuts", "cashew", "almond",
+            "walnut", "pistachio", "hazelnut", "pecan",
+            "macadamia", "peanut", "peanuts", "groundnut",
+            "soy", "soya", "egg", "fish", "crustacean",
+            "shellfish", "shrimp", "prawn", "crab",
+            "sesame", "sulphites", "sulfites",
+            "sulphur dioxide", "sulfur dioxide"
+        ]
+
+        # Identify declaration headings
+        heading_pattern = re.compile(
+            r"\b(may\s+contain|contains)\b"
+            r"\s*[:\-]?\s*",
+            flags=re.IGNORECASE
+        )
+
+        # Stop extraction at unrelated label sections
+        boundaries = re.compile(
+            r"\b(?:ingredients?|nutrition(?:al)?\s+"
+            r"information|nutritional\s+facts|"
+            r"storage\s+instructions|store\s+in|"
+            r"net\s+weight|packed\s+on|"
+            r"manufactured\s+on|use\s+by|"
+            r"best\s+before|mrp|customer\s+care)\b",
+            flags=re.IGNORECASE
+        )
+
+        matches = list(
+            heading_pattern.finditer(cleaned_text)
+        )
+
+        for index, match in enumerate(matches):
+
+            heading = match.group(1).lower()
+
+            key = (
+                "may_contain"
+                if heading.startswith("may")
+                else "contains"
+            )
+
+            start = match.end()
+
+            end = (
+                matches[index + 1].start()
+                if index + 1 < len(matches)
+                else len(cleaned_text)
+            )
+
+            section = cleaned_text[start:end]
+
+            boundary = boundaries.search(section)
+
+            if boundary:
+                section = section[:boundary.start()]
+
+            # Normalize extracted declaration
+            section = re.sub(
+                r"[\r\n]+",
+                " ",
+                section
+            )
+
+            section = re.sub(
+                r"\s+",
+                " ",
+                section
+            )
+
+            section = section.strip(
+                " \t\n\r.,;:|()[]{}-"
+            )
+
+            if not section:
+                continue
+
+            # Validate that the declaration contains
+            # at least one recognized allergen
+            has_known_allergen = any(
+                re.search(
+                    r"\b" + re.escape(allergen) + r"\b",
+                    section,
+                    flags=re.IGNORECASE
+                )
+                for allergen in known_allergens
+            )
+
+            if not has_known_allergen:
+                continue
+
+            # Preserve the first valid declaration
+            if not declarations[key]:
+                declarations[key] = section
+
+        return declarations
+
+   

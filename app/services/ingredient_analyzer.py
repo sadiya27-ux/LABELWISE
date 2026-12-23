@@ -1,4 +1,3 @@
-
 import re
 
 from app.models import (
@@ -461,10 +460,13 @@ def build_ingredient_lookup():
 
         existing = ingredient_lookup.get(normalized_alias)
 
-        if normalized_alias not in ingredient_lookup:
+        alias_ingredient = alias.ingredient
+        if alias_ingredient is None:
+            continue
 
+        if normalized_alias not in ingredient_lookup:
             ingredient_lookup[normalized_alias] = (
-                alias.ingredient,
+                alias_ingredient,
                 "alias"
             )
 
@@ -475,7 +477,7 @@ def build_ingredient_lookup():
 
             existing_ingredient = existing[0]
 
-            if existing_ingredient.ingredient_id != alias.ingredient.ingredient_id:
+            if existing_ingredient.ingredient_id != alias_ingredient.ingredient_id:
                 ingredient_lookup[normalized_alias] = None
 
     return ingredient_lookup
@@ -487,20 +489,17 @@ def match_single_ingredient(entered_name, ingredient_lookup):
     variants = get_matching_variants(entered_name)
 
     # First, preserve existing exact and alias matching.
-    for variant in variants:
+    ambiguous_match = False
 
+    for variant in variants:
         if variant not in ingredient_lookup:
             continue
 
         match = ingredient_lookup[variant]
 
         if match is None:
-            return {
-                "entered_name": entered_name,
-                "ingredient": None,
-                "identification_status": "unidentified",
-                "match_method": None
-            }
+            ambiguous_match = True
+            continue
 
         ingredient, match_method = match
 

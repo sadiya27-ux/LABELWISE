@@ -11,8 +11,7 @@ from reportlab.platypus import (
     Paragraph,
     Spacer,
     Table,
-    TableStyle,
-    KeepTogether
+    TableStyle
 )
 
 
@@ -78,6 +77,26 @@ class PDFService:
 
         story = []
 
+        def safe_text(value, default=""):
+            return escape(str(value if value is not None else default))
+
+        def add_table(data, col_widths):
+            table = Table(
+                data,
+                colWidths=col_widths,
+                repeatRows=1
+            )
+
+            table.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), colors.lightblue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.black),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("PADDING", (0, 0), (-1, -1), 8),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]))
+
+            story.append(table)
+
         def build_ingredient_details(
             ingredient,
             heading_label="Ingredient"
@@ -87,16 +106,14 @@ class PDFService:
                 ingredient.get("ingredient_name") or "Unknown"
             ).strip()
 
-            ingredient_name = escape(ingredient_name_raw)
-
             details = []
 
             details.append(Paragraph(
-                f"<b>{heading_label}:</b> {ingredient_name}",
+                f"<b>{heading_label}:</b> {safe_text(ingredient_name_raw)}",
                 ingredient_heading_style
             ))
 
-            # Original wording extracted from the food label.
+            # Original wording from the food label.
             original_label_name = str(
                 ingredient.get("original_label_name") or ""
             ).strip()
@@ -106,13 +123,14 @@ class PDFService:
                 and original_label_name.casefold()
                 != ingredient_name_raw.casefold()
             ):
+
                 details.append(Paragraph(
                     "<b>Original label wording:</b> "
-                    + escape(original_label_name),
+                    + safe_text(original_label_name),
                     normal_style
                 ))
 
-            # Explain the actual database matching result.
+            # Identification status.
             identification_status = str(
                 ingredient.get("identification_status") or ""
             ).strip().casefold()
@@ -143,47 +161,49 @@ class PDFService:
             else:
 
                 details.append(Paragraph(
-                    "<b>Identification:</b> " +
-                    escape(
-                        str(
-                            ingredient.get(
-                                "identification_status",
-                                "Not available"
-                            )
+                    "<b>Identification:</b> "
+                    + safe_text(
+                        ingredient.get(
+                            "identification_status",
+                            "Not available"
                         )
                     ),
                     normal_style
                 ))
 
-            # Database curation status.
+            # Database status.
             if ingredient.get("data_status_label"):
+
                 details.append(Paragraph(
-                    "<b>Database Record Status:</b> " +
-                    escape(str(ingredient["data_status_label"])),
+                    "<b>Database Record Status:</b> "
+                    + safe_text(ingredient["data_status_label"]),
                     normal_style
                 ))
 
-            # Database category.
+            # Category.
             if ingredient.get("category"):
+
                 details.append(Paragraph(
-                    "<b>Category:</b> " +
-                    escape(str(ingredient["category"])),
+                    "<b>Category:</b> "
+                    + safe_text(ingredient["category"]),
                     normal_style
                 ))
 
             # Description.
             if ingredient.get("description"):
+
                 details.append(Paragraph(
-                    "<b>Description:</b> " +
-                    escape(str(ingredient["description"])),
+                    "<b>Description:</b> "
+                    + safe_text(ingredient["description"]),
                     normal_style
                 ))
 
             # Food purpose.
             if ingredient.get("food_purpose"):
+
                 details.append(Paragraph(
-                    "<b>Food Purpose:</b> " +
-                    escape(str(ingredient["food_purpose"])),
+                    "<b>Food Purpose:</b> "
+                    + safe_text(ingredient["food_purpose"]),
                     normal_style
                 ))
 
@@ -196,16 +216,18 @@ class PDFService:
             allergens = ingredient.get("allergens") or []
 
             if allergens:
+
                 allergen_names = []
 
                 for item in allergens:
-                    name = escape(str(
-                        item.get("allergen_name", "Unknown")
-                    ))
 
-                    relationship = escape(str(
+                    name = safe_text(
+                        item.get("allergen_name", "Unknown")
+                    )
+
+                    relationship = safe_text(
                         item.get("relationship_type", "")
-                    ))
+                    )
 
                     allergen_names.append(
                         f"{name} ({relationship})"
@@ -222,12 +244,14 @@ class PDFService:
                 )
 
                 if allergen_status:
+
                     details.append(Paragraph(
-                        "<i>" + escape(str(allergen_status)) + "</i>",
+                        "<i>" + safe_text(allergen_status) + "</i>",
                         normal_style
                     ))
 
             else:
+
                 details.append(Paragraph(
                     "No allergen associations are recorded for this "
                     "ingredient in the current database. This does not "
@@ -245,13 +269,13 @@ class PDFService:
 
             if risk:
 
-                risk_name = escape(str(
+                risk_name = safe_text(
                     risk.get("classification_name", "Not available")
-                ))
+                )
 
-                risk_description = escape(str(
+                risk_description = safe_text(
                     risk.get("description", "")
-                ))
+                )
 
                 details.append(Paragraph(
                     f"<b>{risk_name}</b>",
@@ -259,6 +283,7 @@ class PDFService:
                 ))
 
                 if risk_description:
+
                     details.append(Paragraph(
                         risk_description,
                         normal_style
@@ -266,12 +291,12 @@ class PDFService:
 
             else:
 
-                risk_status = escape(str(
+                risk_status = safe_text(
                     ingredient.get(
                         "risk_status",
                         "Not assessed - no risk classification recorded"
                     )
-                ))
+                )
 
                 details.append(Paragraph(
                     "<b>" + risk_status + "</b>",
@@ -287,7 +312,7 @@ class PDFService:
                 ))
 
                 details.append(Paragraph(
-                    escape(str(ingredient["health_concerns"])),
+                    safe_text(ingredient["health_concerns"]),
                     normal_style
                 ))
 
@@ -300,7 +325,7 @@ class PDFService:
                 ))
 
                 details.append(Paragraph(
-                    escape(str(ingredient["regulatory_information"])),
+                    safe_text(ingredient["regulatory_information"]),
                     normal_style
                 ))
 
@@ -316,13 +341,13 @@ class PDFService:
 
                 for reference in references:
 
-                    source_name = escape(str(
+                    source_name = safe_text(
                         reference.get("source_name", "Unknown")
-                    ))
+                    )
 
-                    reference_title = escape(str(
+                    reference_title = safe_text(
                         reference.get("title", "Untitled")
-                    ))
+                    )
 
                     jurisdiction = reference.get("jurisdiction")
 
@@ -331,8 +356,9 @@ class PDFService:
                     )
 
                     if jurisdiction:
+
                         reference_text += (
-                            f" ({escape(str(jurisdiction))})"
+                            f" ({safe_text(jurisdiction)})"
                         )
 
                     details.append(Paragraph(
@@ -363,24 +389,29 @@ class PDFService:
                     normal_style
                 ))
 
-            return KeepTogether(details)
+            return details
 
         # REPORT TITLE AND PRODUCT INFORMATION.
 
         story.append(Paragraph(
-            escape(str(report["report_title"])),
+            safe_text(report.get(
+                "report_title",
+                "Food Ingredient Analysis Report"
+            )),
             title_style
         ))
 
         story.append(Spacer(1, 12))
 
         story.append(Paragraph(
-            f"<b>Product Name:</b> {escape(str(report['product_name']))}",
+            "<b>Product Name:</b> "
+            + safe_text(report.get("product_name", "Unknown Product")),
             normal_style
         ))
 
         story.append(Paragraph(
-            f"<b>Generated At:</b> {escape(str(report['generated_at']))}",
+            "<b>Generated At:</b> "
+            + safe_text(report.get("generated_at", "Not available")),
             normal_style
         ))
 
@@ -393,35 +424,22 @@ class PDFService:
             heading_style
         ))
 
-        summary = report["summary"]
+        summary = report.get("summary") or {}
 
         summary_data = [
             ["Metric", "Count"],
-            ["Total Ingredients", str(summary["total_ingredients"])],
-            ["Matched in Database", str(summary["identified_ingredients"])],
-            ["Not Identified", str(summary["unidentified_ingredients"])],
+            ["Total Ingredients", str(summary.get("total_ingredients", 0))],
+            ["Matched in Database", str(summary.get("identified_ingredients", 0))],
+            ["Not Identified", str(summary.get("unidentified_ingredients", 0))],
             [
                 "Unique Database Allergen Associations",
-                str(summary["total_detected_allergens"])
+                str(summary.get("total_detected_allergens", 0))
             ]
         ]
 
-        summary_table = Table(
-            summary_data,
-            colWidths=[300, 120],
-            repeatRows=1
-        )
+        add_table(summary_data, [300, 120])
 
-        summary_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.lightblue),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.black),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("PADDING", (0, 0), (-1, -1), 8),
-        ]))
-
-        story.append(summary_table)
-
-        # ALLERGEN DECLARATIONS FROM PRODUCT LABEL.
+        # ALLERGEN DECLARATIONS.
 
         story.append(Paragraph(
             "Allergen Declarations from Product Label",
@@ -432,18 +450,16 @@ class PDFService:
         may_contain_value = allergen_declarations.get("may_contain")
 
         story.append(Paragraph(
-            "<b>Contains:</b> " + escape(str(contains_value))
-            if contains_value
-            else "<b>Contains:</b> No declaration identified.",
+            "<b>Contains:</b> "
+            + safe_text(contains_value, "No declaration identified."),
             normal_style
         ))
 
         story.append(Spacer(1, 6))
 
         story.append(Paragraph(
-            "<b>May Contain:</b> " + escape(str(may_contain_value))
-            if may_contain_value
-            else "<b>May Contain:</b> No declaration identified.",
+            "<b>May Contain:</b> "
+            + safe_text(may_contain_value, "No declaration identified."),
             normal_style
         ))
 
@@ -468,32 +484,23 @@ class PDFService:
             ["Allergen", "Occurrences"]
         ]
 
-        for allergen, count in report["allergen_summary"].items():
+        allergen_summary = report.get("allergen_summary") or {}
+
+        for allergen, count in allergen_summary.items():
 
             allergen_data.append([
-                escape(str(allergen)),
+                safe_text(allergen),
                 str(count)
             ])
 
         if len(allergen_data) == 1:
+
             allergen_data.append([
                 "No allergen associations recorded",
                 "0"
             ])
 
-        allergen_table = Table(
-            allergen_data,
-            colWidths=[300, 120],
-            repeatRows=1
-        )
-
-        allergen_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.lightblue),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("PADDING", (0, 0), (-1, -1), 8),
-        ]))
-
-        story.append(allergen_table)
+        add_table(allergen_data, [300, 120])
 
         story.append(Spacer(1, 5))
 
@@ -515,32 +522,23 @@ class PDFService:
             ["Classification", "Count"]
         ]
 
-        for risk, count in report["risk_summary"].items():
+        risk_summary = report.get("risk_summary") or {}
+
+        for risk, count in risk_summary.items():
 
             risk_data.append([
-                escape(str(risk)),
+                safe_text(risk),
                 str(count)
             ])
 
         if len(risk_data) == 1:
+
             risk_data.append([
                 "No classifications recorded",
                 "0"
             ])
 
-        risk_table = Table(
-            risk_data,
-            colWidths=[300, 120],
-            repeatRows=1
-        )
-
-        risk_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.lightblue),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("PADDING", (0, 0), (-1, -1), 8),
-        ]))
-
-        story.append(risk_table)
+        add_table(risk_data, [300, 120])
 
         story.append(Spacer(1, 5))
 
@@ -559,7 +557,7 @@ class PDFService:
             heading_style
         ))
 
-        ingredients = report["ingredient_details"]
+        ingredients = report.get("ingredient_details") or []
 
         children_by_parent = {}
 
@@ -603,7 +601,7 @@ class PDFService:
 
             if is_parent:
 
-                story.append(build_ingredient_details(
+                story.extend(build_ingredient_details(
                     ingredient,
                     heading_label="Parent Ingredient"
                 ))
@@ -617,7 +615,7 @@ class PDFService:
 
                     for child in children:
 
-                        story.append(build_ingredient_details(
+                        story.extend(build_ingredient_details(
                             child,
                             heading_label="Subingredient"
                         ))
@@ -626,7 +624,7 @@ class PDFService:
 
             else:
 
-                story.append(build_ingredient_details(
+                story.extend(build_ingredient_details(
                     ingredient,
                     heading_label="Ingredient"
                 ))
@@ -642,7 +640,7 @@ class PDFService:
                 and id(ingredient) not in rendered_child_ids
             ):
 
-                story.append(build_ingredient_details(
+                story.extend(build_ingredient_details(
                     ingredient,
                     heading_label="Ingredient"
                 ))

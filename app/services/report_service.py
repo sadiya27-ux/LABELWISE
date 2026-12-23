@@ -49,8 +49,6 @@ class ReportService:
 
                 ingredient_name = database_ingredient_name
 
-                # Add the additive code only if it is not
-                # already included in the database name.
                 if (
                     additive_code
                     and additive_code.casefold()
@@ -210,19 +208,7 @@ class ReportService:
                     "regulatory_information"
                 ),
 
-                "references": result.get("references") or [],
-
-                "predicted_category": (
-                    result.get("predicted_category")
-                    if identification_status == "unidentified"
-                    else None
-                ),
-
-                "prediction_confidence": (
-                    result.get("prediction_confidence")
-                    if identification_status == "unidentified"
-                    else None
-                )
+                "references": result.get("references") or []
 
             })
 

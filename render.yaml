@@ -1,0 +1,21 @@
+
+services:
+  - type: web
+    name: labelwise
+    runtime: docker
+    plan: free
+
+    dockerfilePath: ./Dockerfile
+
+    envVars:
+      - key: APP_ENV
+        value: production
+
+      - key: SECRET_KEY
+        generateValue: true
+
+      - key: DATABASE_URL
+        sync: false
+
+      - key: LABELWISE_STORAGE_PATH
+        value: /app/instance
