@@ -1,6 +1,6 @@
 # Cloudflare migration (free-plan candidate)
 
-This branch keeps the Flask app, templates, existing PostgreSQL data model, ingredient matching, allergen/risk logic and nutrition review. Docker deployment still uses native OCR and the original PDF service. The Cloudflare build uses a browser-local Tesseract.js scanner, the same server-side text analysis, and a private PDF Worker using the original ReportLab implementation. A private KV binding stores new PDF files; ownership verification is still enforced by the Flask/database route.
+This branch keeps the Flask app, templates, existing PostgreSQL data model, ingredient matching, allergen/risk logic and nutrition review. Docker deployment still uses native OCR and the original PDF service. The Cloudflare build uses a browser-local Tesseract.js scanner, the same server-side text analysis, and a private PDF Worker using the original ReportLab implementation. A private authentication Worker uses the identical original scrypt work factors when Python lacks that function. A private KV binding stores new PDF files; ownership verification is still enforced by the Flask/database route.
 
 ## Build and test
 
@@ -17,10 +17,10 @@ This branch keeps the Flask app, templates, existing PostgreSQL data model, ingr
 - Existing PostgreSQL connection configured as a Hyperdrive binding, without exposing database credentials in Git. Set `LABELWISE_HYPERDRIVE_ID` and `LABELWISE_REPORTS_KV_ID` before staging. Do not deploy with the placeholders.
 - Set a strong Worker secret `SECRET_KEY` and existing mail configuration if used. Do not place either in source code. On the new domain users may need to sign in again.
 - Confirm the current database schema is up to date. The Worker intentionally does not create or alter tables on startup.
-- Deploy the private PDF Worker first, then the main Worker. No public route or preview is configured for the PDF service. The main Worker access checks remain in place.
+- Deploy the private PDF and authentication Workers first, then the main Worker. No public route or preview is configured for the PDF service. The main Worker access checks remain in place.
 - Existing Render-hosted generated PDF files may be on its ephemeral disk. Preserve any surviving files before switching; KV stores new reports only. Existing PostgreSQL accounts and analysis records stay in the original database.
 - Do not suspend or delete Render until the live Cloudflare application meets the functional and load checks. No production credentials or database data have been copied to this branch.
 
 ## Current verification
 
-The original 130 tests and seven compatibility tests pass locally (137 total). Both optimized Worker bundles have passed a dry-run within the Free plan's compressed bundle size limit. Both Workers have been deployed privately. A synthetic PDF and CSS smoke test passed on Cloudflare. The main Worker intentionally remains private until its existing PostgreSQL connection is configured and login, data access, real-image OCR and email behavior are verified. Render remains active.
+The original 130 tests and seven compatibility tests pass locally (137 total). Both optimized Worker bundles have passed a dry-run within the Free plan's compressed bundle size limit. The Workers have been deployed privately. A synthetic PDF and CSS smoke test passed on Cloudflare. The main Worker intentionally remains private until its existing PostgreSQL connection is configured and login, data access, real-image OCR and email behavior are verified. Render remains active.

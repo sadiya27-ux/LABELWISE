@@ -2,10 +2,7 @@
 from datetime import datetime, timezone
 
 from flask_login import UserMixin
-from werkzeug.security import (
-    generate_password_hash,
-    check_password_hash
-)
+from app.services.password_service import create_password_hash, verify_password_hash
 
 from app.extensions import db
 
@@ -68,10 +65,10 @@ class User(UserMixin, db.Model):
         return str(self.user_id)
 
     def set_password(self, password):
-        self.password_hash = generate_password_hash(password)
+        self.password_hash = create_password_hash(password)
 
     def check_password(self, password):
-        return check_password_hash(self.password_hash, password)
+        return verify_password_hash(self.password_hash, password)
 
 
 # 2. INGREDIENT CATEGORY TABLE

@@ -31,7 +31,7 @@ def generate_report_pdf(report, path, allergens):
     if not response.ok:
         raise RuntimeError("Report generation failed. Please try again.")
     body = run_sync(response.json())
-    Path(path).write_bytes(base64.b64decode(str(body.pdf), validate=True))
+    Path(path).write_bytes(base64.b64decode(str(body["pdf"]), validate=True))
 
 
 def save_report(filename, path):

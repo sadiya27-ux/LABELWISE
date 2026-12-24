@@ -1,5 +1,10 @@
 import re
 
+from flask import current_app, has_app_context
+from sqlalchemy import func
+from sqlalchemy.orm import joinedload
+from app.extensions import db
+
 from app.models import (
     Ingredient,
     IngredientAlias,
@@ -411,12 +416,42 @@ def get_matching_variants(name):
     return variants
 
 
-def build_ingredient_lookup():
-    """Build canonical-name and approved-alias lookup."""
+def _normalized_db_name(column):
+    # Equivalent to normalize_ingredient_name for the PostgreSQL catalog.
+    return func.btrim(func.regexp_replace(func.lower(column), "[^a-z0-9]+", " ", "g"))
+
+
+def _lookup_keys_for_names(names):
+    keys = set()
+    for name in names:
+        keys.update(get_matching_variants(name))
+        match = re.match(
+            r"^\s*(INS\s+\d{3}(?:\s*\([ivx]+\))?)"
+            r"(?=\s*[-–—:]\s*|\s|$)", name, flags=re.IGNORECASE
+        )
+        if match:
+            keys.add(normalize_ingredient_name(match.group(1)))
+    return keys
+
+
+def build_ingredient_lookup(matching_keys=None):
+    """Build canonical-name and approved-alias lookup.
+
+    Cloudflare can restrict the query to the same exact candidate keys. This
+    avoids loading the whole catalog while keeping precedence and ambiguity rules.
+    """
 
     ingredient_lookup = {}
 
-    for ingredient in Ingredient.query.all():
+    if matching_keys is not None and not matching_keys:
+        return ingredient_lookup
+
+    ingredients = Ingredient.query
+    if matching_keys is not None:
+        ingredients = ingredients.filter(
+            _normalized_db_name(Ingredient.ingredient_name).in_(matching_keys)
+        )
+    for ingredient in ingredients.all():
 
         normalized_name = normalize_ingredient_name(
             ingredient.ingredient_name
@@ -446,7 +481,12 @@ def build_ingredient_lookup():
 
     canonical_names = set(ingredient_lookup.keys())
 
-    for alias in IngredientAlias.query.all():
+    aliases = IngredientAlias.query
+    if matching_keys is not None:
+        aliases = aliases.filter(
+            _normalized_db_name(IngredientAlias.alias_name).in_(matching_keys)
+        ).options(joinedload(IngredientAlias.ingredient))
+    for alias in aliases.all():
 
         normalized_alias = normalize_ingredient_name(
             alias.alias_name
@@ -554,15 +594,18 @@ def identify_ingredients(text):
 
     cleaned_ingredients = clean_ingredient_text(text)
 
-    ingredient_lookup = build_ingredient_lookup()
+    # Parse each name once, then load only its candidate records on Workers.
+    entries = [(name, *extract_parent_and_subingredients(name)) for name in cleaned_ingredients]
+    if (has_app_context() and current_app.config.get("BROWSER_OCR")
+            and db.engine.dialect.name == "postgresql"):
+        names = [part for _, parent, children in entries for part in [parent, *children]]
+        ingredient_lookup = build_ingredient_lookup(_lookup_keys_for_names(names))
+    else:
+        ingredient_lookup = build_ingredient_lookup()
 
     results = []
 
-    for entered_name in cleaned_ingredients:
-
-        parent_name, children = extract_parent_and_subingredients(
-            entered_name
-        )
+    for entered_name, parent_name, children in entries:
 
         parent_result = match_single_ingredient(
             parent_name,

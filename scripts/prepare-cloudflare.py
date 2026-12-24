@@ -10,7 +10,8 @@ name = os.getenv("LABELWISE_WORKER_NAME", "labelwise")
 zero_id = "00000000000000000000000000000000"
 main = out / "main"
 pdf = out / "pdf"
-for directory in (main, pdf):
+auth = out / "auth"
+for directory in (main, pdf, auth):
     (directory / "src").mkdir(parents=True, exist_ok=True)
 
 def copy_application():
@@ -26,6 +27,7 @@ def copy_application():
     shutil.copy2(root / "cloudflare/pdf/worker.py", pdf / "src/worker.py")
     shutil.copy2(root / "app/services/pdf_service.py", pdf / "src/pdf_service.py")
     shutil.copy2(root / "cloudflare/pdf/pyproject.toml", pdf / "pyproject.toml")
+    shutil.copy2(root / "cloudflare/auth/worker.js", auth / "src/worker.js")
 
 def config(directory, contents):
     (directory / "wrangler.jsonc").write_text(json.dumps(contents, indent=2) + "\n")
@@ -37,7 +39,8 @@ config(main, {**base, "name": name, "workers_dev": True,
     "assets": {"directory": "public", "binding": "ASSETS"},
     "hyperdrive": [{"binding": "DATABASE", "id": os.getenv("LABELWISE_HYPERDRIVE_ID", zero_id)}],
     "kv_namespaces": [{"binding": "REPORTS", "id": os.getenv("LABELWISE_REPORTS_KV_ID", zero_id)}],
-    "services": [{"binding": "PDF", "service": name + "-pdf"}],
+    "services": [{"binding": "PDF", "service": name + "-pdf"}, {"binding": "AUTH", "service": name + "-auth"}],
 })
 config(pdf, {**base, "name": name + "-pdf", "workers_dev": False, "preview_urls": False})
+config(auth, {**base, "name": name + "-auth", "main": "src/worker.js", "compatibility_flags": ["nodejs_compat"], "workers_dev": False, "preview_urls": False})
 print("Prepared local build directories. Configure real bindings before deploying.")
