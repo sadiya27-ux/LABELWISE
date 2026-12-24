@@ -209,7 +209,7 @@
             <form
                 method="POST"
                 action="{{ url_for('products.upload') }}"
-                enctype="multipart/form-data"
+                enctype="multipart/form-data" {% if config.get("BROWSER_OCR") %}data-browser-ocr="product"{% endif %}
             >
 
                 <input
@@ -367,4 +367,8 @@
 
 </div>
 
+{% if config.get("BROWSER_OCR") %}
+<script defer src="{{ url_for('static', filename='vendor/ocr/tesseract.min.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/browser-ocr.js') }}"></script>
+{% endif %}
 {% endblock %}

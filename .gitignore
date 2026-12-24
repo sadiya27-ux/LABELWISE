@@ -65,3 +65,13 @@ backup_*/
 # Removed ML functionality
 ml/
 app/services/ml_service.py
+
+# Cloudflare compatibility build
+.venv/
+node_modules/
+.wrangler/
+.python_modules/
+app/static/vendor/ocr/
+.dev.vars
+.dev.vars.*
+.cloudflare-build/

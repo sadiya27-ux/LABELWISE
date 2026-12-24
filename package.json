@@ -1,0 +1,9 @@
+{
+  "name": "labelwise-browser-ocr",
+  "private": true,
+  "scripts": {"build:ocr": "node scripts/build-ocr-assets.mjs"},
+  "dependencies": {
+    "tesseract.js": "6.0.1",
+    "@tesseract.js-data/eng": "1.0.0"
+  }
+}

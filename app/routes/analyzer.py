@@ -1,6 +1,7 @@
 
 import os
 import uuid
+from io import BytesIO
 
 from flask import (
     Blueprint,
@@ -11,6 +12,7 @@ from flask import (
     url_for,
     current_app,
     send_from_directory,
+    send_file,
     abort
 )
 
@@ -22,7 +24,7 @@ from app.models import AnalysisHistory, AnalysisDetail
 
 from app.services.ocr_service import OCRService
 from app.services.report_service import ReportService
-from app.services.pdf_service import PDFService
+from app.services.report_storage import generate_report_pdf, save_report, load_report
 
 
 analyzer = Blueprint(
@@ -56,39 +58,36 @@ def upload():
 
     if request.method == "POST":
 
-        image_file = request.files.get("label_image")
+        browser_ocr = current_app.config.get("BROWSER_OCR", False)
+        extracted_text = None
+        image_path = None
 
-        if not image_file or image_file.filename == "":
-            flash(
-                "Please upload an image or take a photo.",
-                "danger"
-            )
-            return redirect(url_for("analyzer.upload"))
+        if browser_ocr:
+            original_filename = secure_filename(request.form.get("label_filename", ""))
+            extracted_text = request.form.get("label_ocr_text", "")
+            if not allowed_file(original_filename) or not extracted_text.strip():
+                flash("Select a readable food-label image and wait for the scan to finish.", "danger")
+                return redirect(url_for("analyzer.upload"))
+        else:
+            image_file = request.files.get("label_image")
+            if not image_file or not image_file.filename:
+                flash("Please upload an image or take a photo.", "danger")
+                return redirect(url_for("analyzer.upload"))
 
-        if not allowed_file(image_file.filename):
-            flash(
-                "Only JPG, JPEG and PNG images are allowed.",
-                "danger"
-            )
-            return redirect(url_for("analyzer.upload"))
+            if not allowed_file(image_file.filename):
+                flash("Only JPG, JPEG and PNG images are allowed.", "danger")
+                return redirect(url_for("analyzer.upload"))
 
-        original_filename = secure_filename(image_file.filename)
-        extension = original_filename.rsplit(".", 1)[1].lower()
-
-        unique_filename = f"{uuid.uuid4().hex}.{extension}"
-
-        upload_folder = current_app.config[
-        "ANALYZER_UPLOAD_FOLDER"
-        ]
-
-        os.makedirs(upload_folder, exist_ok=True)
-
-        image_path = os.path.join(
-            upload_folder,
-            unique_filename
-        )
-
-        image_file.save(image_path)
+            original_filename = secure_filename(image_file.filename)
+            if not allowed_file(original_filename):
+                flash("Invalid image filename.", "danger")
+                return redirect(url_for("analyzer.upload"))
+            extension = original_filename.rsplit(".", 1)[1].lower()
+            unique_filename = f"{uuid.uuid4().hex}.{extension}"
+            upload_folder = current_app.config["ANALYZER_UPLOAD_FOLDER"]
+            os.makedirs(upload_folder, exist_ok=True)
+            image_path = os.path.join(upload_folder, unique_filename)
+            image_file.save(image_path)
 
         try:
 
@@ -96,7 +95,10 @@ def upload():
 
             ocr_service = OCRService()
 
-            results = ocr_service.analyze_image(image_path)
+            if browser_ocr:
+                results = ocr_service.analyze_text(extracted_text)
+            else:
+                results = ocr_service.analyze_image(image_path)
 
             product_name = os.path.splitext(
                 original_filename
@@ -136,13 +138,11 @@ def upload():
                 pdf_filename
             )
 
-            pdf_service = PDFService()
+            generate_report_pdf(report, pdf_path, allergen_declarations)
 
-            pdf_service.generate_pdf(
-                report,
-                pdf_path,
-                allergen_declarations=allergen_declarations
-            )
+            save_report(pdf_filename, pdf_path)
+            if current_app.config.get("REPORTS_KV", False):
+                os.remove(pdf_path)
 
             # SAVE ANALYSIS HISTORY
 
@@ -318,6 +318,19 @@ def download_report(filename):
 
     if analysis is None:
         abort(404)
+
+    if current_app.config.get("REPORTS_KV", False):
+        pdf_data = load_report(filename)
+        if not pdf_data:
+            abort(404)
+        response = send_file(
+            BytesIO(pdf_data), mimetype="application/pdf",
+            as_attachment=True, download_name="food_ingredient_analysis_report.pdf",
+            max_age=0
+        )
+        response.cache_control.private = True
+        response.cache_control.no_store = True
+        return response
 
     report_folder = current_app.config[
     "REPORT_FOLDER"

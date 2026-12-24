@@ -367,7 +367,7 @@
 
             <form method="POST"
                   action="{{ url_for('analyzer.upload') }}"
-                  enctype="multipart/form-data">
+                  enctype="multipart/form-data" {% if config.get("BROWSER_OCR") %}data-browser-ocr="label"{% endif %}>
 
                 {{ form.hidden_tag() if form is defined else '' }}
 
@@ -689,4 +689,8 @@ window.addEventListener("pagehide", closeCamera);
 
 </script>
 
+{% if config.get("BROWSER_OCR") %}
+<script defer src="{{ url_for('static', filename='vendor/ocr/tesseract.min.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/browser-ocr.js') }}"></script>
+{% endif %}
 {% endblock %}

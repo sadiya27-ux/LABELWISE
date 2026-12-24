@@ -1,8 +1,11 @@
-﻿import re
+import re
 from collections import Counter
 
-import cv2
-import pytesseract
+try:
+    import cv2
+    import pytesseract
+except ImportError:
+    cv2 = pytesseract = None
 
 from app.services.nutrition_service import NutritionService
 
@@ -310,6 +313,8 @@ class NutritionOCRService:
         The result remains subject to manual verification.
         """
 
+        if cv2 is None or pytesseract is None:
+            raise RuntimeError("Native OCR is unavailable in this runtime.")
         image = cv2.imread(image_path)
 
         if image is None:
@@ -385,6 +390,30 @@ class NutritionOCRService:
                     except pytesseract.TesseractError:
                         continue
 
+        return self._analyze_candidates(candidates)
+
+    def extract_from_text_candidates(self, texts):
+        """Use the original scorer and nutrition voting for browser OCR."""
+        if not isinstance(texts, list) or not 1 <= len(texts) <= 4:
+            raise ValueError("Invalid nutrition OCR candidates.")
+        candidates = []
+        for index, text in enumerate(texts):
+            if not isinstance(text, str) or len(text) > 40000:
+                raise ValueError("Invalid nutrition OCR text.")
+            text = text.strip()
+            if text:
+                candidates.append({
+                    "text": text,
+                    "region": "browser",
+                    "variant_index": index,
+                    "config": "browser OCR",
+                    "score": self._score_candidate(text, None),
+                })
+        result = self._analyze_candidates(candidates)
+        result["validation"]["requires_manual_review"] = True
+        return result
+
+    def _analyze_candidates(self, candidates):
         if not candidates:
             raise ValueError(
                 "Nutrition text could not be extracted."

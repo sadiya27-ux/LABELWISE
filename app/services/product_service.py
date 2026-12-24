@@ -1,4 +1,4 @@
-﻿from app.extensions import db
+from app.extensions import db
 from app.models import FoodProduct, ProductNutrition
 
 from app.services.ocr_service import OCRService
@@ -31,6 +31,12 @@ class ProductService:
         return {
             "ingredient_analysis": ingredient_result,
             "nutrition_analysis": nutrition_result
+        }
+
+    def analyze_label_texts(self, ingredient_text, nutrition_candidates):
+        return {
+            "ingredient_analysis": self.ingredient_ocr.analyze_text(ingredient_text),
+            "nutrition_analysis": self.nutrition_ocr.extract_from_text_candidates(nutrition_candidates),
         }
 
     def create_product(

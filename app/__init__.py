@@ -1,7 +1,6 @@
-﻿
+
 import os
-from datetime import timezone
-from zoneinfo import ZoneInfo
+from datetime import timezone, timedelta
 
 from flask import Flask
 from sqlalchemy import inspect, text
@@ -14,7 +13,7 @@ from app.extensions import db, login_manager, csrf, mail
 # TIMEZONE CONFIGURATION
 # =====================================
 
-IST = ZoneInfo("Asia/Kolkata")
+IST = timezone(timedelta(hours=5, minutes=30), "IST")
 
 
 def format_ist_datetime(value):

@@ -1,7 +1,8 @@
-﻿import os
+import os
 import uuid
 import math
 import re
+import json
 
 from flask import (
     Blueprint,
@@ -525,77 +526,42 @@ def upload():
 
         return redirect(url_for("products.index"))
 
-    if not ingredient_image or not ingredient_image.filename:
-
-        flash(
-            "Please upload the ingredient label image.",
-            "danger"
-        )
-
-        return redirect(url_for("products.index"))
-
-    if not nutrition_image or not nutrition_image.filename:
-
-        flash(
-            "Please upload the nutrition label image.",
-            "danger"
-        )
-
-        return redirect(url_for("products.index"))
-
-    if not allowed_product_file(ingredient_image.filename):
-
-        flash(
-            "Unsupported ingredient image format.",
-            "danger"
-        )
-
-        return redirect(url_for("products.index"))
-
-    if not allowed_product_file(nutrition_image.filename):
-
-        flash(
-            "Unsupported nutrition image format.",
-            "danger"
-        )
-
-        return redirect(url_for("products.index"))
-
-    upload_folder = current_app.config[
-        "PRODUCT_UPLOAD_FOLDER"
-    ]
-
-    os.makedirs(upload_folder, exist_ok=True)
-
-    ingredient_extension = (
-        ingredient_image.filename.rsplit(".", 1)[1].lower()
-    )
-
-    nutrition_extension = (
-        nutrition_image.filename.rsplit(".", 1)[1].lower()
-    )
-
-    ingredient_path = os.path.join(
-        upload_folder,
-        f"{uuid.uuid4().hex}.{ingredient_extension}"
-    )
-
-    nutrition_path = os.path.join(
-        upload_folder,
-        f"{uuid.uuid4().hex}.{nutrition_extension}"
-    )
+    browser_ocr = current_app.config.get("BROWSER_OCR", False)
+    ingredient_path = nutrition_path = None
 
     try:
-
-        ingredient_image.save(ingredient_path)
-        nutrition_image.save(nutrition_path)
-
         service = ProductService()
-
-        results = service.analyze_label_images(
-            ingredient_path,
-            nutrition_path
-        )
+        if browser_ocr:
+            ingredient_text = request.form.get("ingredient_ocr_text", "")
+            try:
+                nutrition_candidates = json.loads(request.form.get("nutrition_ocr_candidates", "[]"))
+            except (ValueError, TypeError):
+                raise ValueError("Invalid nutrition scan. Please scan the labels again.")
+            if not ingredient_text.strip():
+                raise ValueError("Please scan a readable ingredient label.")
+            if not allowed_product_file(request.form.get("ingredient_filename", "")):
+                raise ValueError("Unsupported ingredient image format.")
+            if not allowed_product_file(request.form.get("nutrition_filename", "")):
+                raise ValueError("Unsupported nutrition image format.")
+            results = service.analyze_label_texts(ingredient_text, nutrition_candidates)
+        else:
+            if not ingredient_image or not ingredient_image.filename:
+                raise ValueError("Please upload the ingredient label image.")
+            if not nutrition_image or not nutrition_image.filename:
+                raise ValueError("Please upload the nutrition label image.")
+            if not allowed_product_file(ingredient_image.filename):
+                raise ValueError("Unsupported ingredient image format.")
+            if not allowed_product_file(nutrition_image.filename):
+                raise ValueError("Unsupported nutrition image format.")
+            upload_folder = current_app.config["PRODUCT_UPLOAD_FOLDER"]
+            os.makedirs(upload_folder, exist_ok=True)
+            ingredient_extension = ingredient_image.filename.rsplit(".", 1)[1].lower()
+            nutrition_extension = nutrition_image.filename.rsplit(".", 1)[1].lower()
+            ingredient_path = os.path.join(upload_folder, f"{uuid.uuid4().hex}.{ingredient_extension}")
+            nutrition_path = os.path.join(upload_folder, f"{uuid.uuid4().hex}.{nutrition_extension}")
+            ingredient_image.save(ingredient_path)
+            nutrition_image.save(nutrition_path)
+            results = service.analyze_label_images(ingredient_path, nutrition_path)
 
         ingredient_analysis = results["ingredient_analysis"]
         nutrition_analysis = results["nutrition_analysis"]
@@ -678,7 +644,7 @@ def upload():
 
             try:
 
-                if os.path.exists(image_path):
+                if image_path and os.path.exists(image_path):
                     os.remove(image_path)
 
             except OSError:

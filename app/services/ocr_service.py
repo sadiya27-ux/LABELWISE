@@ -3,11 +3,15 @@ import os
 import re
 import time
 
-import cv2
-import numpy as np
-import pytesseract
-
-from pytesseract import Output
+# Native image processing is available on Docker/local deployments. The
+# Cloudflare deployment supplies OCR text from the browser instead.
+try:
+    import cv2
+    import numpy as np
+    import pytesseract
+    from pytesseract import Output
+except ImportError:
+    cv2 = np = pytesseract = Output = None
 
 
 class OCRService:
@@ -1111,14 +1115,23 @@ class OCRService:
         ML predictions are intentionally excluded.
         """
 
+        if cv2 is None or pytesseract is None:
+            raise RuntimeError("Native OCR is unavailable in this runtime.")
+        return self.analyze_text(self.extract_text(image_path), correct=False)
+
+    def analyze_text(self, extracted_text, *, correct=True):
+        """Analyze text from either OCR runtime with the same rules."""
         from app.services.ingredient_analyzer import (
             identify_ingredients,
             analyze_ingredient_risks
         )
 
-        extracted_text = self.extract_text(
-            image_path
-        )
+        if not isinstance(extracted_text, str):
+            raise ValueError("Invalid extracted text.")
+        if len(extracted_text) > 40000:
+            raise ValueError("The extracted label text is too long.")
+        if correct:
+            extracted_text = self.correct_ocr_words(extracted_text)
 
         if not extracted_text or not extracted_text.strip():
 
