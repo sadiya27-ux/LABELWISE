@@ -24,3 +24,7 @@ This branch keeps the Flask app, templates, existing PostgreSQL data model, ingr
 ## Current verification
 
 The original 130 tests and seven compatibility tests pass locally (137 total). Both optimized Worker bundles have passed a dry-run within the Free plan's compressed bundle size limit. The Workers have been deployed privately. A synthetic PDF and CSS smoke test passed on Cloudflare. The main Worker intentionally remains private until its existing PostgreSQL connection is configured and login, data access, real-image OCR and email behavior are verified. Render remains active.
+
+## Verification email
+
+Cloudflare uses Brevo's HTTPS transactional API rather than SMTP. Keep the original email verification requirement and existing one-hour tokens. Configure a verified sender email as a `MAIL_DEFAULT_SENDER` Worker binding and the API key as a `BREVO_API_KEY` Worker secret. Set `PUBLIC_BASE_URL` to the production HTTPS origin. Never commit credentials. Docker continues to use Flask-Mail normally. If the sender or key is absent, registration preserves the unverified account and login will not bypass verification. A test with a real authorized inbox is required before declaring email delivery fixed.

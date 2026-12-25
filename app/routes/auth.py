@@ -1,5 +1,6 @@
 
 import secrets
+import json
 from datetime import datetime, timedelta
 
 from flask import (
@@ -8,7 +9,8 @@ from flask import (
     redirect,
     url_for,
     flash,
-    current_app
+    current_app,
+    request
 )
 
 from flask_login import (
@@ -41,13 +43,49 @@ def create_verification_token(user):
     db.session.commit()
 
 
+class VerificationDeliveryError(Exception):
+    """Expected verification transport failure, without sensitive details."""
+
+
+def send_worker_email(message):
+    """Send via Brevo HTTPS from Workers, without attempting Python SMTP."""
+    env = request.environ["workers.env"]
+    api_key = getattr(env, "BREVO_API_KEY", None)
+    sender = getattr(env, "MAIL_DEFAULT_SENDER", None)
+    if not api_key or not sender:
+        raise VerificationDeliveryError("Email sender is not configured.")
+
+    from js import AbortSignal, Object, fetch
+    from pyodide.ffi import run_sync, to_js
+    payload = {
+        "sender": {"name": "LabelWise", "email": str(sender)},
+        "to": [{"email": address} for address in message.recipients],
+        "subject": message.subject,
+        "textContent": message.body,
+    }
+    try:
+        response = run_sync(fetch("https://api.brevo.com/v3/smtp/email", to_js({
+            "method": "POST",
+            "headers": {"Content-Type": "application/json", "api-key": str(api_key)},
+            "body": json.dumps(payload),
+            "signal": AbortSignal.timeout(8000),
+            "redirect": "error",
+        }, dict_converter=Object.fromEntries)))
+        if not response.ok:
+            raise VerificationDeliveryError("Email provider returned HTTP %d." % response.status)
+    except VerificationDeliveryError:
+        raise
+    except Exception:
+        raise VerificationDeliveryError("Email provider is temporarily unavailable.") from None
+
+
 def send_verification_email(user):
     """Send the email verification link."""
 
-    verification_url = url_for(
-        "auth.verify_email",
-        token=user.verification_token,
-        _external=True
+    public_url = current_app.config.get("PUBLIC_BASE_URL")
+    verification_url = (
+        public_url.rstrip("/") + url_for("auth.verify_email", token=user.verification_token)
+        if public_url else url_for("auth.verify_email", token=user.verification_token, _external=True)
     )
 
     message = Message(
@@ -65,7 +103,10 @@ def send_verification_email(user):
         )
     )
 
-    mail.send(message)
+    if current_app.config.get("WORKER_EMAIL", False):
+        send_worker_email(message)
+    else:
+        mail.send(message)
 
 
 def send_verification_safely(user):
@@ -75,10 +116,11 @@ def send_verification_safely(user):
         send_verification_email(user)
         return True
 
+    except VerificationDeliveryError as error:
+        current_app.logger.warning("Verification delivery unavailable: %s", error)
+        return False
     except Exception:
-        current_app.logger.exception(
-            "Could not send the LabelWise verification email."
-        )
+        current_app.logger.exception("Could not send the LabelWise verification email.")
         return False
 
 

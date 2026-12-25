@@ -30,6 +30,8 @@ def build_app(env):
         },
         "SKIP_DB_MIGRATIONS": True,
         "BROWSER_OCR": True,
+        "WORKER_EMAIL": True,
+        "PUBLIC_BASE_URL": str(getattr(env, "PUBLIC_BASE_URL", None) or ""),
         "REPORTS_KV": True,
         "REPORTS_PDF_WORKER": True,
         "REPORT_FOLDER": "/tmp/labelwise-reports",
