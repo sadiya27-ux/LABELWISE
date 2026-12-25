@@ -18,6 +18,7 @@ from flask import (
 
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
+from sqlalchemy.orm import selectinload
 
 from app.extensions import db
 from app.models import AnalysisHistory, AnalysisDetail
@@ -65,6 +66,9 @@ def upload():
         if browser_ocr:
             original_filename = secure_filename(request.form.get("label_filename", ""))
             extracted_text = request.form.get("label_ocr_text", "")
+            if len(extracted_text) > 40000:
+                flash("The label text is too long. Please scan a smaller label.", "danger")
+                return redirect(url_for("analyzer.upload"))
             if not allowed_file(original_filename) or not extracted_text.strip():
                 flash("Select a readable food-label image and wait for the scan to finish.", "danger")
                 return redirect(url_for("analyzer.upload"))
@@ -245,12 +249,10 @@ def upload():
 
             db.session.rollback()
 
-            current_app.logger.exception(
-                "Food label analysis failed"
-            )
+            current_app.logger.error("Food label analysis failed (%s).", type(error).__name__)
 
             flash(
-                f"Analysis failed: {error}",
+                "Analysis could not be completed. Try a clearer label and try again.",
                 "danger"
             )
 
@@ -266,16 +268,21 @@ def history():
 
     user_only()
 
-    analyses = (
+    page = request.args.get("page", default=1, type=int)
+    if page < 1 or page > 10000:
+        page = 1
+    pagination = (
         AnalysisHistory.query
         .filter_by(user_id=current_user.user_id)
-        .order_by(AnalysisHistory.created_at.desc())
-        .all()
+        .options(selectinload(AnalysisHistory.details))
+        .order_by(AnalysisHistory.created_at.desc(), AnalysisHistory.analysis_id.desc())
+        .paginate(page=page, per_page=25, error_out=False)
     )
 
     return render_template(
         "analysis_history.html",
-        analyses=analyses
+        analyses=pagination.items,
+        pagination=pagination,
     )
 
 

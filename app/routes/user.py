@@ -57,6 +57,10 @@ def dietary_profile():
             request.form.get("consent_given") == "on"
         )
 
+        if any(len(value) > 2000 for value in (dietary_considerations, food_preferences, excluded_ingredients)):
+            flash("Please use no more than 2,000 characters in each dietary preference field.", "warning")
+            return render_template("user_dietary_profile.html", profile=profile)
+
         if not consent_given:
 
             flash(
@@ -119,13 +123,11 @@ def dietary_profile():
                 url_for("user.dietary_profile")
             )
 
-        except Exception:
+        except Exception as error:
 
             db.session.rollback()
 
-            current_app.logger.exception(
-                "Dietary profile saving failed."
-            )
+            current_app.logger.error("Dietary profile saving failed (%s).", type(error).__name__)
 
             flash(
                 "Unable to save dietary profile. Please try again.",

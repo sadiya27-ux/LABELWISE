@@ -8,6 +8,21 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .login-card .field-errors, .register-card .field-errors { margin-top: 5px; }
+        .login-card .field-errors .error, .register-card .field-errors .error {
+            display: block; color: #a61e2b; font-size: 13px; line-height: 1.45;
+            padding: 7px 9px; margin-top: 3px; background: #fff1f1; border-radius: 5px;
+        }
+        .login-card input[aria-invalid="true"], .register-card input[aria-invalid="true"] {
+            border: 2px solid #c02636; outline-color: #c02636;
+        }
+        .ocr-form-error { color: #a61e2b; background: #fff1f1; padding: 10px; border-radius: 6px; }
+        .ocr-form-error[hidden] { display: none; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+        }
+    </style>
 </head>
 
 <body>
@@ -88,5 +103,54 @@
         <p>LabelWise | BCA Final Year Project</p>
     </footer>
 
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const form = document.querySelector("form[data-browser-ocr]");
+        if (!form) return;
+        const isProduct = form.dataset.browserOcr === "product";
+        const names = isProduct ? ["ingredient_image", "nutrition_image"] : ["label_image"];
+        const inputs = names.map(name => form.elements.namedItem(name));
+        const submit = form.querySelector('button[type="submit"],input[type="submit"]');
+        if (!submit) return;
+        const feedback = document.createElement("p");
+        feedback.className = "ocr-form-error";
+        feedback.setAttribute("role", "alert");
+        feedback.hidden = true;
+        submit.before(feedback);
+        const scannerStatus = [...form.children].find(element => element.tagName === "P" && element.getAttribute("role") === "status");
+        if (scannerStatus) submit.before(scannerStatus);
+        const showError = message => { feedback.textContent = message; feedback.hidden = !message; };
+        form.addEventListener("submit", event => {
+            if (submit.disabled) return;
+            const files = inputs.map(input => input?.files?.[0]);
+            const extensions = isProduct ? /\.(jpe?g|png|webp)$/i : /\.(jpe?g|png)$/i;
+            const types = isProduct ? ["image/jpeg", "image/png", "image/webp"] : ["image/jpeg", "image/png"];
+            let invalid = "";
+            if (files.some(file => !file || !file.size)) invalid = "Select a non-empty image for each required label.";
+            else if (files.some(file => !extensions.test(file.name) || (file.type && !types.includes(file.type))))
+                invalid = isProduct ? "Use JPG, JPEG, PNG or WebP images." : "Use JPG, JPEG or PNG images.";
+            else if (files.reduce((sum, file) => sum + file.size, 0) > 10 * 1024 * 1024)
+                invalid = "Total image size must be 10 MB or less.";
+            showError(invalid);
+            if (invalid) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                inputs.find(input => !input?.files?.[0])?.focus();
+            }
+        }, true);
+        const controls = [...inputs, ...form.querySelectorAll(".camera-button, .capture-button, .retake-button")].filter(Boolean);
+        let prior = null;
+        // Keep the selected image stable while the scanner works. Restore controls on failure.
+        new MutationObserver(() => {
+            if (submit.disabled && !prior) {
+                prior = controls.map(control => control.disabled);
+                controls.forEach(control => { control.disabled = true; });
+            } else if (!submit.disabled && prior) {
+                controls.forEach((control, i) => { control.disabled = prior[i]; });
+                prior = null;
+            }
+        }).observe(submit, { attributes: true, attributeFilter: ["disabled"] });
+    });
+    </script>
 </body>
 </html>

@@ -542,8 +542,11 @@ def upload():
         service = ProductService()
         if browser_ocr:
             ingredient_text = request.form.get("ingredient_ocr_text", "")
+            raw_candidates = request.form.get("nutrition_ocr_candidates", "[]")
+            if len(ingredient_text) > 40000 or len(raw_candidates) > 1000000:
+                raise ValueError("The label text is too long. Please scan a smaller label.")
             try:
-                nutrition_candidates = json.loads(request.form.get("nutrition_ocr_candidates", "[]"))
+                nutrition_candidates = json.loads(raw_candidates)
             except (ValueError, TypeError):
                 raise ValueError("Invalid nutrition scan. Please scan the labels again.")
             if not ingredient_text.strip():
@@ -575,33 +578,8 @@ def upload():
         ingredient_analysis = results["ingredient_analysis"]
         nutrition_analysis = results["nutrition_analysis"]
 
-        current_app.logger.warning(
-            "===== NUTRITION OCR DEBUG ====="
-        )
-
-        current_app.logger.warning(
-            "NUTRITION OCR RESULT: %r",
-            nutrition_analysis
-        )
-
-        current_app.logger.warning(
-            "NUTRITION OCR SOURCE TEXT: %r",
-            nutrition_analysis.get("source_text")
-        )
-
-        current_app.logger.warning(
-            "NUTRITION OCR PARSED VALUES: %r",
-            nutrition_analysis.get("nutrition")
-        )
-
-        current_app.logger.warning(
-            "NUTRITION OCR VALIDATION: %r",
-            nutrition_analysis.get("validation")
-        )
-
-        current_app.logger.warning(
-            "==============================="
-        )
+        # Retain operational signal without logging raw OCR, dietary or nutrition data.
+        current_app.logger.info("Product label analysis completed.")
 
         product = service.create_product(
             user_id=current_user.user_id,
@@ -622,20 +600,15 @@ def upload():
 
     except ValueError as error:
 
-        current_app.logger.warning(
-            "Product label validation failed: %s",
-            error
-        )
+        current_app.logger.warning("Product label validation failed (%s).", type(error).__name__)
 
         flash(str(error), "danger")
 
         return redirect(url_for("products.index"))
 
-    except Exception:
+    except Exception as error:
 
-        current_app.logger.exception(
-            "Product label analysis failed."
-        )
+        current_app.logger.error("Product label analysis failed (%s).", type(error).__name__)
 
         flash(
             "Product analysis failed. Please check the images and try again.",
@@ -865,11 +838,9 @@ def save_nutrition(product_id):
             )
         )
 
-    except Exception:
+    except Exception as error:
 
-        current_app.logger.exception(
-            "Saving product nutrition failed."
-        )
+        current_app.logger.error("Saving product nutrition failed (%s).", type(error).__name__)
 
         flash(
             "Could not save nutrition information. Please try again.",

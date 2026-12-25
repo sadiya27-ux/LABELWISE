@@ -130,6 +130,7 @@
             <textarea
                 id="dietary_considerations"
                 name="dietary_considerations"
+                maxlength="2000"
                 placeholder="Enter optional food-related considerations"
             >{{ profile.dietary_considerations if profile and profile.dietary_considerations else '' }}</textarea>
 
@@ -141,6 +142,7 @@
             <textarea
                 id="food_preferences"
                 name="food_preferences"
+                maxlength="2000"
                 placeholder="For example: vegetarian or plant-based preferences"
             >{{ profile.food_preferences if profile and profile.food_preferences else '' }}</textarea>
 
@@ -152,6 +154,7 @@
             <textarea
                 id="excluded_ingredients"
                 name="excluded_ingredients"
+                maxlength="2000"
                 placeholder="Enter food ingredients you prefer to avoid"
             >{{ profile.excluded_ingredients if profile and profile.excluded_ingredients else '' }}</textarea>
 

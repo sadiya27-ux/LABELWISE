@@ -133,3 +133,20 @@ def test_download_returns_404_when_pdf_file_is_missing(
     )
 
     assert response.status_code == 404
+
+
+def test_history_has_bounded_pages_and_does_not_leak_foreign_records(app, login_user, normal_user, admin_user):
+    with app.app_context():
+        for i in range(26):
+            db.session.add(AnalysisHistory(user_id=normal_user, input_method="image", original_input=f"OWN-{i:02d}", ocr_extracted_text="Ingredients: Sugar."))
+        db.session.add(AnalysisHistory(user_id=admin_user, input_method="image", original_input="FOREIGN-PRIVATE", ocr_extracted_text="Ingredients: Wheat."))
+        db.session.commit()
+    first = login_user.get("/analyzer/history?page=1")
+    second = login_user.get("/analyzer/history?page=2")
+    invalid = login_user.get("/analyzer/history?page=999999999")
+    assert first.status_code == second.status_code == invalid.status_code == 200
+    assert b"Page 1 of 2" in first.data and b"Page 2 of 2" in second.data
+    assert b"OWN-25" in first.data and b"OWN-00" not in first.data
+    assert b"OWN-00" in second.data and b"OWN-25" not in second.data
+    assert b"FOREIGN-PRIVATE" not in first.data + second.data
+    assert b"Page 1 of 2" in invalid.data

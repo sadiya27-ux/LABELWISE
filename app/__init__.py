@@ -2,7 +2,9 @@
 import os
 from datetime import timezone, timedelta
 
-from flask import Flask
+from flask import Flask, render_template_string, request, url_for
+from flask_wtf.csrf import CSRFError
+from werkzeug.exceptions import RequestEntityTooLarge
 from sqlalchemy import inspect, text
 
 from config import Config
@@ -147,6 +149,39 @@ def create_app(test_config=None):
     mail.init_app(app)
 
     login_manager.login_view = "auth.login"
+
+    # Keep dynamic pages and form tokens out of shared caches.
+    @app.after_request
+    def private_dynamic_response(response):
+        if request.endpoint != "static":
+            response.headers["Cache-Control"] = "private, no-store"
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+
+    def form_error_page(title, message, status):
+        destinations = {
+            "auth.register": "auth.register", "auth.login": "auth.login",
+            "products.upload": "products.index", "analyzer.upload": "analyzer.upload",
+            "user.dietary_profile": "user.dietary_profile",
+        }
+        destination = destinations.get(request.endpoint, "auth.home")
+        return render_template_string(
+            """{% extends 'base.html' %}{% block title %}{{ title }} | LabelWise{% endblock %}
+            {% block content %}<div class="card"><h1>{{ title }}</h1>
+            <p role="alert">{{ message }}</p><a class="btn" href="{{ retry_url }}">Return and try again</a>
+            </div>{% endblock %}""",
+            title=title, message=message, retry_url=url_for(destination),
+        ), status
+
+    @app.errorhandler(CSRFError)
+    def expired_form(error):
+        return form_error_page("Form expired", "Reload the form and try again. No changes were saved from this request.", 400)
+
+    @app.errorhandler(RequestEntityTooLarge)
+    def oversize_form(error):
+        return form_error_page("Upload too large", "Choose smaller images. The total upload must be 10 MB or less.", 413)
+
 
     # =================================
     # USER LOADER

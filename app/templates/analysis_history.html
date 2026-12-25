@@ -171,6 +171,8 @@
             box-sizing: border-box;
         }
     }
+.history-pagination { display:flex; align-items:center; flex-wrap:wrap; gap:14px; margin:20px 0; }
+.history-pagination a { color:#1d4ed8; font-weight:600; padding:8px 12px; border:1px solid #dbe4f0; border-radius:7px; }
 </style>
 
 <div class="container history-page">
@@ -265,8 +267,16 @@
 
     {% else %}
 
-        <p>No analysis history found.</p>
+        <p>{% if pagination.total %}No records on this page. <a href="{{ url_for('analyzer.history', page=1) }}">Return to the first page</a>.{% else %}No analysis history found.{% endif %}</p>
 
+    {% endif %}
+
+    {% if pagination.pages > 1 %}
+    <nav aria-label="Analysis history pages" class="history-pagination">
+        {% if pagination.has_prev %}<a href="{{ url_for('analyzer.history', page=pagination.prev_num) }}">Previous</a>{% endif %}
+        <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+        {% if pagination.has_next %}<a href="{{ url_for('analyzer.history', page=pagination.next_num) }}">Next</a>{% endif %}
+    </nav>
     {% endif %}
 
     <div class="report-actions">

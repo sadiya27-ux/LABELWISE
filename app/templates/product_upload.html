@@ -279,13 +279,12 @@
 
                     <div class="upload-box">
 
-                        <strong>
-                            Choose ingredient label image
-                        </strong>
+                        <label for="ingredient_image"><strong>Choose ingredient label image</strong></label>
 
                         <input
                             type="file"
                             name="ingredient_image"
+                            id="ingredient_image"
                             accept=".jpg,.jpeg,.png,.webp"
                             required
                         >
@@ -311,13 +310,12 @@
 
                     <div class="upload-box">
 
-                        <strong>
-                            Choose nutrition label image
-                        </strong>
+                        <label for="nutrition_image"><strong>Choose nutrition label image</strong></label>
 
                         <input
                             type="file"
                             name="nutrition_image"
+                            id="nutrition_image"
                             accept=".jpg,.jpeg,.png,.webp"
                             required
                         >
@@ -336,9 +334,12 @@
 
                     <strong>Privacy:</strong>
 
-                    Uploaded images are associated with your account.
-                    Only upload product packaging images, not personal
-                    medical documents.
+                    {% if config.get("BROWSER_OCR", False) %}
+                    Your images are scanned in your browser. Recognized text and file names are sent to LabelWise for analysis.
+                    {% else %}
+                    Your selected images are sent to LabelWise for analysis.
+                    {% endif %}
+                    Only use product packaging images, not personal or medical documents.
 
                 </div>
 

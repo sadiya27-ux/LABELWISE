@@ -1,5 +1,6 @@
 
 import secrets
+import re
 import json
 from datetime import datetime, timedelta
 
@@ -21,6 +22,7 @@ from flask_login import (
 
 from flask_mail import Message
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy import or_, update
 
 from app import db
 from app.extensions import mail
@@ -41,6 +43,34 @@ def create_verification_token(user):
     )
 
     db.session.commit()
+
+
+VERIFICATION_RESEND_SECONDS = 60
+
+
+def claim_verification_resend(user):
+    """Atomically reserve one resend using the existing one-hour token expiry."""
+    now = datetime.utcnow()
+    cutoff = now + timedelta(hours=1, seconds=-VERIFICATION_RESEND_SECONDS)
+    result = db.session.execute(
+        update(User).where(
+            User.user_id == user.user_id,
+            User.email_verified.is_(False),
+            or_(
+                User.verification_token.is_(None),
+                User.verification_token_expiry.is_(None),
+                User.verification_token_expiry <= cutoff,
+            ),
+        ).values(
+            verification_token=secrets.token_urlsafe(32),
+            verification_token_expiry=now + timedelta(hours=1),
+        ).execution_options(synchronize_session=False)
+    )
+    claimed = result.rowcount == 1
+    db.session.commit()
+    if claimed:
+        db.session.refresh(user)
+    return claimed
 
 
 class VerificationDeliveryError(Exception):
@@ -119,8 +149,8 @@ def send_verification_safely(user):
     except VerificationDeliveryError as error:
         current_app.logger.warning("Verification delivery unavailable: %s", error)
         return False
-    except Exception:
-        current_app.logger.exception("Could not send the LabelWise verification email.")
+    except Exception as error:
+        current_app.logger.warning("Verification delivery failed (%s).", type(error).__name__)
         return False
 
 
@@ -193,6 +223,10 @@ def register():
 @auth.route("/verify-email/<token>")
 def verify_email(token):
 
+    if not re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
+        flash("This verification link is invalid or has already been used.", "danger")
+        return redirect(url_for("auth.login"))
+
     user = User.query.filter_by(
         verification_token=token
     ).first()
@@ -252,18 +286,13 @@ def login():
 
             if not user.email_verified:
 
-                expiry = user.verification_token_expiry
-
-                if (
-                    not user.verification_token
-                    or not expiry
-                    or datetime.utcnow() > expiry
-                ):
-                    create_verification_token(user)
+                if not claim_verification_resend(user):
+                    flash("Your email is not verified. Check your inbox or spam folder for the latest link. Please wait a minute before requesting another email.", "warning")
+                    return redirect(url_for("auth.login"))
 
                 if send_verification_safely(user):
                     flash(
-                        "Your email is not verified. A verification link has been sent to your email.",
+                        "Your email is not verified. A new verification link has been sent. Use the latest email.",
                         "warning"
                     )
                 else:

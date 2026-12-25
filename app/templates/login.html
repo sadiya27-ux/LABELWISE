@@ -9,7 +9,7 @@
     <h2>Welcome Back</h2>
     <p>Login to access LabelWise.</p>
 
-    <form method="POST">
+    <form method="POST" novalidate>
 
         {{ form.hidden_tag() }}
 
@@ -18,24 +18,30 @@
             {{ form.email(
                 type="email",
                 placeholder="Enter your email",
-                autocomplete="email"
+                autocomplete="email",
+                aria_invalid="true" if form.email.errors else "false",
+                aria_describedby="email-errors" if form.email.errors else ""
             ) }}
 
-            {% for error in form.email.errors %}
-                <span class="error">{{ error }}</span>
-            {% endfor %}
+            {% if form.email.errors %}
+            <div id="email-errors" class="field-errors" role="alert">
+                {% for error in form.email.errors %}<span class="error">{{ error }}</span>{% endfor %}
+            </div>
+            {% endif %}
         </div>
 
         <div class="form-group">
 
-            {{ form.password.label }}
+            <label for="login_password">Password</label>
 
             <div class="login-password-wrapper">
 
                 {{ form.password(
                     placeholder="Enter your password",
                     id="login_password",
-                    autocomplete="current-password"
+                    autocomplete="current-password",
+                    aria_invalid="true" if form.password.errors else "false",
+                    aria_describedby="password-errors" if form.password.errors else ""
                 ) }}
 
                 <button
@@ -44,15 +50,17 @@
                     onclick="toggleLoginPassword()"
                     id="loginPasswordToggle"
                     aria-label="Show password"
-                    aria-pressed="false">
+                    aria-pressed="false" aria-controls="login_password">
                     Show
                 </button>
 
             </div>
 
-            {% for error in form.password.errors %}
-                <span class="error">{{ error }}</span>
-            {% endfor %}
+            {% if form.password.errors %}
+            <div id="password-errors" class="field-errors" role="alert">
+                {% for error in form.password.errors %}<span class="error">{{ error }}</span>{% endfor %}
+            </div>
+            {% endif %}
 
         </div>
 
@@ -171,6 +179,7 @@
 </style>
 
 <script>
+document.querySelector(".login-card [aria-invalid='true']")?.focus();
 function toggleLoginPassword() {
 
     const passwordInput = document.getElementById("login_password");

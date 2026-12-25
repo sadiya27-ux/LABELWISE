@@ -1,4 +1,5 @@
 import pytest
+import re
 from app.models import User, Ingredient, Allergen, IngredientAlias, FoodProduct
 from app.extensions import db
 
@@ -56,3 +57,62 @@ def test_product_validation_feedback(login_user, data, message):
     assert response.status_code == 200
     assert message in response.get_data(as_text=True)
     assert FoodProduct.query.count() == 0
+
+
+def test_blank_registration_has_associated_field_errors_and_no_account(client):
+    response = client.post("/register", data={})
+    assert response.status_code == 200
+    page = response.get_data(as_text=True)
+    for field in ("name", "email", "password", "confirm_password"):
+        assert f'id="{field}-errors"' in page
+    assert len(re.findall(r'<input\b[^>]*aria-invalid="true"', page)) == 4
+    assert 'for="register-password"' in page
+    assert 'for="register-confirm-password"' in page
+    assert User.query.count() == 0
+
+
+def test_blank_login_has_two_accessible_errors(client):
+    response = client.post("/login", data={})
+    page = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert 'novalidate' in page and 'id="email-errors"' in page and 'id="password-errors"' in page
+    assert len(re.findall(r'<input\b[^>]*aria-invalid="true"', page)) == 2
+    assert 'for="login_password"' in page
+    assert response.headers["Cache-Control"] == "private, no-store"
+
+
+def test_expired_form_has_friendly_error_and_no_registration(app, client):
+    app.config["WTF_CSRF_ENABLED"] = True
+    response = client.post("/register", data=VALID_REGISTRATION)
+    assert response.status_code == 400
+    assert b"Form expired" in response.data and b"No changes were saved" in response.data
+    assert User.query.count() == 0
+
+
+def test_oversized_form_has_friendly_error(app, client):
+    app.config["MAX_CONTENT_LENGTH"] = 128
+    response = client.post("/register", data={"name": "x" * 512})
+    assert response.status_code == 413
+    assert b"Upload too large" in response.data
+    assert User.query.count() == 0
+
+
+def test_analyzer_hides_internal_exception(app, login_user, monkeypatch, caplog):
+    from app.routes.analyzer import OCRService
+    def broken(self, value):
+        raise RuntimeError("private-contact@example.invalid")
+    monkeypatch.setattr(OCRService, "analyze_text", broken)
+    app.config["BROWSER_OCR"] = True
+    response = login_user.post("/analyzer/", data={"label_filename":"label.png", "label_ocr_text":"Ingredients: Sugar."}, follow_redirects=True)
+    assert response.status_code == 200
+    assert b"Analysis could not be completed" in response.data
+    assert b"private-contact@example.invalid" not in response.data
+    assert "private-contact@example.invalid" not in caplog.text
+
+
+def test_dietary_profile_rejects_oversized_field(login_user):
+    from app.models import DietaryProfile
+    response = login_user.post("/profile", data={"food_preferences": "x" * 2001, "consent_given": "on"})
+    assert response.status_code == 200
+    assert b"2,000 characters" in response.data
+    assert DietaryProfile.query.count() == 0
