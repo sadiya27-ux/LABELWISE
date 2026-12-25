@@ -40,3 +40,11 @@ Scope: Cloudflare migration branch, audited against b0818787 on 25 December 2026
 ## Release safety
 
 Run the test suite against isolated fixtures; build dry-run and verify the active Cloudflare version. Check public landing, login, register, and malformed CSRF-protected forms. Verify no real account creation or outbound email during QA. Preserve the previous Worker version for rollback. Confirm the sender and end-to-end authorized inbox separately before claiming verification delivery works.
+
+## Rollout result (25 December 2026)
+
+The migration-branch patch passed 165 local tests. A follow-up strict HTTPS CSRF test confirmed ordinary form responses must use a same-origin Referrer-Policy, with no-referrer limited to the verification link endpoint; 26 focused tests passed. Production version 8 was replaced by the referrer-only version 9, but its live smoke showed HTTP 500/503 and timeout. Cloudflare telemetry identified **Python Worker exceeded CPU time limit** during cold Flask initialization, while registering the analyzer blueprint and compiling Werkzeug URL rules (one failed GET recorded 1,940 ms CPU and 2,008 ms wall time).
+
+At 08:43:16 UTC, production was rolled back to version `066ad8d8-b75a-495d-af65-18f7985d7dcb` at 100% traffic. Subsequent public home, login and register requests returned 200; malformed CSRF-protected login and registration forms also returned 200 with the earlier validation messages. No account or email was created by the tests. The changes in this branch are **not currently served by production**.
+
+Do not promote these changes again by repeating the same module patch. First rebuild a proper isolated Python Worker and measure snapshot/cold-start initialization, route compilation, warm request CPU and protected form behavior against a test database. Preserve authentication and the one-million-character nutrition scan request bound, and do not loosen provider CPU limits or buy a plan without agreement. Restore the known healthy version if any future live smoke fails.
