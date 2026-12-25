@@ -49,6 +49,7 @@
                         type="password",
                         id="register-password",
                         placeholder="Minimum 8 characters",
+                        aria_describedby="password-requirements",
                         autocomplete="new-password"
                     ) }}
 
@@ -59,6 +60,7 @@
                     </button>
                 </div>
 
+                <small id="password-requirements">Use at least 8 characters with uppercase, lowercase, a number and a special character.</small>
                 {% for error in form.password.errors %}
                     <span class="error">{{ error }}</span>
                 {% endfor %}

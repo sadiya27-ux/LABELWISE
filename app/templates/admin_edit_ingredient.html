@@ -150,7 +150,7 @@
             <label>Ingredient Name</label>
             <input
                 type="text"
-                name="ingredient_name"
+                name="ingredient_name" maxlength="150"
                 value="{{ ingredient.ingredient_name }}"
                 required
             >
@@ -158,7 +158,7 @@
             <label>Additive Code</label>
             <input
                 type="text"
-                name="additive_code"
+                name="additive_code" maxlength="30"
                 value="{{ ingredient.additive_code or '' }}"
             >
 

@@ -244,8 +244,14 @@ def add_ingredient():
             "ingredient_name", ""
         ).strip()
 
-        if not ingredient_name:
-            flash("Ingredient name is required.", "danger")
+        if not ingredient_name or len(ingredient_name) > 150 or len(request.form.get("additive_code", "").strip()) > 30:
+            if not ingredient_name:
+                message = "Ingredient name is required."
+            elif len(ingredient_name) > 150:
+                message = "Ingredient name must be 150 characters or fewer."
+            else:
+                message = "Additive code must be 30 characters or fewer."
+            flash(message, "danger")
 
             return render_template(
                 "admin_add_ingredient.html",
@@ -271,6 +277,10 @@ def add_ingredient():
         risk_id = request.form.get("risk_id") or None
 
         try:
+            if category_id and not db.session.get(IngredientCategory, int(category_id)):
+                raise ValueError("Invalid category")
+            if risk_id and not db.session.get(RiskClassification, int(risk_id)):
+                raise ValueError("Invalid risk")
             ingredient = Ingredient(
                 ingredient_name=ingredient_name,
                 additive_code=request.form.get(
@@ -343,8 +353,14 @@ def edit_ingredient(ingredient_id):
             "ingredient_name", ""
         ).strip()
 
-        if not ingredient_name:
-            flash("Ingredient name is required.", "danger")
+        if not ingredient_name or len(ingredient_name) > 150 or len(request.form.get("additive_code", "").strip()) > 30:
+            if not ingredient_name:
+                message = "Ingredient name is required."
+            elif len(ingredient_name) > 150:
+                message = "Ingredient name must be 150 characters or fewer."
+            else:
+                message = "Additive code must be 30 characters or fewer."
+            flash(message, "danger")
 
             return render_template(
                 "admin_edit_ingredient.html",
@@ -376,6 +392,10 @@ def edit_ingredient(ingredient_id):
         risk_id = request.form.get("risk_id") or None
 
         try:
+            if category_id and not db.session.get(IngredientCategory, int(category_id)):
+                raise ValueError("Invalid category")
+            if risk_id and not db.session.get(RiskClassification, int(risk_id)):
+                raise ValueError("Invalid risk")
             ingredient.ingredient_name = ingredient_name
 
             ingredient.additive_code = (
@@ -521,9 +541,9 @@ def add_alias():
             "ingredient_id", ""
         ).strip()
 
-        if not alias_name or not ingredient_id:
+        if not alias_name or not ingredient_id or len(alias_name) > 150:
             flash(
-                "Alias name and ingredient are required.",
+                "Alias name must be 150 characters or fewer." if len(alias_name) > 150 else "Alias name and ingredient are required.",
                 "danger"
             )
 
@@ -631,9 +651,9 @@ def edit_alias(alias_id):
             "ingredient_id", ""
         ).strip()
 
-        if not alias_name or not ingredient_id:
+        if not alias_name or not ingredient_id or len(alias_name) > 150:
             flash(
-                "Alias name and ingredient are required.",
+                "Alias name must be 150 characters or fewer." if len(alias_name) > 150 else "Alias name and ingredient are required.",
                 "danger"
             )
 
@@ -778,8 +798,8 @@ def add_allergen():
             "description", ""
         ).strip()
 
-        if not allergen_name:
-            flash("Allergen name is required.", "danger")
+        if not allergen_name or len(allergen_name) > 100:
+            flash("Allergen name must be 100 characters or fewer." if allergen_name else "Allergen name is required.", "danger")
             return render_template("admin_add_allergen.html")
 
         existing = Allergen.query.filter(
@@ -836,8 +856,8 @@ def edit_allergen(allergen_id):
             "description", ""
         ).strip()
 
-        if not allergen_name:
-            flash("Allergen name is required.", "danger")
+        if not allergen_name or len(allergen_name) > 100:
+            flash("Allergen name must be 100 characters or fewer." if allergen_name else "Allergen name is required.", "danger")
 
             return render_template(
                 "admin_edit_allergen.html",

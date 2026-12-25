@@ -41,18 +41,20 @@ class RegistrationForm(FlaskForm):
 
     name = StringField(
         "Name",
+        filters=[lambda value: value.strip() if value else value],
         validators=[
             DataRequired(message="Please enter your name."),
-            Length(min=2, max=100)
+            Length(min=2, max=100, message="Enter a name between 2 and 100 characters.")
         ]
     )
 
     email = StringField(
         "Email",
+        filters=[lambda value: value.strip() if value else value],
         validators=[
             DataRequired(message="Please enter your email."),
-            Email(message="Enter a valid email address."),
-            Length(max=254)
+            Email(message="Enter a valid email address, for example name@example.com."),
+            Length(max=150, message="Email must be 150 characters or fewer.")
         ]
     )
 
@@ -60,7 +62,7 @@ class RegistrationForm(FlaskForm):
         "Password",
         validators=[
             DataRequired(message="Please enter a password."),
-            Length(min=8, max=128),
+            Length(min=8, max=128, message="Password must be between 8 and 128 characters."),
             StrongPassword()
         ]
     )
@@ -80,15 +82,17 @@ class LoginForm(FlaskForm):
 
     email = StringField(
         "Email",
+        filters=[lambda value: value.strip() if value else value],
         validators=[
-            DataRequired(),
-            Email()
+            DataRequired(message="Please enter your email."),
+            Email(message="Enter a valid email address, for example name@example.com."),
+            Length(max=150, message="Email must be 150 characters or fewer.")
         ]
     )
 
     password = PasswordField(
         "Password",
-        validators=[DataRequired()]
+        validators=[DataRequired(message="Please enter your password."), Length(max=128, message="Password must be 128 characters or fewer.")]
     )
 
     submit = SubmitField("Login")

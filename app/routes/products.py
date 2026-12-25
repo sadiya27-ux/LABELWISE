@@ -526,6 +526,15 @@ def upload():
 
         return redirect(url_for("products.index"))
 
+    for value, label, maximum in (
+        (product_name, "Product name", 200),
+        (manufacturer, "Manufacturer", 150),
+        (barcode, "Barcode", 100),
+    ):
+        if len(value) > maximum:
+            flash(f"{label} must be {maximum} characters or fewer.", "danger")
+            return redirect(url_for("products.index"))
+
     browser_ocr = current_app.config.get("BROWSER_OCR", False)
     ingredient_path = nutrition_path = None
 
