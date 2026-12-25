@@ -1,0 +1,137 @@
+--- a/app/__init__.py
++++ b/app/__init__.py
+@@ -126,28 +126,9 @@
+ # APPLICATION FACTORY
+ # =====================================
+ 
+-def create_app(test_config=None):
+-
+-    app = Flask(
+-        __name__,
+-        instance_relative_config=True
+-    )
+-
+-    app.config.from_object(Config)
+-
+-    if test_config:
+-        app.config.update(test_config)
+-
+-    app.jinja_env.filters["ist_datetime"] = format_ist_datetime
+-
+-    os.makedirs(app.instance_path, exist_ok=True)
+-
+-    # Initialize extensions.
+-    db.init_app(app)
+-    login_manager.init_app(app)
+-    csrf.init_app(app)
+-    mail.init_app(app)
+-
++def prepare_app():
++    """Build Flask routing without runtime settings, filesystem, secrets or I/O."""
++    app = Flask(__name__, instance_relative_config=True)
+     login_manager.login_view = "auth.login"
+ 
+     # Keep dynamic pages and form tokens out of shared caches.
+@@ -221,9 +202,20 @@
+     app.register_blueprint(user)
+     app.register_blueprint(assistant)
+ 
+-    # =================================
+-    # DATABASE INITIALIZATION
+-    # =================================
++    return app
++
++
++def configure_app(app, test_config=None):
++    """Attach runtime settings and extensions only to an unserved prepared app."""
++    app.config.from_object(Config)
++    if test_config:
++        app.config.update(test_config)
++    app.jinja_env.filters["ist_datetime"] = format_ist_datetime
++    os.makedirs(app.instance_path, exist_ok=True)
++    db.init_app(app)
++    login_manager.init_app(app)
++    csrf.init_app(app)
++    mail.init_app(app)
+ 
+     if not app.config.get("SKIP_DB_MIGRATIONS", False):
+ 
+@@ -240,3 +232,8 @@
+             migrate_email_verification()
+ 
+     return app
++
++
++
++def create_app(test_config=None):
++    return configure_app(prepare_app(), test_config)
+--- a/cloudflare/worker.py
++++ b/cloudflare/worker.py
+@@ -6,10 +6,12 @@
+ from sqlalchemy.pool import NullPool
+ from workers import WorkerEntrypoint, Response, wsgi
+ 
+-from app import create_app
++from app import configure_app, prepare_app
+ 
+ _lock = asyncio.Lock()
++_prepared_app = prepare_app()
+ _app = None
++_initialization_failed = False
+ 
+ 
+ def build_app(env):
+@@ -43,19 +45,23 @@
+         value = getattr(env, key, None)
+         if value:
+             settings[key] = str(value)
+-    return create_app(settings)
++    return configure_app(_prepared_app, settings)
+ 
+ 
+ class Default(WorkerEntrypoint):
+     async def fetch(self, request):
+-        global _app
++        global _app, _initialization_failed
+         path = urlsplit(str(request.url)).path
+         if path.startswith("/static/"):
+             return await self.env.ASSETS.fetch(request.js_object)
+         async with _lock:
++            if _initialization_failed:
++                return Response("LabelWise configuration is incomplete.", status=503)
+             if _app is None:
+                 try:
+                     _app = build_app(self.env)
+                 except Exception:
++                    # An unsuccessfully configured app cannot be safely reused.
++                    _initialization_failed = True
+                     return Response("LabelWise configuration is incomplete.", status=503)
+             return await wsgi.fetch(_app, request, self.env)
+--- /dev/null
++++ b/tests/test_startup_preparation.py
+@@ -0,0 +1,25 @@
++from app import configure_app, prepare_app
++
++
++def test_prepare_app_compiles_routes_without_runtime_secret_or_database(tmp_path):
++    app = prepare_app()
++    assert app.secret_key is None
++    assert "sqlalchemy" not in app.extensions
++    assert "mail" not in app.extensions
++    endpoints = {rule.endpoint for rule in app.url_map.iter_rules()}
++    assert {"auth.login", "auth.register", "analyzer.history", "products.index", "admin.dashboard", "user.dietary_profile"}.issubset(endpoints)
++    rules_before = sorted((rule.rule, rule.endpoint) for rule in app.url_map.iter_rules())
++    app.instance_path = str(tmp_path)
++    configured = configure_app(app, {
++        "SECRET_KEY": "synthetic-test-configuration-only",
++        "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
++        "SKIP_DB_MIGRATIONS": True,
++        "TESTING": True,
++        "WTF_CSRF_ENABLED": False,
++    })
++    assert configured is app and "sqlalchemy" in app.extensions
++    assert rules_before == sorted((rule.rule, rule.endpoint) for rule in app.url_map.iter_rules())
++    response = app.test_client().post("/login", data={"email": "", "password": ""})
++    assert response.status_code == 200
++    assert b"Please enter your email." in response.data
++    assert response.headers["Referrer-Policy"] == "same-origin"

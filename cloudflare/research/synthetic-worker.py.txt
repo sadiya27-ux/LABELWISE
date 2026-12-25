@@ -1,0 +1,66 @@
+"""Synthetic isolated startup probe; no production bindings or data."""
+import asyncio
+import secrets
+from urllib.parse import urlsplit
+from sqlalchemy.engine import URL
+from sqlalchemy.pool import NullPool
+from workers import WorkerEntrypoint, Response, wsgi
+import pg8000.dbapi
+import sqlalchemy.dialects.postgresql.pg8000
+from app import configure_app, prepare_app, format_ist_datetime
+
+prepared = prepare_app()
+prepared.jinja_env.filters['ist_datetime'] = format_ist_datetime
+for template_name in ('base.html', 'home.html', 'login.html', 'register.html'):
+    prepared.jinja_env.get_template(template_name)
+app = None
+lock = asyncio.Lock()
+failed = False
+probe_id = None
+probe_count = 0
+
+@prepared.after_request
+def staging_headers(response):
+    response.headers["X-LabelWise-Synthetic"] = "true"
+    response.headers["X-Synthetic-Isolate"] = probe_id or "uninitialized"
+    response.headers["X-Synthetic-Request"] = str(probe_count)
+    return response
+
+def configure_synthetic():
+    # Deliberately unreachable, nonproduction database. No SQL is run.
+    uri = URL.create("postgresql+pg8000", username="synthetic", password="synthetic",
+                     host="127.0.0.1", port=1, database="synthetic")
+    return configure_app(prepared, {
+        "SECRET_KEY": secrets.token_urlsafe(48),
+        "SQLALCHEMY_DATABASE_URI": uri,
+        "SQLALCHEMY_ENGINE_OPTIONS": {"poolclass": NullPool, "connect_args": {"ssl_context": False}},
+        "SKIP_DB_MIGRATIONS": True,
+        "BROWSER_OCR": True,
+        "WORKER_EMAIL": True,
+        "PUBLIC_BASE_URL": "",
+        "REPORTS_KV": False,
+        "REPORTS_PDF_WORKER": False,
+        "SESSION_COOKIE_SECURE": True,
+        "SESSION_COOKIE_HTTPONLY": True,
+        "SESSION_COOKIE_SAMESITE": "Lax",
+    })
+
+class Default(WorkerEntrypoint):
+    async def fetch(self, request):
+        global app, failed, probe_id, probe_count
+        path = urlsplit(str(request.url)).path
+        if request.method != "GET" or path not in ("/", "/login", "/register"):
+            return Response("Synthetic read-only startup probe", status=405)
+        async with lock:
+            if failed:
+                return Response("Synthetic initialization failed", status=503)
+            if app is None:
+                try:
+                    probe_id = secrets.token_hex(8)
+                    app = configure_synthetic()
+                except Exception as error:
+                    failed = True
+                    print("Synthetic initialization failed:", type(error).__name__)
+                    return Response("Synthetic initialization failed", status=503)
+            probe_count += 1
+            return await wsgi.fetch(app, request, self.env)
