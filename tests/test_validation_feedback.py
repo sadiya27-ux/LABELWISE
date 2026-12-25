@@ -116,3 +116,17 @@ def test_dietary_profile_rejects_oversized_field(login_user):
     assert response.status_code == 200
     assert b"2,000 characters" in response.data
     assert DietaryProfile.query.count() == 0
+
+
+def test_https_csrf_form_keeps_same_origin_referrer(app, client):
+    app.config["WTF_CSRF_ENABLED"] = True
+    origin = "https://labelwise.example.com"
+    page = client.get("/login", base_url=origin)
+    assert page.headers["Referrer-Policy"] == "same-origin"
+    csrf = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', page.get_data(as_text=True)).group(1)
+    response = client.post("/login", base_url=origin, headers={"Referer": origin + "/login"}, data={"csrf_token":csrf,"email":"","password":""})
+    assert response.status_code == 200
+    assert b"Please enter your email." in response.data
+    assert b"Please enter your password." in response.data
+    verify = client.get("/verify-email/invalid-token", base_url=origin)
+    assert verify.headers["Referrer-Policy"] == "no-referrer"

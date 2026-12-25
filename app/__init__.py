@@ -156,7 +156,9 @@ def create_app(test_config=None):
         if request.endpoint != "static":
             response.headers["Cache-Control"] = "private, no-store"
             response.headers["X-Content-Type-Options"] = "nosniff"
-            response.headers["Referrer-Policy"] = "no-referrer"
+            response.headers["Referrer-Policy"] = (
+                "no-referrer" if request.endpoint == "auth.verify_email" else "same-origin"
+            )
         return response
 
     def form_error_page(title, message, status):
