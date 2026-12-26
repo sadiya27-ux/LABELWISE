@@ -74,3 +74,36 @@ test('empty form is stopped, field errors associated, focus moved to first field
     assert.equal(form.find('confirm_password').getAttribute('aria-invalid'),'true');
     assert.match(form.box('confirm_password-errors').textContent,/do not match/);
 });
+
+
+function mountVerification(hash, failHistory = false) {
+    const template = fs.readFileSync(require('node:path').join(__dirname, '../app/templates/verify_email.html'), 'utf8');
+    const script = template.match(/<script>([\s\S]*?)<\/script>/)[1];
+    const field = {value: ''}, button = {disabled: true}, status = {hidden: false, textContent: ''};
+    const fields = {'verification-token': field, 'confirm-email-button': button, 'verification-link-status': status};
+    const changes = [];
+    const window = {
+        location: {hash, pathname: '/verify-email'},
+        history: {replaceState(...args) {if (failHistory) throw Error('unavailable'); changes.push(args);}}
+    };
+    const document = {getElementById: id => fields[id]};
+    vm.runInNewContext(script, {window, document});
+    return {field, button, status, changes};
+}
+
+test('verification fragment is removed from browser URL and copied only into explicit POST form', () => {
+    const token = 'a'.repeat(43);
+    const view = mountVerification('#' + token);
+    assert.equal(view.field.value, token);
+    assert.equal(view.button.disabled, false);
+    assert.equal(view.status.hidden, true);
+    assert.deepEqual(view.changes, [[null, '', '/verify-email']]);
+});
+
+test('missing, malformed or uncleared fragments keep the confirmation button disabled', () => {
+    for (const view of [mountVerification(''), mountVerification('#invalid'), mountVerification('#' + 'a'.repeat(43), true)]) {
+        assert.equal(view.field.value, '');
+        assert.equal(view.button.disabled, true);
+        assert.ok(view.status.textContent);
+    }
+});
