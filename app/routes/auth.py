@@ -1,5 +1,7 @@
 
 import secrets
+import hashlib
+import hmac
 import re
 import json
 from datetime import datetime, timedelta
@@ -11,7 +13,8 @@ from flask import (
     url_for,
     flash,
     current_app,
-    request
+    request,
+    session
 )
 
 from flask_login import (
@@ -22,12 +25,13 @@ from flask_login import (
 
 from flask_mail import Message
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy import or_, update
+from sqlalchemy import case, or_, update
 
 from app import db
 from app.extensions import mail
 from app.models import User
-from app.forms import RegistrationForm, LoginForm
+from app.forms import RegistrationForm, LoginForm, ForgotPasswordForm, ResetPasswordForm
+from app.services.password_service import create_password_hash
 
 
 auth = Blueprint("auth", __name__)
@@ -326,6 +330,7 @@ def login():
                 return redirect(url_for("auth.login"))
 
             login_user(user)
+            session["password_stamp"] = password_stamp(user)
 
             flash("Login successful!", "success")
 
@@ -336,11 +341,141 @@ def login():
     return render_template("login.html", form=form)
 
 
+def password_stamp(user):
+    key = current_app.secret_key
+    if isinstance(key, str):
+        key = key.encode()
+    return hmac.new(key, user.password_hash.encode(), hashlib.sha256).hexdigest()
+
+
+RESET_TTL = timedelta(minutes=30)
+RESET_COOLDOWN = timedelta(seconds=60)
+RESET_GENERIC = "If this email is registered, a password reset link will be sent. Check your inbox or spam folder."
+RESET_INVALID = "This reset link is invalid, expired or already used. Request a new link."
+
+
+def reset_digest(token):
+    return hashlib.sha256(token.encode("ascii")).hexdigest()
+
+
+def claim_password_reset(user, digest):
+    """Reserve the existing verification slot for a purpose-specific hashed token."""
+    now = datetime.utcnow()
+    previous_reset = or_(User.verification_token.startswith("reset-used:"),
+                         User.verification_token.startswith("reset-after:"))
+    pending = or_(User.verification_token.startswith("reset:"),
+                  User.verification_token.startswith("reset-after:"))
+    result = db.session.execute(
+        update(User).where(
+            User.user_id == user.user_id,
+            or_(User.verification_token.is_(None),
+                ~pending,
+                User.verification_token_expiry.is_(None),
+                User.verification_token_expiry <= now + RESET_TTL - RESET_COOLDOWN)
+        ).values(
+            verification_token=case(
+                (previous_reset, "reset-after:" + digest),
+                else_="reset:" + digest
+            ),
+            verification_token_expiry=now + RESET_TTL
+        ).execution_options(synchronize_session=False)
+    )
+    claimed = result.rowcount == 1
+    db.session.commit()
+    return claimed
+
+
+@auth.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+    form = ForgotPasswordForm()
+    if form.validate_on_submit():
+        email = form.email.data.strip().lower()
+        try:
+            user = User.query.filter_by(email=email).first()
+            token = secrets.token_urlsafe(32)
+            if user and claim_password_reset(user, reset_digest(token)):
+                public_url = current_app.config.get("PUBLIC_BASE_URL")
+                # Never build a production recovery link from an untrusted Host header.
+                if not public_url and not current_app.testing:
+                    raise VerificationDeliveryError("Recovery URL is not configured.")
+                path = url_for("auth.reset_password", _anchor=token)
+                link = public_url.rstrip("/") + path if public_url else url_for(
+                    "auth.reset_password", _external=True, _anchor=token)
+                message = Message(
+                    subject="Reset your LabelWise password",
+                    recipients=[user.email],
+                    body=("Someone requested a password reset for your LabelWise account.\n\n"
+                          "To set a new password, open this link:\n" + link +
+                          "\n\nThis link expires in 30 minutes and can only be used once. "
+                          "If you did not request this, ignore this email; your password remains unchanged.")
+                )
+                if current_app.config.get("WORKER_EMAIL", False):
+                    send_worker_email(message)
+                else:
+                    mail.send(message)
+        except Exception as error:
+            db.session.rollback()
+            current_app.logger.warning("Password reset request unavailable (%s).", type(error).__name__)
+        flash(RESET_GENERIC, "info")
+        return redirect(url_for("auth.forgot_password"))
+    return render_template("password_recovery.html", form=form, reset=False, token="")
+
+
+@auth.route("/reset-password", methods=["GET", "POST"])
+def reset_password():
+    form = ResetPasswordForm()
+    token = request.form.get("reset_token", "") if request.method == "POST" else ""
+    if request.method == "POST" and not re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
+        flash(RESET_INVALID, "danger")
+        return redirect(url_for("auth.forgot_password"))
+    if form.validate_on_submit():
+        digest = reset_digest(token)
+        try:
+            now = datetime.utcnow()
+            user = User.query.filter(
+                User.verification_token.in_(("reset:" + digest, "reset-after:" + digest)),
+                User.verification_token_expiry > now
+            ).first()
+            if not user:
+                flash(RESET_INVALID, "danger")
+                return redirect(url_for("auth.forgot_password"))
+            uid, old_hash = user.user_id, user.password_hash
+            new_hash = create_password_hash(form.password.data)
+            changed = db.session.execute(
+                update(User).where(
+                    User.user_id == uid,
+                    User.password_hash == old_hash,
+                    User.verification_token.in_(("reset:" + digest, "reset-after:" + digest)),
+                    User.verification_token_expiry > datetime.utcnow()
+                ).values(
+                    password_hash=new_hash,
+                    email_verified=True,
+                    verification_token="reset-used:" + digest,
+                    verification_token_expiry=None
+                ).execution_options(synchronize_session=False)
+            ).rowcount == 1
+            db.session.commit()
+            if not changed:
+                flash(RESET_INVALID, "danger")
+                return redirect(url_for("auth.forgot_password"))
+            if current_user.is_authenticated and current_user.user_id == uid:
+                logout_user()
+                session.pop("password_stamp", None)
+            flash("Password updated and email confirmed. Log in with your new password.", "success")
+            return redirect(url_for("auth.login"))
+        except Exception as error:
+            db.session.rollback()
+            current_app.logger.warning("Password reset unavailable (%s).", type(error).__name__)
+            flash("Password reset is temporarily unavailable. Please try again.", "danger")
+    return render_template("password_recovery.html", form=form, reset=True, token=token)
+
+
 @auth.route("/logout", methods=["POST"])
 def logout():
 
     if current_user.is_authenticated:
         logout_user()
+        session.pop("password_stamp", None)
         flash("You have been logged out.", "success")
 
     return redirect(url_for("auth.login"))

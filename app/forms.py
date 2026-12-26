@@ -96,3 +96,29 @@ class LoginForm(FlaskForm):
     )
 
     submit = SubmitField("Login")
+
+
+class ForgotPasswordForm(FlaskForm):
+    email = StringField(
+        "Email",
+        filters=[lambda value: value.strip() if value else value],
+        validators=[DataRequired(message="Enter your email address."),
+                    Email(message="Enter a valid email address."),
+                    Length(max=150)]
+    )
+    submit = SubmitField("Send reset link")
+
+
+class ResetPasswordForm(FlaskForm):
+    password = PasswordField(
+        "New password",
+        validators=[DataRequired(message="Enter a new password."),
+                    Length(min=8, max=128, message="Use 8–128 characters."),
+                    StrongPassword()]
+    )
+    confirm_password = PasswordField(
+        "Confirm new password",
+        validators=[DataRequired(message="Confirm your new password."),
+                    EqualTo("password", message="Passwords do not match.")]
+    )
+    submit = SubmitField("Reset password")

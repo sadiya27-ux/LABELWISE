@@ -1,8 +1,9 @@
 
 import os
+import hmac
 from datetime import timezone, timedelta
 
-from flask import Flask, render_template_string, request, url_for
+from flask import Flask, render_template_string, request, url_for, session
 from flask_wtf.csrf import CSRFError
 from werkzeug.exceptions import RequestEntityTooLarge
 from sqlalchemy import inspect, text
@@ -158,7 +159,7 @@ def create_app(test_config=None):
             response.headers["X-Content-Type-Options"] = "nosniff"
             response.headers["X-Frame-Options"] = "DENY"
             response.headers["Referrer-Policy"] = (
-                "no-referrer" if request.endpoint in {"auth.verify_email", "auth.verify_email_fragment", "auth.confirm_email"} else "same-origin"
+                "no-referrer" if request.endpoint in {"auth.verify_email", "auth.confirm_email"} else "same-origin"
             )
             if request.endpoint != "auth.home":
                 response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
@@ -168,6 +169,7 @@ def create_app(test_config=None):
         destinations = {
             "auth.register": "auth.register", "auth.login": "auth.login",
             "auth.verify_email": "auth.login", "auth.confirm_email": "auth.login",
+            "auth.forgot_password": "auth.forgot_password", "auth.reset_password": "auth.forgot_password",
             "products.upload": "products.index", "analyzer.upload": "analyzer.upload",
             "user.dietary_profile": "user.dietary_profile",
         }
@@ -199,7 +201,18 @@ def create_app(test_config=None):
     def load_user(user_id):
 
         try:
-            return db.session.get(User, int(user_id))
+            user = db.session.get(User, int(user_id))
+            if not user:
+                return None
+            from app.routes.auth import password_stamp
+            stamp = session.get("password_stamp")
+            reset_before = (user.verification_token or "").startswith(("reset-used:", "reset-after:"))
+            if stamp is not None and (not isinstance(stamp, str) or
+                                      not hmac.compare_digest(stamp, password_stamp(user))):
+                return None
+            if reset_before and not stamp:
+                return None
+            return user
         except (ValueError, TypeError):
             return None
 
