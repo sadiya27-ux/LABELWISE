@@ -57,7 +57,7 @@ class NutritionService:
         text = str(text).lower()
         text = text.replace(",", ".")
         text = text.replace("\r", "\n")
-        text = text.replace("–", "-").replace("—", "-")
+        text = text.replace("–", "-").replace("—", "-").replace("−", "-")
         text = re.sub(r"[ \t]+", " ", text)
 
         return text
@@ -111,7 +111,9 @@ class NutritionService:
 
         prefix = remainder[:number_match.start()]
 
-        if re.search(r"[A-Za-z0-9]", prefix):
+        # An attached minus sign is not a valid non-negative amount. Keep
+        # the value missing so the review can request manual correction.
+        if prefix.endswith("-") or re.search(r"[A-Za-z0-9]", prefix):
             return None
 
         try:
