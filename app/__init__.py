@@ -159,6 +159,8 @@ def create_app(test_config=None):
             response.headers["Referrer-Policy"] = (
                 "no-referrer" if request.endpoint == "auth.verify_email" else "same-origin"
             )
+            if request.endpoint != "auth.home":
+                response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
         return response
 
     def form_error_page(title, message, status):
