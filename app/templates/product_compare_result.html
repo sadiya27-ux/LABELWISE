@@ -519,7 +519,7 @@
                     </div>
 
                     <div class="ingredient-box">
-                        <h3>Only in {{ product_a.manufacturer or product_a.product_name }}</h3>
+                        <h3>Only in {{ product_a.product_name }} (#{{ product_a.product_id }})</h3>
 
                         {% if only_in_a %}
                             <ul>
@@ -536,7 +536,7 @@
                     </div>
 
                     <div class="ingredient-box">
-                        <h3>Only in {{ product_b.manufacturer or product_b.product_name }}</h3>
+                        <h3>Only in {{ product_b.product_name }} (#{{ product_b.product_id }})</h3>
 
                         {% if only_in_b %}
                             <ul>
@@ -596,7 +596,7 @@
                 not as zero.
             </p>
 
-            <div class="table-container">
+            <div class="table-container" tabindex="0" role="region" aria-label="Nutrition comparison table">
 
                 <table class="comparison-table">
 

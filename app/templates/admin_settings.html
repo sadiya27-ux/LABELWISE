@@ -38,10 +38,7 @@
             <section class="settings-app-group" aria-labelledby="settings-account-heading">
                 <h2 id="settings-account-heading" class="settings-group-heading">Account</h2>
                 <div class="settings-list">
-                    <div class="settings-row settings-readonly">
-                        <span class="settings-icon-shell">{{ setting_icon('email') }}</span>
-                        <div class="settings-row-text"><strong>Email address</strong><small>{{ current_user.email }}</small></div>
-                    </div>
+
 
         <a class="settings-row" href="{{ url_for('admin.dashboard') }}">
             <span class="settings-icon-shell">{{ setting_icon('dashboard') }}</span>
@@ -57,7 +54,7 @@
             <section class="settings-app-group" aria-labelledby="settings-appearance-heading">
                 <h2 id="settings-appearance-heading" class="settings-group-heading">Appearance</h2>
                 <div class="settings-list">
-                    <button class="settings-row settings-theme-row" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false">
+                    <button class="settings-row settings-theme-row" type="button" data-theme-toggle aria-pressed="false">
                         <div class="settings-icon-shell">{{ setting_icon('theme') }}</div>
                         <div class="settings-row-text"><strong>Light / dark mode</strong><small>Switch between light and dark appearance</small></div>
                         <span class="settings-theme-indicator" aria-hidden="true">☾</span>
@@ -67,18 +64,14 @@
             <section class="settings-app-group" aria-labelledby="settings-privacy-heading">
                 <h2 id="settings-privacy-heading" class="settings-group-heading">Privacy &amp; security</h2>
                 <div class="settings-list">
-                    <details class="settings-privacy-detail">
-                        <summary class="settings-row">
-                            <span class="settings-icon-shell">{{ setting_icon('privacy') }}</span>
-                            <div class="settings-row-text"><strong>Privacy notice</strong><small>How your account and information are used</small></div>{{ row_arrow() }}
-                        </summary>
-                        <div class="settings-privacy-copy">
-
-        <p>Administrator accounts are for managing the LabelWise workspace. Access is controlled by your verified account and server-side permissions. Only access information relevant to your work.</p>
-        <p>Do not share your password or verification links. If you use a shared device, sign out when finished.</p>
-
-                        </div>
-                    </details>
+                    <a class="settings-row" href="{{ url_for('admin.settings', section='privacy') }}">
+                        <span class="settings-icon-shell">{{ setting_icon('privacy') }}</span>
+                        <div class="settings-row-text"><strong>Privacy policy</strong><small>Privacy notice and how information is used</small></div>{{ row_arrow() }}
+                    </a>
+                    <a class="settings-row" href="{{ url_for('admin.settings', section='terms') }}">
+                        <span class="settings-icon-shell"><span class="project-icon icon-file" aria-hidden="true"></span></span>
+                        <div class="settings-row-text"><strong>Terms of use</strong><small>Responsible use and limitations</small></div>{{ row_arrow() }}
+                    </a>
                 </div>
             </section>
             <section class="settings-app-group" aria-labelledby="settings-session-heading">

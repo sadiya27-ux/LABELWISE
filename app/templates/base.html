@@ -21,7 +21,7 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/portal.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/portal.css', v='a41a289ce3dc') }}">
     <style>
         .login-card .field-errors, .register-card .field-errors { margin-top: 5px; }
         .login-card .field-errors .error, .register-card .field-errors .error {
@@ -79,7 +79,7 @@
     {% if personal_portal %}
     <nav class="portal-dock" aria-label="Main navigation">
         {% for label, endpoint, symbol in [('Home','auth.home','home'),('Products','products.saved_products','products'),('Scan','analyzer.upload','scan'),('History','analyzer.history','history'),('Settings','auth.settings','settings')] %}
-        {% set active = request.endpoint == endpoint or (symbol == 'products' and request.blueprint == 'products') or (symbol == 'scan' and request.endpoint == 'analyzer.barcode_lookup') or (symbol == 'history' and request.endpoint in ['analyzer.history_detail','analyzer.download_report']) or (symbol == 'settings' and request.blueprint == 'user') %}
+        {% set active = request.endpoint == endpoint or (symbol == 'products' and request.blueprint == 'products') or (symbol == 'scan' and request.endpoint == 'analyzer.barcode_lookup') or (symbol == 'history' and request.endpoint in ['analyzer.history_detail','analyzer.download_report']) or (symbol == 'settings' and (request.blueprint == 'user' or request.endpoint in ['auth.privacy','auth.terms'])) %}
         <a href="{{ url_for(endpoint) }}" class="dock-item {{ 'scan-action' if symbol == 'scan' else '' }}" {% if active %}aria-current="page"{% endif %}><span class="dock-icon">{{ icon(symbol) }}</span><span>{{ label }}</span></a>
         {% endfor %}
     </nav>
@@ -111,10 +111,11 @@
 
     <footer>
         <p>LabelWise · Food label analyzer</p>
+        {% if not admin_origin and not admin_portal and not current_user.is_authenticated %}<div class="footer-policy-links"><a href="{{ url_for('auth.privacy') }}">Privacy policy</a><a href="{{ url_for('auth.terms') }}">Terms of use</a></div>{% endif %}
     </footer>
 
     <script>
-    (()=>{const buttons=document.querySelectorAll('[data-theme-toggle]');function refresh(){const dark=document.documentElement.dataset.theme==='dark';buttons.forEach(b=>{b.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');b.setAttribute('aria-pressed',String(dark));b.querySelector('span').textContent=dark?'☀':'☾';});}buttons.forEach(b=>b.addEventListener('click',()=>{const dark=document.documentElement.dataset.theme==='dark';if(dark)delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme='dark';try{sessionStorage.setItem('labelwise-theme-v2',dark?'light':'dark')}catch{}refresh()}));refresh()})();
+    (()=>{const buttons=document.querySelectorAll('[data-theme-toggle]');function refresh(){const dark=document.documentElement.dataset.theme==='dark';buttons.forEach(b=>{if(b.classList.contains('settings-theme-row'))b.removeAttribute('aria-label');else b.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');b.setAttribute('aria-pressed',String(dark));b.querySelector('span').textContent=dark?'☀':'☾';});}buttons.forEach(b=>b.addEventListener('click',()=>{const dark=document.documentElement.dataset.theme==='dark';if(dark)delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme='dark';try{sessionStorage.setItem('labelwise-theme-v2',dark?'light':'dark')}catch{}refresh()}));refresh()})();
     document.addEventListener("DOMContentLoaded", () => {
         const form = document.querySelector("form[data-browser-ocr]");
         if (!form) return;
@@ -163,5 +164,50 @@
         }).observe(submit, { attributes: true, attributeFilter: ["disabled"] });
     });
     </script>
+    {% if personal_portal %}
+    <script>
+    (() => {
+      const dock=document.querySelector('.personal-portal .portal-dock');
+      const main=document.querySelector('.personal-portal main.container');
+      if(!dock||!main)return;
+      const status=document.createElement('div');
+      status.className='nav-request-status';status.setAttribute('role','status');
+      status.textContent='Opening…';status.hidden=true;document.body.append(status);
+      const links=[...dock.querySelectorAll('a[href]')];
+      const clear=()=>{status.hidden=true;document.body.classList.remove('portal-navigating')};
+      const pending=()=>{status.hidden=false;document.body.classList.add('portal-navigating')};
+      window.addEventListener('pageshow',clear);
+      dock.addEventListener('click',e=>{
+        const link=e.target.closest('a[href]');
+        if(!link||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+        if(new URL(link.href).pathname!==location.pathname)pending();
+      });
+      let touch=null,dirty=false;
+      main.addEventListener('input',e=>{if(e.target.closest('form'))dirty=true},{passive:true});
+      const stop=e=>{
+        if(!e||e.closest('a,button,input,textarea,select,form,video,canvas,[contenteditable],.table-container,.scan-camera-stage,.scanner-modes,[data-no-swipe]'))return true;
+        for(let n=e;n&&n!==main;n=n.parentElement)if(n.scrollWidth>n.clientWidth+4&&/auto|scroll/.test(getComputedStyle(n).overflowX))return true;
+        return false;
+      };
+      main.addEventListener('touchstart',e=>{
+        touch=null;
+        if(e.touches.length!==1||dirty||stop(e.target)||window.innerWidth>=900)return;
+        const active=links.findIndex(a=>a.getAttribute('aria-current')==='page'&&new URL(a.href).pathname===location.pathname);
+        const t=e.touches[0];
+        if(active<0||t.clientX<24||t.clientX>window.innerWidth-24)return;
+        touch={x:t.clientX,y:t.clientY,time:performance.now(),active};
+      },{passive:true});
+      main.addEventListener('touchcancel',()=>{touch=null},{passive:true});
+      main.addEventListener('touchend',e=>{
+        const start=touch;touch=null;
+        if(!start||dirty||e.changedTouches.length!==1||String(window.getSelection()||'').trim())return;
+        const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
+        if(Math.abs(dx)<68||Math.abs(dx)<1.65*Math.abs(dy)||performance.now()-start.time>800)return;
+        const next=links[start.active+(dx<0?1:-1)];
+        if(!next)return;pending();location.assign(next.href);
+      },{passive:true});
+    })();
+    </script>
+    {% endif %}
 </body>
 </html>

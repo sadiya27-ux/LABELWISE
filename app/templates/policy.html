@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% set title = 'Privacy policy' if policy == 'privacy' else 'Terms of use' %}
+{% block title %}{{ title }} | LabelWise{% endblock %}
+{% block content %}
+<section class="policy-page" aria-labelledby="policy-title">
+    <a class="policy-back" href="{{ url_for('admin.settings') if staff else (url_for('auth.settings') if current_user.is_authenticated else url_for('auth.home')) }}"><span class="project-icon icon-back" aria-hidden="true"></span>{{ 'Back to settings' if current_user.is_authenticated else 'Back to home' }}</a>
+    <header class="policy-header">
+        <span class="policy-symbol"><span class="project-icon {{ 'icon-privacy' if policy == 'privacy' else 'icon-file' }}" aria-hidden="true"></span></span>
+        <div><h1 id="policy-title">{{ title }}</h1><p>{{ 'How LabelWise handles account and product information.' if policy == 'privacy' else 'What to expect when using LabelWise.' }}</p></div>
+    </header>
+    {% if policy == 'privacy' %}
+    <div class="policy-sections">
+        <section><h2>Account information</h2><p>LabelWise uses your name, email address and protected password information to create and secure your account. Your email is used for verification and password recovery.</p></section>
+        <section><h2>Food labels and scan history</h2><p>The browser-based scanner reads supported food label images on your device. Extracted text, original file names, saved product details, nutrition information and analysis records are sent to or stored by LabelWise when needed for the service. Avoid capturing personal information or unrelated documents.</p></section>
+        <section><h2>Dietary preferences</h2><p>Dietary information is optional and is used to help compare ingredient information with your preferences. You can update or remove your dietary profile in the account settings. Do not use LabelWise as a substitute for professional medical advice.</p></section>
+        <section><h2>Service providers and barcode lookup</h2><p>LabelWise uses Cloudflare for hosting and application processing, PostgreSQL database hosting for account and product records, and Brevo for account emails. A barcode lookup sends the barcode number to Open Food Facts. Service and security logs may contain request metadata used to diagnose errors and protect accounts.</p></section>
+        <section><h2>Your access and choices</h2><p>Use your signed-in account to view your own saved products, analyses and optional dietary preferences. If you need help accessing or removing account information, contact the administrator who provided your LabelWise service through your established support channel. Never send your password or verification links.</p></section>
+        {% if staff %}<section><h2>Administrator responsibilities</h2><p>Access to the administration console is restricted to verified administrators. Use account and operational information only to manage the service, and do not share credentials or private records unnecessarily.</p></section>{% endif %}
+    </div>
+    {% else %}
+    <div class="policy-sections">
+        <section><h2>Purpose of LabelWise</h2><p>LabelWise helps you review food label ingredients and nutrition information. It provides informational analysis, not medical advice, treatment recommendations or a guarantee of product safety.</p></section>
+        <section><h2>Check the packaging</h2><p>Optical character recognition and external product information can be inaccurate, incomplete or outdated. Confirm ingredient lists, allergens and nutrition values using the original product packaging before relying on a result.</p></section>
+        <section><h2>Using your account responsibly</h2><p>Keep your account and verification links private. Upload only food label material you are permitted to use, avoid unrelated personal information, and do not attempt to access another person's records or disrupt the service.</p></section>
+        <section><h2>Changes and availability</h2><p>Product information and service availability can change. If the service is temporarily unavailable, retry later. Review any updated notices and use the established support channel if you need assistance.</p></section>
+        {% if staff %}<section><h2>Admin workspace</h2><p>Use administrative features only for authorized management of LabelWise. Review changes carefully and keep user information private.</p></section>{% endif %}
+    </div>
+    {% endif %}
+    <a class="policy-related" href="{{ url_for('admin.settings',section='terms' if policy=='privacy' else 'privacy') if staff else (url_for('auth.terms') if policy=='privacy' else url_for('auth.privacy')) }}">{{ 'Terms of use' if policy=='privacy' else 'Privacy policy' }} <span class="project-icon icon-arrow" aria-hidden="true"></span></a>
+</section>
+{% endblock %}

@@ -378,138 +378,156 @@ body.personal-portal,body.admin-portal{background:#f5f8fc!important;background-i
 @media(max-width:600px){:is(.personal-portal,.admin-portal) :is(.product-page,.detail-page,.review-page,.analysis-report-page,.history-page,.history-detail-page,.dietary-page,.assistant-container,.ingredient-management,.alias-management,.allergen-management,.mapping-page){width:100%!important;padding-left:0!important;padding-right:0!important}}
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.12s;animation-timing-function:ease-out}}
 
-/* LabelWise: a lightweight glass theme. All depth is CSS; no canvas or shader. */
-:root {
-  --lw-glass: linear-gradient(145deg,#ffffffed 0%,#f7fbffdf 70%,#edf4ffdc 100%);
-  --lw-rail: linear-gradient(157deg,#fdfdff 0%,#edf4fd 82%);
-  --lw-glass-border: #cbd8e9;
-  --lw-glass-shadow: 0 1px 0 #fff inset,0 5px 18px #24436a0c;
-  --lw-glass-icon: linear-gradient(145deg,#fff 0%,#dcecff 100%);
-  --lw-glass-pressed: linear-gradient(140deg,#dbeafe,#eff7ff);
-  --lw-accent: #235cab;
-  --lw-icon-color: #245b9d;
-  --lw-canvas: radial-gradient(ellipse at 92% 3%,#d6e5fa 0%,transparent 45%),linear-gradient(140deg,#eef3fa 0%,#f9fbfe 62%,#eaf1fa 100%);
+
+/* App shell: restrained solid colours, a clear hierarchy and stable navigation. */
+:root{
+ --heading:#15253a;--text:#25384d;--muted:#4e6075;--surface:#fff;--background:#f5f7fa;--border:#dce3ec;
+ --primary:#245da8;--primary-hover:#1a4888;--primary-soft:#e9f0fa;
+ --portal-ink:#15253a;--portal-blue:#245da8;--portal-soft:#e8f0fa;--portal-line:#dce3ec;
+ --lw-glass:#fff;--lw-rail:#fff;--lw-glass-border:#dce3ec;--lw-glass-shadow:0 1px 3px #172c4410;
+ --lw-glass-icon:#e9f0fa;--lw-glass-pressed:#e9f0fa;--lw-accent:#245da8;--lw-icon-color:#245da8;
+ --lw-canvas:none;
 }
-:root[data-theme="dark"] {
-  --lw-glass: linear-gradient(150deg,#25364be8,#1c2a3eeb 80%);
-  --lw-rail: linear-gradient(157deg,#26364b,#19283a);
-  --lw-glass-border: #3e536f;
-  --lw-glass-shadow: 0 1px 0 #ffffff12 inset,0 4px 16px #0b142019;
-  --lw-glass-icon: linear-gradient(145deg,#3b587b,#263b55);
-  --lw-glass-pressed: linear-gradient(140deg,#304e72,#263c56);
-  --lw-accent: #9bc7ff;
-  --lw-icon-color: #b8d8ff;
-  --lw-canvas: radial-gradient(ellipse at 93% 2%,#2c4363 0%,transparent 46%),linear-gradient(140deg,#1a293d,#131e2f 65%,#192e47);
-}
-/* Use a painted gradient instead of persistent backdrop-filter on scroll. */
-body.personal-portal,body.admin-portal,body.guest-portal {
-  background-color:#f0f5fb!important;background-image:var(--lw-canvas)!important;background-attachment:scroll!important;
-}
-[data-theme="dark"] :is(body.personal-portal,body.admin-portal,body.guest-portal){background-color:#132033!important;background-image:var(--lw-canvas)!important}
-:is(body.personal-portal,body.admin-portal,body.guest-portal) :is(.portal-topbar,.portal-dock,.admin-workspace-nav) {
-  background:var(--lw-rail)!important;border-color:var(--lw-glass-border)!important;box-shadow:var(--lw-glass-shadow)!important;
-}
-.portal-topbar .brand-name{font-weight:790;letter-spacing:-.045em}
-.portal-search{border-color:var(--lw-glass-border)!important;background:var(--lw-glass)!important;box-shadow:inset 0 1px 3px #234a7110;border-radius:15px}
-.portal-avatar{background:var(--lw-glass-icon);border:1px solid var(--lw-glass-border);box-shadow:var(--lw-glass-shadow);color:var(--lw-icon-color)}
-.portal-account .theme-toggle{background:var(--lw-glass-icon);border:1px solid var(--lw-glass-border);border-radius:13px;box-shadow:var(--lw-glass-shadow);color:var(--lw-icon-color)}
-.portal-dock .dock-item,.admin-workspace-nav a {border:1px solid transparent;transition:background-color .12s ease,border-color .12s ease}
-.portal-dock .dock-item[aria-current=page],.admin-workspace-nav a[aria-current=page]{
-  color:var(--lw-accent)!important;background:var(--lw-glass-pressed)!important;border-color:var(--lw-glass-border);box-shadow:0 1px 0 #ffffff65 inset;
-}
-.portal-dock .dock-item:hover,.admin-workspace-nav a:hover{border-color:var(--lw-glass-border)}
-.dock-icon,.quick-icon,.settings-app-v2 .settings-icon-shell {
-  color:var(--lw-icon-color);background:var(--lw-glass-icon);border:1px solid var(--lw-glass-border);box-shadow:0 1px 0 #ffffff72 inset;border-radius:12px;
-}
-.dock-item .dock-icon{background:none;border:0;box-shadow:none}
-.dock-item[aria-current=page] .dock-icon{color:var(--lw-accent)}
-.dock-item.scan-action .dock-icon {color:#fff!important;background:linear-gradient(145deg,#3c82dc,#194c97 75%)!important;border-color:#dcecff!important;box-shadow:0 1px 0 #ffffff70 inset,0 3px 10px #183e7b35!important}
-[data-theme="dark"] .dock-item.scan-action .dock-icon{border-color:#314d71!important}
-:is(.portal-quick-card,.guest-benefits>div,.scan-capture-card,.scan-details-card,.settings-app-v2 .settings-account-card,.settings-app-v2 .settings-list,.admin-stat-card,.admin-table-card,.home-card,.auth-shell,.register-card) {
-  background:var(--lw-glass)!important;border:1px solid var(--lw-glass-border)!important;box-shadow:var(--lw-glass-shadow)!important;
-}
-:is(.personal-portal,.admin-portal) :is(.card,.product-wrapper,.review-wrapper,.detail-wrapper,.report-shell,.dietary-card,.history-table-wrapper,.ingredient-card,.alias-card,.allergen-card,.mapping-card) {
-  background:var(--lw-glass)!important;border-color:var(--lw-glass-border)!important;box-shadow:var(--lw-glass-shadow)!important;
-}
-:is(.portal-feature,.home-guest-hero,.auth-visual) {
-  background:radial-gradient(ellipse at 90% 10%,#4779b5 0%,transparent 58%),linear-gradient(138deg,#142d50 0%,#204d7f 72%,#153b68 100%)!important;
-  border:1px solid #7ea5d43b;box-shadow:inset 0 1px 0 #ffffff29,0 9px 26px #15345e25;
-}
-.portal-feature,.home-guest-hero{border-radius:24px}
-.auth-shell .login-card{background:transparent!important}
-.auth-graphic-label{background:linear-gradient(140deg,#fff,#d4e7ff);border:1px solid #fff9;box-shadow:0 7px 14px #071d3a45}
-.auth-graphic-frame>span{border-color:#b1e2ff}
-:is(.portal-feature-button,.guest-actions .btn){background:linear-gradient(145deg,#fff,#e3f0ff)!important;color:#194475!important;box-shadow:0 1px 0 #fff inset,0 3px 13px #0e244d25;border:1px solid #ffffffc2}
-:is(.auth-shell .login-submit,.register-card .register-submit,.label-scanner-v2 .camera-button,.label-scanner-v2 .analyze-button){background:linear-gradient(145deg,#3a7ac7,#2359a5 75%);color:white!important;box-shadow:inset 0 1px 0 #ffffff30}
-:is(.auth-shell .login-submit,.register-card .register-submit,.label-scanner-v2 .camera-button,.label-scanner-v2 .analyze-button):disabled{opacity:.58}
-.scan-camera-stage{background:radial-gradient(ellipse at 50% 25%,#385e88,#12263f 78%);border:1px solid #466d97;box-shadow:inset 0 1px 0 #ffffff18}
-.scan-corner{border-color:#b4dfff;filter:drop-shadow(0 0 3px #9ac8ff55)}
-.scan-package{background:linear-gradient(135deg,#527aa8,#223d60);border-color:#9ab6d9}
-.scan-step,.settings-app-v2 .settings-profile-avatar{background:var(--lw-glass-icon);color:var(--lw-icon-color);border:1px solid var(--lw-glass-border)}
-.label-scanner-v2 .scanner-modes{background:var(--lw-glass-pressed)!important;border-color:var(--lw-glass-border)}
-.label-scanner-v2 .scanner-modes a[aria-current=page]{background:var(--lw-glass)!important;color:var(--lw-accent)!important}
-.settings-app-v2 .settings-list{overflow:hidden}
-.settings-app-v2 .settings-row .settings-icon-shell{background:var(--lw-glass-icon);color:var(--lw-icon-color);border:1px solid var(--lw-glass-border);box-shadow:0 1px 0 #ffffff72 inset}
+:is(body.personal-portal,body.admin-portal,body.guest-portal){background:#f5f7fa!important;background-image:none!important;background-attachment:scroll!important}
+:is(.portal-topbar,.portal-dock,.admin-workspace-nav){background:#fff!important;border-color:var(--portal-line)!important;box-shadow:none!important}
+.navbar.portal-topbar .brand img{width:38px;height:42px;min-width:38px;object-fit:cover;object-position:left center}
+.portal-topbar .brand-name{font-size:21px;font-weight:760;letter-spacing:-.035em}
+.portal-topbar .brand-name small{color:#4e6075;font-weight:600}
+.portal-search{background:#f6f8fa!important;border:1px solid #ccd8e4!important;border-radius:12px;box-shadow:none}
+.portal-search input{background:transparent!important;color:var(--text)!important}
+.portal-search input::placeholder{color:#586b81;opacity:1}
+.portal-search button{color:#245da8} 
+@supports (mask-image:url("data:image/svg+xml,%3Csvg%3E%3C/svg%3E")){.portal-search button{font-size:0;display:grid;place-items:center}}
+.portal-avatar,.portal-account .theme-toggle{background:#eef3fa!important;color:#245da8!important;border:1px solid #dce3ec;box-shadow:none;border-radius:50%}
+.portal-account .theme-toggle{border-radius:12px}
+.portal-dock .dock-item,.admin-workspace-nav a{border:1px solid transparent;gap:5px;color:#4b5f75;font-weight:650;transition:none}
+.portal-dock .dock-item[aria-current=page],.admin-workspace-nav a[aria-current=page]{color:#245da8!important;background:#eaf1fb!important;border:1px solid #e1e9f4;box-shadow:none}
+.dock-item .dock-icon{color:inherit;border:0;background:none;box-shadow:none}
+.dock-item.scan-action .dock-icon{color:white!important;background:#245da8!important;border:0!important;box-shadow:none!important}
+.dock-item.scan-action .dock-icon::before{width:25px!important;height:25px!important}
+.portal-quick-card .quick-icon,.settings-app-v2 .settings-icon-shell{background:#eaf1fb;color:#245da8;border:0;box-shadow:none;border-radius:11px}
+.portal-quick-card .quick-arrow{color:#556e87}
+.portal-quick-card,.guest-benefits>div,.scan-capture-card,.scan-details-card,.settings-app-v2 .settings-list,.settings-app-v2 .settings-account-card,.admin-table-card,.admin-stat-card,.home-card,.auth-shell,.register-card,.saved-products-card{background:#fff!important;border:1px solid #dce3ec!important;box-shadow:0 1px 3px #172c4409!important}
+:is(.personal-portal,.admin-portal) :is(.card,.product-wrapper,.review-wrapper,.detail-wrapper,.report-shell,.dietary-card,.history-table-wrapper,.ingredient-card,.alias-card,.allergen-card,.mapping-card){border-color:var(--border)!important;box-shadow:none!important;background:#fff!important}
+:is(.personal-portal,.admin-portal) :is(.product-wrapper,.review-wrapper,.detail-wrapper){background:transparent!important;border:0!important}
+:is(.personal-portal,.admin-portal) :is(.product-page,.detail-page,.review-page,.analysis-report-page,.history-detail-page,.dietary-page,.comparison-page,.assistant-container){background:transparent!important;background-image:none!important}
+.portal-home{margin:20px auto}
+.home-intro{margin-bottom:17px}
+.home-intro h1,.portal-home h1{letter-spacing:-.035em}
+.home-intro p,.portal-home p,.portal-quick-card small,.guest-benefits p,.portal-footnote{color:#4e6075}
+.auth-kicker,.feature-kicker{color:#4a6480;letter-spacing:.045em;font-size:11px}
+:is(.portal-feature,.home-guest-hero){background:#fff!important;border:1px solid #dce3ec;border-radius:19px!important;box-shadow:none!important;color:var(--heading);padding:clamp(20px,4vw,35px)}
+:is(.portal-feature,.home-guest-hero) :is(h1,h2){color:var(--heading)}
+:is(.portal-feature,.home-guest-hero) :is(p,.auth-kicker,.feature-kicker){color:#4e6075}
+.portal-feature-button,.guest-actions .btn{background:#245da8!important;color:white!important;box-shadow:none!important;border:0!important;border-radius:10px}
+.guest-secondary{color:#245da8}
+.guest-actions .guest-secondary:hover{color:#1a4888}
+.feature-illustration,.guest-illustration{background:#17395f;border-radius:15px;padding:12px}
+.auth-visual{background:#17395f!important;border:0;color:#fff}
+.auth-visual .auth-kicker,.auth-visual p{color:#e7eff9}
+.auth-graphic-label{background:#e9f2ff;box-shadow:0 4px 12px #09182940}
+.auth-shell .login-card{background:transparent!important;box-shadow:none!important}
+.auth-shell .login-card h1,.register-heading h1,.recovery-card>h1{font-size:29px;line-height:1.2;letter-spacing:-.035em;margin:4px 0 10px;color:var(--heading)}
+.auth-shell .login-card p,.register-card p,.recovery-card p{color:#4e6075}
+.auth-shell .login-card .auth-kicker{color:#4a6480}
+:is(.auth-shell .login-submit,.register-card .register-submit,.label-scanner-v2 .camera-button,.label-scanner-v2 .analyze-button){background:#245da8;color:#fff;box-shadow:none}
+.label-scanner-v2 .scan-step,.settings-app-v2 .settings-profile-avatar{background:#eaf1fa;color:#245da8;border-color:#dce3ec;box-shadow:none}
+.label-scanner-v2 .scanner-modes{background:#f0f3f7!important;border:1px solid #dce3ec}
+.label-scanner-v2 .scanner-modes a[aria-current=page]{background:#fff!important;color:#245da8;box-shadow:0 1px 3px #243c6212}
+.scan-camera-stage{background:#172b43!important;border:1px solid #293f5a}
+.scan-corner{border-color:#b9dbff;filter:none}
+.scan-package{background:#2c4b71;border-color:#95b4d7}
+.scan-guide-caption{color:#d2dfed!important}
+.settings-app-v2{--set-ink:#15253a;--set-muted:#4e6075;--set-accent:#245da8;--set-surface:#fff;--set-border:#dce3ec;--set-icon:#eaf1fb}
+.settings-app-v2 .settings-list{border-radius:14px}
+.settings-app-v2 .settings-row{min-height:65px}
+.settings-app-v2 .settings-row .settings-icon-shell{border:0;background:#eaf1fb}
 .settings-app-v2 .settings-logout-row .settings-icon-shell{background:var(--set-danger-bg);color:var(--set-danger)}
-:is(.personal-portal,.admin-portal) .admin-table th{border-color:var(--lw-glass-border)}
+.settings-app-v2 .settings-privacy-copy{color:#4e6075}
+:is(.policy-page,.products-workspace){max-width:1000px;width:100%;margin:20px auto 30px}
+.policy-back{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--primary);font-size:14px;font-weight:650;text-decoration:none}
+.policy-header{display:flex;align-items:center;gap:14px;margin:9px 0 19px}
+.policy-symbol{width:52px;height:52px;flex:0 0 52px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;border-radius:15px}
+.policy-symbol .project-icon{width:27px;height:27px}
+.policy-header h1{margin:0 0 5px;font-size:clamp(25px,4vw,33px);line-height:1.18;letter-spacing:-.035em;color:var(--heading)}
+.policy-header p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.policy-sections{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.policy-sections section{padding:20px 22px;border-bottom:1px solid var(--border)}
+.policy-sections section:last-child{border:0}
+.policy-sections h2{font-size:17px;color:var(--heading);margin:0 0 6px}
+.policy-sections p{font-size:14px;line-height:1.65;margin:0;color:var(--text)}
+.policy-related{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:11px;margin:14px 0;color:var(--primary);min-height:44px;font-weight:650}
+.footer-policy-links{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:7px 0 0}
+.footer-policy-links a{font-size:13px;color:var(--primary);text-decoration:none;font-weight:600}
+.products-workspace .empty-icon .project-icon{width:29px;height:29px}
+.products-workspace .view-details-button .project-icon{width:16px;height:16px;flex:0 0 16px}
+.nav-request-status{position:fixed;z-index:1200;left:50%;top:calc(9px + env(safe-area-inset-top));transform:translateX(-50%);background:#193a62;color:#fff;padding:6px 13px;border-radius:999px;font-size:12px;font-weight:650;pointer-events:none;box-shadow:0 3px 12px #162a4a20}
+.nav-request-status[hidden]{display:none!important}
+.portal-navigating .portal-dock{opacity:.9}
+@view-transition{navigation:none}
+@media(min-width:900px){
+ .navbar.portal-topbar .brand img{width:44px;height:46px;min-width:44px}
+ .personal-portal .dock-item,.admin-portal .admin-workspace-nav a{gap:12px}
+ .personal-portal .dock-item .dock-icon{width:28px;height:28px;flex:0 0 28px}
+ .personal-portal .dock-item.scan-action .dock-icon{width:32px;height:32px}
+}
 @media(max-width:768px){
-  .portal-topbar .brand-name{font-size:19px}
-  .portal-dock{border-radius:20px 20px 0 0!important}
-  .dock-item.scan-action .dock-icon{width:52px;height:52px}
-  .portal-feature,.home-guest-hero{border-radius:20px}
+ .navbar.portal-topbar{min-height:0;padding:9px 15px;gap:8px}
+ .navbar.portal-topbar .brand{gap:7px}
+ .navbar.portal-topbar .brand img{width:35px;height:38px;min-width:35px}
+ .portal-topbar .brand-name{font-size:19px}
+ .portal-avatar,.portal-account .theme-toggle{width:40px;height:40px;min-width:40px;min-height:40px;flex:0 0 40px}
+ .portal-account .portal-avatar,.portal-account .theme-toggle{min-width:44px;min-height:44px}
+ .portal-search{margin-top:0!important}
+ .portal-search input{padding:9px 12px}
+ .portal-dock{border-radius:0!important;max-width:100%;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #dce3ec;gap:2px;box-shadow:none!important}
+ .portal-dock .dock-item{width:20%;min-height:59px;border-radius:10px;gap:4px}
+ .dock-item.scan-action .dock-icon{width:36px;height:36px;margin-top:0!important;border-radius:12px;color:white}
+ .dock-item .dock-icon{width:25px;height:25px}
+ .dock-item.scan-action{padding-top:1px}
+ .personal-portal main.container{padding-bottom:18px}
+ .policy-page{margin:10px auto 24px}
+ .policy-header{gap:10px}
+ .policy-sections section{padding:17px 15px}
+ .policy-header h1{font-size:27px}
+ .portal-home{margin-top:14px}
 }
-@media(prefers-reduced-motion:reduce){.portal-dock .dock-item,.admin-workspace-nav a{transition:none}}
-
-/* Vector masks restyle the existing semantic, labeled actions; SVG fallback remains intact. */
-@supports (mask-image:url("data:image/svg+xml,%3Csvg%3E%3C/svg%3E")) {
-  .portal-dock .dock-item[href="/"] .dock-icon svg{display:none}
-  .portal-dock .dock-item[href="/"] .dock-icon::before{content:"";width:23px;height:23px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2010.5%2012%203l9%207.5V20a1%201%200%200%201-1%201h-5v-6H9v6H4a1%201%200%200%201-1-1z%22%2F%3E%3Cpath%20d%3D%22M9%2010h6%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-  .portal-dock .dock-item[href="/products/saved"] .dock-icon svg{display:none}
-  .portal-dock .dock-item[href="/products/saved"] .dock-icon::before{content:"";width:23px;height:23px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3.5%207%2012%203l8.5%204v10L12%2021l-8.5-4zM3.5%207%2012%2011l8.5-4M12%2011v10M8%205l8.5%204%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-  .portal-dock .scan-action .dock-icon svg{display:none}
-  .portal-dock .scan-action .dock-icon::before{content:"";width:23px;height:23px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%209V6a2%202%200%200%201%202-2h3m6%200h3a2%202%200%200%201%202%202v3m0%206v3a2%202%200%200%201-2%202h-3m-6%200H6a2%202%200%200%201-2-2v-3M3%2012h18M8%208v3m3-3v3m3-3v3m2%203v2m-5-2v2m-3-2v2%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-  .portal-dock .dock-item[href="/analyzer/history"] .dock-icon svg{display:none}
-  .portal-dock .dock-item[href="/analyzer/history"] .dock-icon::before{content:"";width:23px;height:23px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%204v5h5M4.5%209a8%208%200%201%201-.5%206M12%207.5V12l3.5%202%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-  .portal-dock .dock-item[href="/settings"] .dock-icon svg{display:none}
-  .portal-dock .dock-item[href="/settings"] .dock-icon::before{content:"";width:23px;height:23px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%202.8%2020%207.4v9.2l-8%204.6-8-4.6V7.4z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3Cpath%20d%3D%22M12%202.8v3M20%207.4l-2.4%201.4M20%2016.6l-2.4-1.4M12%2021.2v-3M4%2016.6l2.4-1.4M4%207.4l2.4%201.4%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-  .portal-quick-card[href="/products/"] .quick-icon svg{display:none}
-  .portal-quick-card[href="/products/"] .quick-icon::before{content:"";width:23px;height:23px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%203h16v18H4zM8%207h8M8%2011h4m-4%204h8M8%2018h4%22%2F%3E%3Cpath%20d%3D%22M17%2011h.01M17%2018h.01%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-  .portal-quick-card[href="/products/saved"] .quick-icon svg{display:none}
-  .portal-quick-card[href="/products/saved"] .quick-icon::before{content:"";width:23px;height:23px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3.5%207%2012%203l8.5%204v10L12%2021l-8.5-4zM3.5%207%2012%2011l8.5-4M12%2011v10M8%205l8.5%204%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-  .portal-quick-card[href="/analyzer/history"] .quick-icon svg{display:none}
-  .portal-quick-card[href="/analyzer/history"] .quick-icon::before{content:"";width:23px;height:23px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%204v5h5M4.5%209a8%208%200%201%201-.5%206M12%207.5V12l3.5%202%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-  .portal-quick-card[href="/assistant"] .quick-icon svg{display:none}
-  .portal-quick-card[href="/assistant"] .quick-icon::before{content:"";width:23px;height:23px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%202.5%2014.5%209.5%2021.5%2012%2014.5%2014.5%2012%2021.5%209.5%2014.5%202.5%2012%209.5%209.5zM20%203v4m-2-2h4%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-  .admin-workspace-nav a[href="/admin/"] svg{display:none}
-  .admin-workspace-nav a[href="/admin/"]::before{content:"";width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%228%22%20height%3D%227%22%20rx%3D%221.5%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%223%22%20width%3D%228%22%20height%3D%2211%22%20rx%3D%221.5%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2212%22%20width%3D%228%22%20height%3D%229%22%20rx%3D%221.5%22%2F%3E%3Crect%20x%3D%2213%22%20y%3D%2216%22%20width%3D%228%22%20height%3D%225%22%20rx%3D%221.2%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-  .admin-workspace-nav a[href="/admin/#registered-users"] svg{display:none}
-  .admin-workspace-nav a[href="/admin/#registered-users"]::before{content:"";width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%228%22%20r%3D%223.2%22%2F%3E%3Cpath%20d%3D%22M3%2020v-2.3A5.8%205.8%200%200%201%208.8%2012h.4a5.8%205.8%200%200%201%205.8%205.7V20zM16%205a3.2%203.2%200%200%201%200%206M17%2013c2.3.4%204%202.3%204%205v2h-4%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-  .admin-workspace-nav a[href="/admin/ingredients"] svg{display:none}
-  .admin-workspace-nav a[href="/admin/ingredients"]::before{content:"";width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%203h10M9%203v6l-5%208a3%203%200%200%200%202.6%204h10.8a3%203%200%200%200%202.6-4l-5-8V3M7%2013h10%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2217%22%20r%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2214.5%22%20cy%3D%2216%22%20r%3D%22.7%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-  .admin-workspace-nav a[href="/admin/aliases"] svg{display:none}
-  .admin-workspace-nav a[href="/admin/aliases"]::before{content:"";width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%205h15l2%202-2%202H4zM4%2012h11l2%202-2%202H4zM4%2019h6%22%2F%3E%3Cpath%20d%3D%22m17%2019%201.5%201.5L22%2017%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-  .admin-workspace-nav a[href="/admin/allergens"] svg{display:none}
-  .admin-workspace-nav a[href="/admin/allergens"]::before{content:"";width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203%2021%207v6c0%204-4.5%207-9%209-4.5-2-9-5-9-9V7zM12%208v5m0%203h.01%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-  .admin-workspace-nav a[href="/admin/ingredient-allergens"] svg{display:none}
-  .admin-workspace-nav a[href="/admin/ingredient-allergens"]::before{content:"";width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%228.5%22%20y%3D%223%22%20width%3D%227%22%20height%3D%226%22%20rx%3D%221.4%22%2F%3E%3Crect%20x%3D%222%22%20y%3D%2215%22%20width%3D%227%22%20height%3D%226%22%20rx%3D%221.4%22%2F%3E%3Crect%20x%3D%2215%22%20y%3D%2215%22%20width%3D%227%22%20height%3D%226%22%20rx%3D%221.4%22%2F%3E%3Cpath%20d%3D%22M12%209v3m-6.5%203v-3h13v3%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-  .admin-workspace-nav a[href="/admin/settings"] svg{display:none}
-  .admin-workspace-nav a[href="/admin/settings"]::before{content:"";width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%202.8%2020%207.4v9.2l-8%204.6-8-4.6V7.4z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3Cpath%20d%3D%22M12%202.8v3M20%207.4l-2.4%201.4M20%2016.6l-2.4-1.4M12%2021.2v-3M4%2016.6l2.4-1.4M4%207.4l2.4%201.4%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-  .portal-search button{font-size:0;display:grid;place-items:center}
-  .portal-search button::before{content:"";width:22px;height:22px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210.5%22%20cy%3D%2210.5%22%20r%3D%226.5%22%2F%3E%3Cpath%20d%3D%22m16%2016%204%204M8%2010.5h5%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+@media(max-width:600px){
+ .portal-feature{grid-template-columns:minmax(0,1fr) 76px;padding:18px;gap:9px}
+ .portal-feature h2{font-size:24px}
+ .portal-feature p{font-size:13px}
+ .feature-illustration{padding:6px;border-radius:12px}
+ .home-guest-hero{padding:25px 20px}
+ .settings-app-v2 .settings-account-card{padding:15px}
 }
-/* More readable inactive controls and compact, distinct metric cards. */
-[data-theme="dark"] .portal-search input::placeholder{color:#b9cae2;opacity:1}
-[data-theme="dark"] .label-scanner-v2 .scanner-modes a:not([aria-current="page"]){color:#c0d3eb!important}
-[data-theme="dark"] .auth-shell .login-card .form-group input::placeholder,[data-theme="dark"] .register-card input::placeholder{color:#b9cae2;opacity:1}
-.admin-stat-card{position:relative;overflow:hidden}
-.admin-stat-card h3{padding-right:32px}
-.admin-stat-card::after{content:"";position:absolute;right:15px;top:15px;width:18px;height:18px;background:var(--lw-icon-color);opacity:.82;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18v3h18V3M6 15l4-4 4 2 5-6M17 7h2v2'/%3E%3C/svg%3E") center/contain no-repeat}
-.admin-stat-card.warning::after{background:#b8394a}
-.admin-stat-card.info::after{background:#a76b19}
-[data-theme="dark"] .admin-stat-card.warning::after{background:#f5aab4}
-[data-theme="dark"] .admin-stat-card.info::after{background:#f1d195}
-@media(max-width:550px){.admin-stat-card h3{padding-right:19px}.admin-stat-card::after{top:10px;right:10px;width:15px;height:15px}.portal-topbar .portal-search input{background:transparent}}
-
+/* Fix every audited low-contrast light label without dimming semantic warnings. */
+html:not([data-theme=dark]) main :is(h1,h2,h3,h4,h5,h6,label,legend){color:#15253a!important}
+html:not([data-theme=dark]) main :is(p,small,.description,.subtitle,.section-description,.field-hint,.generated-date,.scan-file-hint,.scan-or,.scan-disclaimer,.settings-group-heading,.settings-profile-label,.settings-profile-email,.history-card-label,.ingredient-mobile-label,.alias-mobile-label,.allergen-mobile-label,.mapping-mobile-label,.mapping-mobile-number){color:#4e6075!important}
+html:not([data-theme=dark]) .auth-visual :is(h2,p,.auth-kicker){color:#eef4fc!important}
+html:not([data-theme=dark]) :is(.portal-feature,.home-guest-hero) :is(h1,h2){color:#15253a!important}
+html:not([data-theme=dark]) :is(.portal-feature,.home-guest-hero) :is(p,.auth-kicker,.feature-kicker){color:#4e6075!important}
+html:not([data-theme=dark]) .scan-camera-stage :is(.scan-guide-title,.scan-guide-caption,.scan-live-badge){color:#e4eef9!important}
+html:not([data-theme=dark]) :is(.notice,.disclaimer,.empty-message,.manual-review-warning,.ocr-warning,.nutrition-warning,.ocr-unreadable,.comparison-note,.unidentified,.allergen-box) :is(p,span,strong,li,small,h2,h3,h4){color:#704b19!important}
+html:not([data-theme=dark]) :is(.success-notice,.status) :is(p,span,strong,li,small){color:#205d3e!important}
+html:not([data-theme=dark]) :is(.preference-match,.assistant-error,.ocr-form-error) :is(p,span,strong,li,small){color:#952b3a!important}
+html:not([data-theme=dark]) .admin-protected{color:#4e6075!important}
+html:not([data-theme=dark]) :is(.product-hero h1,.product-hero p){color:var(--heading)!important;text-shadow:none!important}
+html:not([data-theme=dark]) .product-hero p{color:var(--muted)!important}
+html:not([data-theme=dark]) .product-hero{text-align:left;margin:0 0 20px}
+html:not([data-theme=dark]) .product-wrapper{background:transparent!important;box-shadow:none!important;border:0!important}
+html:not([data-theme=dark]) :is(.settings-theme-row,.settings-row:hover){color:var(--heading)}
+html:not([data-theme=dark]) .settings-status-pill{color:#206340}
+html:not([data-theme=dark]) .settings-status-pill.is-unverified{color:#80560e}
+html:not([data-theme=dark]) .settings-app-v2 .settings-logout-row .settings-row-text strong{color:#ad2538!important}
+html:not([data-theme=dark]) .privacy-note{color:#3d5677!important}
+html:not([data-theme=dark]) .dietary-page{background:transparent!important}
+html:not([data-theme=dark]) .portal-quick-card small{color:#4e6075!important}
+html:not([data-theme=dark]) .register-card .register-submit,html:not([data-theme=dark]) .auth-shell .login-submit,html:not([data-theme=dark]) .label-scanner-v2 .camera-button,html:not([data-theme=dark]) .label-scanner-v2 .analyze-button{background:#245da8!important;color:#fff!important}
+html:not([data-theme=dark]) .compare-products-button{color:#245da8}
+html:not([data-theme=dark]) .view-details-button{background:#245da8;color:#fff}
+html:not([data-theme=dark]) .portal-topbar .brand-name small{color:#4e6075!important}
+html:not([data-theme=dark]) .scan-guide-caption{color:#dce9f6!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
 /* Dark mode: neutral graphite with restrained blue, not blue-tinted text on blue. */
 :root[data-theme="dark"]{
  color-scheme:dark;
@@ -596,3 +614,188 @@ html[data-theme="dark"] .scan-disclaimer{color:#c4cedc!important}
 html[data-theme="dark"] .guest-portal .card .btn,html[data-theme="dark"] .history-page .report-actions a{background:#2c5d93!important;color:#fff!important;border-color:#527cb2!important}
 html[data-theme="dark"] :is(.ingredient-mobile-name,.alias-mobile-name,.allergen-mobile-name,.ingredient-mobile-value,.alias-mobile-value,.allergen-mobile-value,.mapping-mobile-value,.history-card-value){color:var(--lw-heading)!important}
 html[data-theme="dark"] :is(.ingredient-mobile-label,.alias-mobile-label,.allergen-mobile-label,.mapping-mobile-label,.mapping-mobile-number,.history-card-label){color:var(--lw-muted)!important}
+
+/* Same compact geometry and no glass in dark mode. */
+html[data-theme="dark"]{--lw-glass:#232b35;--lw-rail:#1c242e;--lw-glass-shadow:none;--lw-glass-icon:#2c394a;--lw-glass-pressed:#2c3b50;--lw-canvas:none;--surface:#232b35;--border:#465365}
+html[data-theme="dark"] body:is(.personal-portal,.admin-portal,.guest-portal){background:#171e27!important;background-image:none!important}
+html[data-theme="dark"] :is(.portal-topbar,.portal-dock,.admin-workspace-nav){background:#202832!important;border-color:#425060!important;box-shadow:none!important}
+html[data-theme="dark"] :is(.portal-feature,.home-guest-hero){background:#232b35!important;border:1px solid #465365!important;box-shadow:none!important}
+html[data-theme="dark"] :is(.portal-feature,.home-guest-hero) :is(p,.auth-kicker,.feature-kicker){color:#c5d1df!important}
+html[data-theme="dark"] :is(.portal-feature-button,.guest-actions .btn){background:#2c5d93!important;color:white!important}
+html[data-theme="dark"] .guest-secondary{color:#b6d5ff!important}
+html[data-theme="dark"] .auth-visual{background:#24364c!important}
+html[data-theme="dark"] .portal-search,html[data-theme="dark"] .portal-search input{background:#1b232e!important}
+html[data-theme="dark"] .dock-item.scan-action .dock-icon{background:#2c5d93!important}
+html[data-theme="dark"] .policy-sections section p{color:#d4dfeb!important}
+html[data-theme="dark"] .policy-symbol{background:#2c394a;color:#b6d5ff}
+html[data-theme="dark"] .products-add,html[data-theme="dark"] .view-details-button{background:#2c5d93!important;color:white!important}
+html[data-theme="dark"] .compare-products-button{background:#283443!important;color:#b6d5ff!important}
+html[data-theme="dark"] :is(.saved-product-item,.no-saved-products){background:#232b35!important;border:1px solid #465365!important}
+html[data-theme="dark"] .products-workspace .empty-icon{background:#2c394a;color:#b6d5ff}
+html[data-theme="dark"] .product-hero{text-align:left;margin-bottom:20px}
+html[data-theme="dark"] .product-hero :is(h1,p){text-shadow:none!important;color:#e4eaf2!important}
+
+/* Generated from @hugeicons/core-free-icons 4.5.1, Stroke Rounded (MIT). Icons are bundled as SVG masks; no runtime icon library. */
+:root{
+--icon-home:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M3%2011.9896V14.5C3%2017.7998%203%2019.4497%204.02513%2020.4749C5.05025%2021.5%206.70017%2021.5%2010%2021.5H14C17.2998%2021.5%2018.9497%2021.5%2019.9749%2020.4749C21%2019.4497%2021%2017.7998%2021%2014.5V11.9896C21%2010.3083%2021%209.46773%2020.6441%208.74005C20.2882%208.01237%2019.6247%207.49628%2018.2976%206.46411L16.2976%204.90855C14.2331%203.30285%2013.2009%202.5%2012%202.5C10.7991%202.5%209.76689%203.30285%207.70242%204.90855L5.70241%206.46411C4.37533%207.49628%203.71179%208.01237%203.3559%208.74005C3%209.46773%203%2010.3083%203%2011.9896Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-package:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M2.5%207.5V13.5C2.5%2017.2712%202.5%2019.1569%203.67157%2020.3284C4.84315%2021.5%206.72876%2021.5%2010.5%2021.5H13.5C17.2712%2021.5%2019.1569%2021.5%2020.3284%2020.3284C21.5%2019.1569%2021.5%2017.2712%2021.5%2013.5V7.5%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M3.86909%205.31461L2.5%207.5H21.5L20.2478%205.41303C19.3941%203.99021%2018.9673%203.2788%2018.2795%202.8894C17.5918%202.5%2016.7621%202.5%2015.1029%202.5H8.95371C7.32998%202.5%206.51812%202.5%205.84013%202.8753C5.16215%203.2506%204.73113%203.93861%203.86909%205.31461Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M12%207.5V2.5%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M10%2010.5H14%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-scan:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M2.99219%2012H20.9922%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M7.99219%2021C7.06288%2021%206.59822%2021%206.21183%2020.9231C4.62506%2020.6075%203.38467%2019.3671%203.06905%2017.7804C2.99219%2017.394%202.99219%2016.9293%202.99219%2016M15.9922%2021C16.9215%2021%2017.3862%2021%2017.7725%2020.9231C19.3593%2020.6075%2020.5997%2019.3671%2020.9153%2017.7804C20.9922%2017.394%2020.9922%2016.9293%2020.9922%2016M7.99219%203C7.06288%203%206.59822%203%206.21183%203.07686C4.62506%203.39249%203.38467%204.63288%203.06905%206.21964C2.99219%206.60603%202.99219%207.07069%202.99219%208M15.9922%203C16.9215%203%2017.3862%203%2017.7725%203.07686C19.3593%203.39249%2020.5997%204.63288%2020.9153%206.21964C20.9922%206.60603%2020.9922%207.07069%2020.9922%208%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-history:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M3.49902%2014.9656C4.72475%2018.4791%208.06749%2021%2011.999%2021C16.9696%2021%2020.999%2016.9706%2020.999%2012C20.999%207.02944%2016.9696%203%2011.999%203C8.29827%203%204.8984%205.6756%203.68943%208.5%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M11.999%207V12L14.999%2014%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M7.49751%208.74363C7.49751%208.74363%203.81388%209.3026%203.25487%208.7436C2.69585%208.1846%203.25488%204.50098%203.25488%204.50098%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-settings:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M3.95631%2010.5829L3.03254%209.07084C2.74505%208.60024%202.7389%208.00978%203.01652%207.5333L3.63533%206.47124C3.90953%206.00064%204.41721%205.71571%204.96162%205.7269L6.69131%205.76245C6.92616%205.76728%207.15379%205.68727%207.34333%205.54846C7.79531%205.21745%208.28334%204.93276%208.80042%204.70139C9.01191%204.60675%209.19222%204.45165%209.30469%204.24903L10.1203%202.77965C10.3847%202.30328%2010.8865%202.00781%2011.4312%202.00781H12.6937C13.2384%202.00781%2013.7403%202.30329%2014.0047%202.77966L14.8202%204.24902C14.9327%204.45165%2015.113%204.60675%2015.3245%204.70139C15.8416%204.93274%2016.3296%205.2174%2016.7815%205.54838C16.9711%205.68718%2017.1987%205.76718%2017.4336%205.76235L19.1634%205.72676C19.7078%205.71557%2020.2155%206.00049%2020.4897%206.47111L21.1085%207.53314C21.3862%208.00963%2021.38%208.60009%2021.0925%209.07068L20.1687%2010.5828C20.0481%2010.7803%2020.002%2011.0134%2020.0235%2011.2439C20.0707%2011.7486%2020.0707%2012.267%2020.0235%2012.7717C20.002%2013.0022%2020.0481%2013.2353%2020.1687%2013.4329L21.0924%2014.9448C21.3799%2015.4154%2021.3861%2016.0058%2021.1084%2016.4823L20.4896%2017.5444C20.2154%2018.015%2019.7077%2018.2999%2019.1633%2018.2887L17.4338%2018.2531C17.1989%2018.2483%2016.9713%2018.3283%2016.7817%2018.4671C16.3297%2018.7982%2015.8416%2019.0829%2015.3245%2019.3142C15.113%2019.4089%2014.9327%2019.564%2014.8202%2019.7666L14.0047%2021.236C13.7403%2021.7123%2013.2384%2022.0078%2012.6937%2022.0078H11.4312C10.8866%2022.0078%2010.3847%2021.7123%2010.1203%2021.236L9.30468%2019.7665C9.19222%2019.5639%209.01191%2019.4088%208.80042%2019.3142C8.28329%2019.0828%207.79519%2018.798%207.34316%2018.467C7.15362%2018.3282%206.92597%2018.2482%206.69111%2018.253L4.96175%2018.2886C4.41733%2018.2998%203.90963%2018.0148%203.63543%2017.5442L3.01663%2016.4822C2.739%2016.0057%202.74515%2015.4152%203.03264%2014.9446L3.95631%2013.4327C4.07699%2013.2351%204.12309%2013.002%204.10154%2012.7715C4.05437%2012.267%204.05438%2011.7486%204.10154%2011.244C4.12308%2011.0135%204.07699%2010.7805%203.95631%2010.5829Z%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2212.0625%22%20cy%3D%2212.0078%22%20r%3D%223.5%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-dashboard:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M3%206.5C3%205.56936%203%205.10404%203.12236%204.72746C3.36965%203.96636%203.96636%203.36965%204.72746%203.12236C5.10404%203%205.56936%203%206.5%203C7.43064%203%207.89596%203%208.27254%203.12236C9.03364%203.36965%209.63035%203.96636%209.87764%204.72746C10%205.10404%2010%205.56936%2010%206.5C10%207.43064%2010%207.89596%209.87764%208.27254C9.63035%209.03364%209.03364%209.63035%208.27254%209.87764C7.89596%2010%207.43064%2010%206.5%2010C5.56936%2010%205.10404%2010%204.72746%209.87764C3.96636%209.63035%203.36965%209.03364%203.12236%208.27254C3%207.89596%203%207.43064%203%206.5Z%22%20stroke%3D%22black%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M14%206.5C14%205.56936%2014%205.10404%2014.1224%204.72746C14.3697%203.96636%2014.9664%203.36965%2015.7275%203.12236C16.104%203%2016.5694%203%2017.5%203C18.4306%203%2018.896%203%2019.2725%203.12236C20.0336%203.36965%2020.6303%203.96636%2020.8776%204.72746C21%205.10404%2021%205.56936%2021%206.5C21%207.43064%2021%207.89596%2020.8776%208.27254C20.6303%209.03364%2020.0336%209.63035%2019.2725%209.87764C18.896%2010%2018.4306%2010%2017.5%2010C16.5694%2010%2016.104%2010%2015.7275%209.87764C14.9664%209.63035%2014.3697%209.03364%2014.1224%208.27254C14%207.89596%2014%207.43064%2014%206.5Z%22%20stroke%3D%22black%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M3%2017.5C3%2016.5694%203%2016.104%203.12236%2015.7275C3.36965%2014.9664%203.96636%2014.3697%204.72746%2014.1224C5.10404%2014%205.56936%2014%206.5%2014C7.43064%2014%207.89596%2014%208.27254%2014.1224C9.03364%2014.3697%209.63035%2014.9664%209.87764%2015.7275C10%2016.104%2010%2016.5694%2010%2017.5C10%2018.4306%2010%2018.896%209.87764%2019.2725C9.63035%2020.0336%209.03364%2020.6303%208.27254%2020.8776C7.89596%2021%207.43064%2021%206.5%2021C5.56936%2021%205.10404%2021%204.72746%2020.8776C3.96636%2020.6303%203.36965%2020.0336%203.12236%2019.2725C3%2018.896%203%2018.4306%203%2017.5Z%22%20stroke%3D%22black%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M14%2017.5C14%2016.5694%2014%2016.104%2014.1224%2015.7275C14.3697%2014.9664%2014.9664%2014.3697%2015.7275%2014.1224C16.104%2014%2016.5694%2014%2017.5%2014C18.4306%2014%2018.896%2014%2019.2725%2014.1224C20.0336%2014.3697%2020.6303%2014.9664%2020.8776%2015.7275C21%2016.104%2021%2016.5694%2021%2017.5C21%2018.4306%2021%2018.896%2020.8776%2019.2725C20.6303%2020.0336%2020.0336%2020.6303%2019.2725%2020.8776C18.896%2021%2018.4306%2021%2017.5%2021C16.5694%2021%2016.104%2021%2015.7275%2020.8776C14.9664%2020.6303%2014.3697%2020.0336%2014.1224%2019.2725C14%2018.896%2014%2018.4306%2014%2017.5Z%22%20stroke%3D%22black%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-accounts:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M18.4995%2020.5C18.2663%2017.5685%2015.8417%2015.2477%2012.808%2015.0521L11.9995%2015C11.7107%2015.0076%2011.4416%2015.0178%2011.1877%2015.0298C8.18075%2015.1723%205.7304%2017.5974%205.49951%2020.5%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M15.2495%209.25C15.2495%2011.0449%2013.7944%2012.5%2011.9995%2012.5C10.2046%2012.5%208.74952%2011.0449%208.74952%209.25C8.74952%207.45507%2010.2046%206%2011.9995%206C13.7944%206%2015.2495%207.45507%2015.2495%209.25Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M5.50249%208.5C5.17908%207.99485%204.99158%207.39432%204.99158%206.75C4.99158%204.95507%206.44665%203.5%208.24157%203.5C8.68752%203.5%209.1125%203.58982%209.49939%203.75235%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M18.4963%208.5C18.8197%207.99485%2019.0072%207.39432%2019.0072%206.75C19.0072%204.95507%2017.5521%203.5%2015.7572%203.5C15.3113%203.5%2014.8863%203.58982%2014.4994%203.75235%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M22.0007%2017.9996C21.8208%2015.7374%2019.9995%2013.5%2017.9995%2013%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M1.99927%2017.9996C2.17923%2015.7374%204.00049%2013.5%206.00049%2013%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-ingredient:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M7.64584%2015.7108C7.23279%2014.8966%207%2013.9755%207%2013C7%209.78484%209.5%207.5%2013%207C17.0817%206.4169%2018.8333%204.16667%2020%203C23.5%2016%2017%2019%2013%2019C11.9071%2019%2010.8825%2018.7078%2010%2018.1973%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M3%2021C3.5%2018%205.45791%2016.1355%2010%2015C13.2167%2014.1958%2015.4634%2012.1791%2017%2010.0549%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-alias:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M8%202H9.01472C10.241%202%2010.8541%202%2011.4054%202.22836C11.9567%202.45672%2012.3903%202.89027%2013.2574%203.75736L21.1262%2011.6263C21.6841%2012.1867%2021.9982%2012.9449%2022%2013.7357L22%2013.75L22%2013.7643C21.9982%2014.5551%2021.6841%2015.3133%2021.1262%2015.8737L15.8737%2021.1262C15.3133%2021.6841%2014.5551%2021.9982%2013.7643%2022L13.75%2022L13.7357%2022C12.9449%2021.9982%2012.1867%2021.6841%2011.6263%2021.1262L3.75736%2013.2574C2.89027%2012.3903%202.45672%2011.9567%202.22836%2011.4054C2%2010.8541%202%2010.241%202%209.01472V8C2%205.17157%202%203.75736%202.87868%202.87868C3.75736%202%205.17157%202%208%202Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M7.5%207.25V7.5M8%207.5C8%207.77614%207.77614%208%207.5%208C7.22386%208%207%207.77614%207%207.5C7%207.22386%207.22386%207%207.5%207C7.77614%207%208%207.22386%208%207.5Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-allergen:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M18.7088%203.49534C16.8165%202.55382%2014.5009%202%2012%202C9.4991%202%207.1835%202.55382%205.29116%203.49534C4.36318%203.95706%203.89919%204.18792%203.4496%204.91378C3%205.63965%203%206.34248%203%207.74814V11.2371C3%2016.9205%207.54236%2020.0804%2010.173%2021.4338C10.9067%2021.8113%2011.2735%2022%2012%2022C12.7265%2022%2013.0933%2021.8113%2013.8269%2021.4338C16.4576%2020.0804%2021%2016.9205%2021%2011.2371L21%207.74814C21%206.34249%2021%205.63966%2020.5504%204.91378C20.1008%204.18791%2019.6368%203.95706%2018.7088%203.49534Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-mapping:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M2.5%205.5C2.5%203.85008%202.5%203.02513%203.01256%202.51256C3.52513%202%204.35008%202%206%202C7.64992%202%208.47487%202%208.98744%202.51256C9.5%203.02513%209.5%203.85008%209.5%205.5C9.5%207.14992%209.5%207.97487%208.98744%208.48744C8.47487%209%207.64992%209%206%209C4.35008%209%203.52513%209%203.01256%208.48744C2.5%207.97487%202.5%207.14992%202.5%205.5Z%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M3.65685%2015.6569C4.76142%2014.5523%205.31371%2014%206%2014C6.68629%2014%207.23858%2014.5523%208.34315%2015.6569C9.44772%2016.7614%2010%2017.3137%2010%2018C10%2018.6863%209.44772%2019.2386%208.34315%2020.3431C7.23858%2021.4477%206.68629%2022%206%2022C5.31371%2022%204.76142%2021.4477%203.65685%2020.3431C2.55228%2019.2386%202%2018.6863%202%2018C2%2017.3137%202.55228%2016.7614%203.65685%2015.6569Z%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M6%209V14M10%2018H15%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M15%2018C15%2016.3501%2015%2015.5251%2015.5126%2015.0126C16.0251%2014.5%2016.8501%2014.5%2018.5%2014.5C20.1499%2014.5%2020.9749%2014.5%2021.4874%2015.0126C22%2015.5251%2022%2016.3501%2022%2018C22%2019.6499%2022%2020.4749%2021.4874%2020.9874C20.9749%2021.5%2020.1499%2021.5%2018.5%2021.5C16.8501%2021.5%2016.0251%2021.5%2015.5126%2020.9874C15%2020.4749%2015%2019.6499%2015%2018Z%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-search:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M17%2017L21%2021%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M19%2011C19%206.58172%2015.4183%203%2011%203C6.58172%203%203%206.58172%203%2011C3%2015.4183%206.58172%2019%2011%2019C15.4183%2019%2019%2015.4183%2019%2011Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-assistant:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M15%202L15.5387%204.39157C15.9957%206.42015%2017.5798%208.00431%2019.6084%208.46127L22%209L19.6084%209.53873C17.5798%209.99569%2015.9957%2011.5798%2015.5387%2013.6084L15%2016L14.4613%2013.6084C14.0043%2011.5798%2012.4202%209.99569%2010.3916%209.53873L8%209L10.3916%208.46127C12.4201%208.00431%2014.0043%206.42015%2014.4613%204.39158L15%202Z%22%20stroke%3D%22black%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M7%2012L7.38481%2013.7083C7.71121%2015.1572%208.84275%2016.2888%2010.2917%2016.6152L12%2017L10.2917%2017.3848C8.84275%2017.7112%207.71121%2018.8427%207.38481%2020.2917L7%2022L6.61519%2020.2917C6.28879%2018.8427%205.15725%2017.7112%203.70827%2017.3848L2%2017L3.70827%2016.6152C5.15725%2016.2888%206.28879%2015.1573%206.61519%2013.7083L7%2012Z%22%20stroke%3D%22black%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-nutrition:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M16.5%202V5M7.5%202V5M12%202V5%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M13%203.5H11C7.70017%203.5%206.05025%203.5%205.02513%204.52513C4%205.55025%204%207.20017%204%2010.5V15C4%2018.2998%204%2019.9497%205.02513%2020.9749C6.05025%2022%207.70017%2022%2011%2022H13C16.2998%2022%2017.9497%2022%2018.9749%2020.9749C20%2019.9497%2020%2018.2998%2020%2015V10.5C20%207.20017%2020%205.55025%2018.9749%204.52512C17.9497%203.5%2016.2998%203.5%2013%203.5Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M8%2015H12M8%2011H16%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-barcode:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M2.5%208.18677C2.60406%206.08705%202.91537%204.77792%203.84664%203.84664C4.77792%202.91537%206.08705%202.60406%208.18677%202.5M21.5%208.18677C21.3959%206.08705%2021.0846%204.77792%2020.1534%203.84664C19.2221%202.91537%2017.9129%202.60406%2015.8132%202.5M15.8132%2021.5C17.9129%2021.3959%2019.2221%2021.0846%2020.1534%2020.1534C21.0846%2019.2221%2021.3959%2017.9129%2021.5%2015.8132M8.18676%2021.5C6.08705%2021.3959%204.77792%2021.0846%203.84664%2020.1534C2.91537%2019.2221%202.60406%2017.9129%202.5%2015.8132%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M16%207V17%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M12%207V13%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M12%2017V17.01%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M8%207V17%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-mail:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M21.5%207.99976L14.0518%2011.5596C12.747%2012.1468%2011.253%2012.1468%209.94818%2011.5596L2.5%207.99976%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M9%204H15C18.2998%204%2019.9497%204%2020.9749%205.02513C22%206.05025%2022%207.70017%2022%2011V13C22%2016.2998%2022%2017.9497%2020.9749%2018.9749C19.9497%2020%2018.2998%2020%2015%2020H9C5.70017%2020%204.05025%2020%203.02513%2018.9749C2%2017.9497%202%2016.2998%202%2013V11C2%207.70017%202%206.05025%203.02513%205.02513C4.05025%204%205.70017%204%209%204Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-key:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M15.5%2014.5C18.8137%2014.5%2021.5%2011.8137%2021.5%208.5C21.5%205.18629%2018.8137%202.5%2015.5%202.5C12.1863%202.5%209.5%205.18629%209.5%208.5C9.5%209.38041%209.68962%2010.2165%2010.0303%2010.9697L2.5%2018.5V21.5H5.5V19.5H7.5V17.5H9.5L13.0303%2013.9697C13.7835%2014.3104%2014.6196%2014.5%2015.5%2014.5Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M17.5%206.5L16.5%207.5%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-sun:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M16.9991%2012C16.9991%2014.7614%2014.7605%2017%2011.9991%2017C9.23766%2017%206.99908%2014.7614%206.99908%2012C6.99908%209.23858%209.23766%207%2011.9991%207C14.7605%207%2016.9991%209.23858%2016.9991%2012Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M12.1247%203.25H11.9997M12.1242%2020.75H11.9992M20.75%2012.125V12M3.25%2012.125V12M18.2752%205.90098L18.1868%205.81259M5.90051%2018.275L5.81212%2018.1866M18.0987%2018.2756L18.187%2018.1872M5.72429%205.9012L5.81267%205.81282M12.2497%203.25C12.2497%203.38807%2012.1378%203.5%2011.9997%203.5C11.8616%203.5%2011.7497%203.38807%2011.7497%203.25C11.7497%203.11193%2011.8616%203%2011.9997%203C12.1378%203%2012.2497%203.11193%2012.2497%203.25ZM12.2492%2020.75C12.2492%2020.8881%2012.1373%2021%2011.9992%2021C11.8611%2021%2011.7492%2020.8881%2011.7492%2020.75C11.7492%2020.6119%2011.8611%2020.5%2011.9992%2020.5C12.1373%2020.5%2012.2492%2020.6119%2012.2492%2020.75ZM20.75%2012.25C20.6119%2012.25%2020.5%2012.1381%2020.5%2012C20.5%2011.8619%2020.6119%2011.75%2020.75%2011.75C20.8881%2011.75%2021%2011.8619%2021%2012C21%2012.1381%2020.8881%2012.25%2020.75%2012.25ZM3.25%2012.25C3.11193%2012.25%203%2012.1381%203%2012C3%2011.8619%203.11193%2011.75%203.25%2011.75C3.38807%2011.75%203.5%2011.8619%203.5%2012C3.5%2012.1381%203.38807%2012.25%203.25%2012.25ZM18.3636%205.98937C18.266%206.087%2018.1077%206.087%2018.01%205.98937C17.9124%205.89174%2017.9124%205.73345%2018.01%205.63582C18.1077%205.53819%2018.266%205.53819%2018.3636%205.63582C18.4612%205.73345%2018.4612%205.89174%2018.3636%205.98937ZM5.9889%2018.3634C5.89127%2018.461%205.73297%2018.461%205.63534%2018.3634C5.53771%2018.2658%205.53771%2018.1075%205.63534%2018.0099C5.73297%2017.9122%205.89127%2017.9122%205.9889%2018.0099C6.08653%2018.1075%206.08653%2018.2658%205.9889%2018.3634ZM18.0103%2018.364C17.9126%2018.2663%2017.9126%2018.108%2018.0103%2018.0104C18.1079%2017.9128%2018.2662%2017.9128%2018.3638%2018.0104C18.4614%2018.108%2018.4614%2018.2663%2018.3638%2018.364C18.2662%2018.4616%2018.1079%2018.4616%2018.0103%2018.364ZM5.6359%205.98959C5.53827%205.89196%205.53827%205.73367%205.6359%205.63604C5.73353%205.53841%205.89182%205.53841%205.98945%205.63604C6.08708%205.73367%206.08708%205.89196%205.98945%205.98959C5.89182%206.08722%205.73353%206.08722%205.6359%205.98959Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-moon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M21.0985%207.84477C20.458%208.55417%2019.5311%209%2018.5%209C16.567%209%2015%207.433%2015%205.5C15%204.46895%2015.4458%203.54203%2016.1552%202.90149M16.1552%202.90149C18.3384%203.90018%2020.0998%205.66155%2021.0985%207.84477C21.6774%209.11025%2022%2010.5174%2022%2012C22%2017.5228%2017.5228%2022%2012%2022C6.47715%2022%202%2017.5228%202%2012C2%206.47715%206.47715%202%2012%202C13.4826%202%2014.8898%202.32262%2016.1552%202.90149Z%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M16%2016C16%2017.1046%2015.1046%2018%2014%2018C12.8954%2018%2012%2017.1046%2012%2016C12%2014.8954%2012.8954%2014%2014%2014C15.1046%2014%2016%2014.8954%2016%2016Z%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M7.13086%2014H7.00586M7.25586%2014C7.25586%2014.1381%207.14393%2014.25%207.00586%2014.25C6.86779%2014.25%206.75586%2014.1381%206.75586%2014C6.75586%2013.8619%206.86779%2013.75%207.00586%2013.75C7.14393%2013.75%207.25586%2013.8619%207.25586%2014Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M10.1309%208H10.0059M10.2559%208C10.2559%208.13807%2010.1439%208.25%2010.0059%208.25C9.86779%208.25%209.75586%208.13807%209.75586%208C9.75586%207.86193%209.86779%207.75%2010.0059%207.75C10.1439%207.75%2010.2559%207.86193%2010.2559%208Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-privacy:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M11.993%2013.5646L10.998%2013.4983C10.6426%2013.508%2010.3113%2013.5209%209.99881%2013.5362C6.29798%2013.7176%203.28216%2016.8041%202.99799%2020.4985%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M19.498%2016.9983V15.4983C19.498%2014.3937%2018.6026%2013.4983%2017.498%2013.4983C16.3934%2013.4983%2015.498%2014.3937%2015.498%2015.4983V16.9983M19.498%2016.9983H19.998C20.5503%2016.9983%2020.998%2017.446%2020.998%2017.9983V20.4983C20.998%2021.0506%2020.5503%2021.4983%2019.998%2021.4983H14.998C14.4457%2021.4983%2013.998%2021.0506%2013.998%2020.4983V17.9983C13.998%2017.446%2014.4457%2016.9983%2014.998%2016.9983H15.498M19.498%2016.9983H15.498%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2210.998%22%20cy%3D%226.49829%22%20r%3D%224%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-logout:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M15.5%208.04045C15.4588%206.87972%2015.3216%206.15451%2014.8645%205.58671C14.2114%204.77536%2013.0944%204.52064%2010.8605%204.01121L9.85915%203.78286C6.4649%203.00882%204.76777%202.6218%203.63388%203.51317C2.5%204.40454%202.5%206.1257%202.5%209.56803V14.432C2.5%2017.8743%202.5%2019.5955%203.63388%2020.4868C4.76777%2021.3782%206.4649%2020.9912%209.85915%2020.2171L10.8605%2019.9888C13.0944%2019.4794%2014.2114%2019.2246%2014.8645%2018.4133C15.3216%2017.8455%2015.4588%2017.1203%2015.5%2015.9595%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M18.5%209.01172C18.5%209.01172%2021.5%2011.2212%2021.5%2012.0117C21.5%2012.8023%2018.5%2015.0117%2018.5%2015.0117M21%2012.0117H8.49998%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-file:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M8%207L16%207%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M8%2011L12%2011%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M13%2021.5V21C13%2018.1716%2013%2016.7574%2013.8787%2015.8787C14.7574%2015%2016.1716%2015%2019%2015H19.5M20%2013.3431V10C20%206.22876%2020%204.34315%2018.8284%203.17157C17.6569%202%2015.7712%202%2012%202C8.22877%202%206.34315%202%205.17157%203.17157C4%204.34314%204%206.22876%204%2010L4%2014.5442C4%2017.7892%204%2019.4117%204.88607%2020.5107C5.06508%2020.7327%205.26731%2020.9349%205.48933%2021.1139C6.58831%2022%208.21082%2022%2011.4558%2022C12.1614%2022%2012.5141%2022%2012.8372%2021.886C12.9044%2021.8623%2012.9702%2021.835%2013.0345%2021.8043C13.3436%2021.6564%2013.593%2021.407%2014.0919%2020.9081L18.8284%2016.1716C19.4065%2015.5935%2019.6955%2015.3045%2019.8478%2014.9369C20%2014.5694%2020%2014.1606%2020%2013.3431Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-add:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M10.9922%2022C10.174%2022%209.39238%2021.6698%207.82911%2021.0095C3.93783%2019.3657%201.99219%2018.5438%201.99219%2017.1613C1.99219%2016.7742%201.99219%2010.0645%201.99219%207M10.9922%2022L10.9922%2011.3548M10.9922%2022C11.717%2022%2012.2851%2021.7409%2013.4922%2021.2226M19.9922%207V11%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M14.9922%2017.5H21.9922M18.4922%2021L18.4922%2014%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M7.31811%209.69138L4.3969%208.27785C2.79376%207.5021%201.99219%207.11423%201.99219%206.5C1.99219%205.88577%202.79376%205.4979%204.3969%204.72215L7.31811%203.30862C9.12102%202.43621%2010.0225%202%2010.9922%202C11.9619%202%2012.8634%202.4362%2014.6663%203.30862L17.5875%204.72215C19.1906%205.4979%2019.9922%205.88577%2019.9922%206.5C19.9922%207.11423%2019.1906%207.5021%2017.5875%208.27785L14.6663%209.69138C12.8634%2010.5638%2011.9619%2011%2010.9922%2011C10.0225%2011%209.12102%2010.5638%207.31811%209.69138Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M4.99219%2012L6.99219%2013%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M15.9922%204L5.99219%209%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-compare:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M15.5%207.5H13.5C10.6716%207.5%209.25736%207.5%208.37868%208.37868C7.5%209.25736%207.5%2010.6716%207.5%2013.5V15.5C7.5%2018.3284%207.5%2019.7426%208.37868%2020.6213C9.25736%2021.5%2010.6716%2021.5%2013.5%2021.5H15.5C18.3284%2021.5%2019.7426%2021.5%2020.6213%2020.6213C21.5%2019.7426%2021.5%2018.3284%2021.5%2015.5V13.5C21.5%2010.6716%2021.5%209.25736%2020.6213%208.37868C19.7426%207.5%2018.3284%207.5%2015.5%207.5Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M16%207.5H13V10.5C13%2010.9714%2013%2011.2071%2013.1464%2011.3536C13.2929%2011.5%2013.5286%2011.5%2014%2011.5H15C15.4714%2011.5%2015.7071%2011.5%2015.8536%2011.3536C16%2011.2071%2016%2010.9714%2016%2010.5V7.5Z%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M10.5%2018.5H13.5%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M7.5%203.5H21.5M7.5%203.5V2.5M7.5%203.5V4.5M21.5%203.5V2.5M21.5%203.5V4.5%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M3.5%207.5L3.5%2021.5M3.5%207.5L4.5%207.5M3.5%207.5L2.5%207.5M3.5%2021.5H4.5M3.5%2021.5H2.5%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-arrow:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M9.00005%206C9.00005%206%2015%2010.4189%2015%2012C15%2013.5812%209%2018%209%2018%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+--icon-back:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M15%206C15%206%209.00001%2010.4189%209%2012C8.99999%2013.5812%2015%2018%2015%2018%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+}
+.project-icon{display:inline-block;width:20px;height:20px;flex:0 0 20px;background:currentColor;mask:var(--project-icon) center/contain no-repeat}
+.icon-home{--project-icon:var(--icon-home)}
+.icon-package{--project-icon:var(--icon-package)}
+.icon-scan{--project-icon:var(--icon-scan)}
+.icon-history{--project-icon:var(--icon-history)}
+.icon-settings{--project-icon:var(--icon-settings)}
+.icon-dashboard{--project-icon:var(--icon-dashboard)}
+.icon-accounts{--project-icon:var(--icon-accounts)}
+.icon-ingredient{--project-icon:var(--icon-ingredient)}
+.icon-alias{--project-icon:var(--icon-alias)}
+.icon-allergen{--project-icon:var(--icon-allergen)}
+.icon-mapping{--project-icon:var(--icon-mapping)}
+.icon-search{--project-icon:var(--icon-search)}
+.icon-assistant{--project-icon:var(--icon-assistant)}
+.icon-nutrition{--project-icon:var(--icon-nutrition)}
+.icon-barcode{--project-icon:var(--icon-barcode)}
+.icon-mail{--project-icon:var(--icon-mail)}
+.icon-key{--project-icon:var(--icon-key)}
+.icon-sun{--project-icon:var(--icon-sun)}
+.icon-moon{--project-icon:var(--icon-moon)}
+.icon-privacy{--project-icon:var(--icon-privacy)}
+.icon-logout{--project-icon:var(--icon-logout)}
+.icon-file{--project-icon:var(--icon-file)}
+.icon-add{--project-icon:var(--icon-add)}
+.icon-compare{--project-icon:var(--icon-compare)}
+.icon-arrow{--project-icon:var(--icon-arrow)}
+.icon-back{--project-icon:var(--icon-back)}
+
+@supports (mask-image:url("data:image/svg+xml,%3Csvg%3E%3C/svg%3E")) {
+.portal-dock .dock-item[href="/"] .dock-icon::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-home) center/contain no-repeat}
+.portal-dock .dock-item[href="/products/saved"] .dock-icon::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-package) center/contain no-repeat}
+.portal-dock .scan-action .dock-icon::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-scan) center/contain no-repeat}
+.portal-dock .dock-item[href="/analyzer/history"] .dock-icon::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-history) center/contain no-repeat}
+.portal-dock .dock-item[href="/settings"] .dock-icon::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-settings) center/contain no-repeat}
+.portal-quick-card[href="/products/"] .quick-icon::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-nutrition) center/contain no-repeat}
+.portal-quick-card[href="/products/saved"] .quick-icon::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-package) center/contain no-repeat}
+.portal-quick-card[href="/analyzer/history"] .quick-icon::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-history) center/contain no-repeat}
+.portal-quick-card[href="/assistant"] .quick-icon::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-assistant) center/contain no-repeat}
+.admin-workspace-nav a[href="/admin/"]::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-dashboard) center/contain no-repeat}
+.admin-workspace-nav a[href="/admin/#registered-users"]::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-accounts) center/contain no-repeat}
+.admin-workspace-nav a[href="/admin/ingredients"]::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-ingredient) center/contain no-repeat}
+.admin-workspace-nav a[href="/admin/aliases"]::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-alias) center/contain no-repeat}
+.admin-workspace-nav a[href="/admin/allergens"]::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-allergen) center/contain no-repeat}
+.admin-workspace-nav a[href="/admin/ingredient-allergens"]::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-mapping) center/contain no-repeat}
+.admin-workspace-nav a[href="/admin/settings"]::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-settings) center/contain no-repeat}
+.portal-search button::before{content:"";display:inline-block;width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--icon-search) center/contain no-repeat}
+.portal-dock .dock-item[href="/"] .dock-icon>svg{display:none}
+.portal-dock .dock-item[href="/products/saved"] .dock-icon>svg{display:none}
+.portal-dock .scan-action .dock-icon>svg{display:none}
+.portal-dock .dock-item[href="/analyzer/history"] .dock-icon>svg{display:none}
+.portal-dock .dock-item[href="/settings"] .dock-icon>svg{display:none}
+.portal-quick-card[href="/products/"] .quick-icon>svg{display:none}
+.portal-quick-card[href="/products/saved"] .quick-icon>svg{display:none}
+.portal-quick-card[href="/analyzer/history"] .quick-icon>svg{display:none}
+.portal-quick-card[href="/assistant"] .quick-icon>svg{display:none}
+.admin-workspace-nav a[href="/admin/"]>svg{display:none}
+.admin-workspace-nav a[href="/admin/#registered-users"]>svg{display:none}
+.admin-workspace-nav a[href="/admin/ingredients"]>svg{display:none}
+.admin-workspace-nav a[href="/admin/aliases"]>svg{display:none}
+.admin-workspace-nav a[href="/admin/allergens"]>svg{display:none}
+.admin-workspace-nav a[href="/admin/ingredient-allergens"]>svg{display:none}
+.admin-workspace-nav a[href="/admin/settings"]>svg{display:none}
+.portal-search button>svg{display:none}
+.scanner-modes a[href="/analyzer/"]>svg{display:none}
+.scanner-modes a[href="/analyzer/"]::before{content:"";display:inline-block;width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:var(--icon-scan) center/contain no-repeat}
+.scanner-modes a[href="/products/"]>svg{display:none}
+.scanner-modes a[href="/products/"]::before{content:"";display:inline-block;width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:var(--icon-nutrition) center/contain no-repeat}
+.scanner-modes a[href="/analyzer/barcode"]>svg{display:none}
+.scanner-modes a[href="/analyzer/barcode"]::before{content:"";display:inline-block;width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:var(--icon-barcode) center/contain no-repeat}
+.settings-row[href="/profile"] .settings-icon-shell>svg{display:none}
+.settings-row[href="/profile"] .settings-icon-shell::before{content:"";display:inline-block;width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:var(--icon-accounts) center/contain no-repeat}
+.settings-row[href="/admin/"] .settings-icon-shell>svg{display:none}
+.settings-row[href="/admin/"] .settings-icon-shell::before{content:"";display:inline-block;width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:var(--icon-dashboard) center/contain no-repeat}
+.settings-row[href="/forgot-password"] .settings-icon-shell>svg{display:none}
+.settings-row[href="/forgot-password"] .settings-icon-shell::before{content:"";display:inline-block;width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:var(--icon-key) center/contain no-repeat}
+.settings-row[href="/privacy"] .settings-icon-shell>svg{display:none}
+.settings-row[href="/privacy"] .settings-icon-shell::before{content:"";display:inline-block;width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:var(--icon-privacy) center/contain no-repeat}
+.settings-row[href*="section=privacy"] .settings-icon-shell>svg{display:none}
+.settings-row[href*="section=privacy"] .settings-icon-shell::before{content:"";display:inline-block;width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:var(--icon-privacy) center/contain no-repeat}
+.settings-logout-row .settings-icon-shell>svg{display:none}
+.settings-logout-row .settings-icon-shell::before{content:"";display:inline-block;width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:var(--icon-logout) center/contain no-repeat}
+.settings-theme-row .settings-icon-shell>svg{display:none}
+.settings-theme-row .settings-icon-shell::before{content:"";display:inline-block;width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:var(--icon-sun) center/contain no-repeat}
+.recovery-mail-icon>svg{display:none}
+.recovery-mail-icon::before{content:"";display:inline-block;width:22px;height:22px;flex:0 0 22px;background:currentColor;mask:var(--icon-mail) center/contain no-repeat}
+.scanner-modes a::before{width:18px!important;height:18px!important;flex-basis:18px!important}
+.recovery-mail-icon::before{width:39px;height:39px;flex-basis:39px}
+.theme-toggle span,.settings-theme-indicator{font-size:0!important;display:grid;place-items:center}
+.theme-toggle span::before,.settings-theme-indicator::before{content:"";width:22px;height:22px;background:currentColor;mask:var(--icon-moon) center/contain no-repeat}
+[data-theme="dark"] .theme-toggle span::before,[data-theme="dark"] .settings-theme-indicator::before{mask:var(--icon-sun) center/contain no-repeat}
+[data-theme="dark"] .settings-theme-row .settings-icon-shell::before{mask:var(--icon-moon) center/contain no-repeat}
+}
+
+/* Shell colour applies to light and dark surfaces together, including action cards. */
+html[data-theme="dark"] :is(.portal-quick-card,.guest-benefits>div,.scan-capture-card,.scan-details-card,.settings-app-v2 .settings-list,.settings-app-v2 .settings-account-card,.admin-table-card,.admin-stat-card,.home-card,.auth-shell,.register-card,.saved-products-card){background:#232b35!important;border-color:#465365!important;box-shadow:none!important}
+html[data-theme="dark"] :is(.portal-quick-card,.portal-quick-card strong,.guest-benefits strong){color:#e1e7f0!important}
+html[data-theme="dark"] :is(.portal-quick-card small,.guest-benefits p){color:#b8c5d5!important}
+html[data-theme="dark"] :is(.portal-quick-card .quick-icon,.settings-app-v2 .settings-icon-shell,.scan-step){background:#2d3e54!important;color:#c4ddff!important;border:0!important}
+html[data-theme="dark"] .settings-app-v2 .settings-logout-row .settings-icon-shell{background:#47303a!important;color:#ffb9bf!important}
+html[data-theme="dark"] .portal-quick-card .quick-arrow{color:#b7c7d9!important}
+html[data-theme="dark"] .label-scanner-v2 .scanner-modes{background:#293443!important}
+html[data-theme="dark"] .label-scanner-v2 .scanner-modes a[aria-current=page]{background:#1b232e!important}
+html[data-theme="dark"] .label-scanner-v2 .scan-card-heading h2{color:#f1f5fa!important}
+html[data-theme="dark"] .label-scanner-v2 .scan-card-heading p{color:#b8c3d1!important}
+html[data-theme="dark"] :is(.auth-shell .login-card){background:transparent!important}
+html[data-theme="dark"] .portal-feature .feature-illustration,html[data-theme="dark"] .home-guest-hero .guest-illustration{background:#1b314b}
+html[data-theme="dark"] .settings-app-v2 .settings-profile-avatar{background:#35475c;color:#c7dcf7}
+
+/* Account pages are destinations, not separate websites. */
+body:is(.personal-portal,.admin-portal) footer{display:none}
+body:has(.policy-page) .portal-search{display:none}
+.auth-visual .auth-visual-title{font-size:clamp(24px,3vw,34px);line-height:1.2;color:#fff!important;font-weight:760;letter-spacing:-.035em;margin:22px 0 10px}
+
+/*! Hugeicons Stroke Rounded SVG data: MIT License
+
+Copyright (c) 2025 Hugeicons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/

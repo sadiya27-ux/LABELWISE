@@ -176,6 +176,16 @@ def settings():
     return render_template("settings.html")
 
 
+@auth.route("/privacy")
+def privacy():
+    return render_template("policy.html", policy="privacy", staff=False)
+
+
+@auth.route("/terms")
+def terms():
+    return render_template("policy.html", policy="terms", staff=False)
+
+
 @auth.route("/register", methods=["GET", "POST"])
 def register():
 

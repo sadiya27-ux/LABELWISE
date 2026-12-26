@@ -12,14 +12,14 @@
                 <div class="auth-graphic-label"><i></i><i></i><i></i><div class="auth-graphic-barcode"></div></div>
             </div>
         </div>
-        <h2>Know what's on your label.</h2>
+        <p class="auth-visual-title">Know what's on your label.</p>
         <p>Review ingredients, recorded allergens and nutrition in one place.</p>
         <div class="auth-visual-facts"><span>Ingredients</span><span>Allergens</span><span>Nutrition</span></div>
     </aside>
 <div class="card login-card">
 
     <span class="auth-kicker">{{ 'ADMIN WORKSPACE' if request.host.split(':')[0]|lower == config['ADMIN_HOST'] else 'YOUR ACCOUNT' }}</span>
-    <h2>Welcome back</h2>
+    <h1>Welcome back</h1>
     <p>{{ 'Sign in to manage LabelWise.' if request.host.split(':')[0]|lower == config['ADMIN_HOST'] else 'Sign in to your food label workspace.' }}</p>
 
     <form method="POST" novalidate data-auth-form="login">

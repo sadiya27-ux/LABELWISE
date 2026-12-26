@@ -49,6 +49,9 @@ def admin_required():
 @login_required
 def settings():
     admin_required()
+    section = request.args.get("section")
+    if section in ("privacy", "terms"):
+        return render_template("policy.html", policy=section, staff=True)
     return render_template("admin_settings.html")
 
 
