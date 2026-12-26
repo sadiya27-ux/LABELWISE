@@ -206,12 +206,12 @@ def register():
 
         if send_verification_safely(user):
             flash(
-                "Account created! Check your email and click the verification link before logging in.",
+                "Account created! Check your email, open the verification link and confirm your email before logging in.",
                 "success"
             )
         else:
             flash(
-                "Your account was created, but the verification email could not be sent. Try logging in with your password to request another email.",
+                "Your account was created, but the verification email could not be sent. Your email is still unverified. Try logging in with your password later to request another email.",
                 "warning"
             )
 
@@ -301,17 +301,17 @@ def login():
             if not user.email_verified:
 
                 if not claim_verification_resend(user):
-                    flash("Your email is not verified. Check your inbox or spam folder for the latest link. Please wait a minute before requesting another email.", "warning")
+                    flash("Your email is not verified. If a verification email arrived, open its latest link and confirm your email. Otherwise, wait a minute before requesting another email.", "warning")
                     return redirect(url_for("auth.login"))
 
                 if send_verification_safely(user):
                     flash(
-                        "Your email is not verified. A new verification link has been sent. Use the latest email.",
+                        "Your email is not verified. A new verification link has been sent. Open the latest link and confirm your email.",
                         "warning"
                     )
                 else:
                     flash(
-                        "Your email is not verified, and the verification email could not be sent. Please try again later.",
+                        "Your email is not verified, and a new verification email could not be sent. You are not logged in. Please try again later.",
                         "danger"
                     )
 

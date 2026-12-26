@@ -72,10 +72,20 @@ def test_failed_email_never_verifies_or_allows_login(app, client, monkeypatch):
     def unavailable(message):
         raise auth.VerificationDeliveryError("Email provider unavailable.")
     monkeypatch.setattr(auth, "send_worker_email", unavailable)
-    assert register(client).status_code == 302
+    response = client.post("/register", data={
+        "name": "Sample User", "email": "sample-user@example.com",
+        "password": "ValidPassword123!", "confirm_password": "ValidPassword123!",
+    }, follow_redirects=True)
+    assert response.status_code == 200
+    assert b"verification email could not be sent" in response.data
+    assert b"Your email is still unverified" in response.data
+    assert b"Check your email, open the verification link" not in response.data
     user = User.query.filter_by(email="sample-user@example.com").one()
     assert not user.email_verified
-    assert login(client).status_code == 302
+    response = client.post("/login", data={"email": "sample-user@example.com", "password": "ValidPassword123!"}, follow_redirects=True)
+    assert response.status_code == 200
+    assert b"If a verification email arrived" in response.data
+    assert b"A new verification link has been sent" not in response.data
     assert not user.email_verified
     with client.session_transaction() as session:
         assert "_user_id" not in session
@@ -86,7 +96,10 @@ def test_failed_email_never_verifies_or_allows_login(app, client, monkeypatch):
     assert client.post("/verify-email/confirm", data={"verification_token": token}).status_code == 302
     db.session.refresh(user)
     assert not user.email_verified
-    assert login(client).status_code == 302
+    response = client.post("/login", data={"email": "sample-user@example.com", "password": "ValidPassword123!"}, follow_redirects=True)
+    assert b"a new verification email could not be sent" in response.data
+    assert b"You are not logged in" in response.data
+    assert b"A new verification link has been sent" not in response.data
     db.session.refresh(user)
     assert user.verification_token != token
     assert not user.email_verified
