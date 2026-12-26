@@ -39,11 +39,13 @@ def test_authenticated_home_not_indexed(client, normal_user):
     assert response.headers["Cache-Control"] == "private, no-store"
 
 
-@pytest.mark.parametrize("path", ["/login", "/register", "/verify-email/not-a-token", "/admin/"])
+@pytest.mark.parametrize("path", ["/login", "/register", "/verify-email", "/verify-email/not-a-token", "/admin/"])
 def test_nonpublic_responses_cannot_be_indexed(client, path):
     response = client.get(path, base_url=PRODUCTION)
     assert response.headers["X-Robots-Tag"] == NOINDEX
     assert response.headers["Cache-Control"] == "private, no-store"
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert response.headers["X-Frame-Options"] == "DENY"
     if response.status_code == 200:
         assert f'<meta name="robots" content="{NOINDEX}">' in response.get_data(as_text=True)
 
