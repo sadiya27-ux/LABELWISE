@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 from sqlalchemy.engine import URL
 from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import configure_mappers
-from workers import WorkerEntrypoint, Response, wsgi
+from workers import WorkerEntrypoint, DurableObject, Response, wsgi
 
 from app import create_app, worker_route_group, prepare_worker_templates
 
@@ -63,16 +63,56 @@ def build_app(env, group):
     return create_app(settings)
 
 
+async def handle_application(request, env):
+    group = worker_route_group(urlsplit(str(request.url)).path)
+    async with _lock:
+        if group not in _apps:
+            try:
+                _apps[group] = build_app(env, group)
+            except Exception:
+                return Response("LabelWise configuration is incomplete.", status=503)
+        return await wsgi.fetch(_apps[group], request, env)
+
+
+class ApplicationCompute(DurableObject):
+    """Use the existing database and session configuration, not DO storage."""
+    async def fetch(self, request):
+        return await handle_application(request, self.env)
+
+
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
         path = urlsplit(str(request.url)).path
         if path.startswith("/static/"):
             return await self.env.ASSETS.fetch(request.js_object)
-        group = worker_route_group(path)
-        async with _lock:
-            if group not in _apps:
-                try:
-                    _apps[group] = build_app(self.env, group)
-                except Exception:
-                    return Response("LabelWise configuration is incomplete.", status=503)
-            return await wsgi.fetch(_apps[group], request, self.env)
+        # Disabled by default until the isolated compute rollout passes.
+        if str(getattr(self.env, "COMPUTE_ENABLED", "")) != "1":
+            return await handle_application(request, self.env)
+        try:
+            # Rate limiting is scoped to expensive anonymous authentication
+            # operations. Cloudflare supplies the client IP on incoming requests.
+            if request.method == "POST" and (
+                path.rstrip("/") in ("/login", "/register", "/forgot-password", "/verify-email/confirm")
+                or path.startswith("/reset-password")
+            ):
+                from pyodide.ffi import to_js
+                from js import Object
+                ip = request.headers.get("CF-Connecting-IP") or "unknown"
+                decision = await self.env.AUTH_RATE.limit(to_js(
+                    {"key": ip}, dict_converter=Object.fromEntries))
+                if not decision.success:
+                    return Response("Too many requests. Please wait a minute.",
+                                    status=429, headers={"Retry-After": "60", "Cache-Control": "no-store"})
+            from js import Request as JSRequest, Object
+            from pyodide.ffi import to_js
+            from secrets import randbelow
+            # Fixed shards prevent an attacker from creating unbounded object IDs.
+            # No user information is used to name or stored in an object.
+            stub = self.env.APP_COMPUTE.getByName("app-" + str(randbelow(32)))
+            forwarded = JSRequest.new(request.js_object, to_js(
+                {"redirect": "manual"}, dict_converter=Object.fromEntries))
+            return await stub.fetch(forwarded)
+        except Exception:
+            # Do not retry POST requests: the original action might have committed.
+            return Response("LabelWise is temporarily busy. Please try again.",
+                            status=503, headers={"Retry-After": "5", "Cache-Control": "no-store"})
