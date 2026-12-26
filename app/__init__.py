@@ -157,7 +157,7 @@ def create_app(test_config=None):
             response.headers["Cache-Control"] = "private, no-store"
             response.headers["X-Content-Type-Options"] = "nosniff"
             response.headers["Referrer-Policy"] = (
-                "no-referrer" if request.endpoint == "auth.verify_email" else "same-origin"
+                "no-referrer" if request.endpoint in {"auth.verify_email", "auth.confirm_email"} else "same-origin"
             )
             if request.endpoint != "auth.home":
                 response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
@@ -166,6 +166,7 @@ def create_app(test_config=None):
     def form_error_page(title, message, status):
         destinations = {
             "auth.register": "auth.register", "auth.login": "auth.login",
+            "auth.verify_email": "auth.login", "auth.confirm_email": "auth.login",
             "products.upload": "products.index", "analyzer.upload": "analyzer.upload",
             "user.dietary_profile": "user.dietary_profile",
         }

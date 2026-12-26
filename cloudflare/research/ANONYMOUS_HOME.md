@@ -20,3 +20,9 @@ On December 26 the stable Python Worker remained at 100%. In a small aggregate o
 The current observability setup can persist invocation URL paths; verification tokens are sensitive. Keep no-referrer/no-store on verification pages. Review route-specific log redaction and the retention period before enabling real email delivery; query-string redaction does not conceal a token embedded in a path. Avoid logging tokens, passwords or session cookies from application code. Preserve useful CPU and 5xx monitoring.
 
 References: [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [Python startup lifecycle](https://developers.cloudflare.com/workers/languages/python/how-python-workers-work/), [Static asset routing](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/).
+
+## Historical reports
+
+The current KV download route checks ownership before reading bytes, but it cannot read older Render disk files. A missing KV file returns 404; the authorized owner can still open their saved analysis. Existing history records preserve OCR input and selected result fields, not a complete historical report snapshot: original allergen mappings, regulatory information, references and some metadata are not frozen. An exact original report cannot be regenerated from history alone. If a new report from retained OCR is later offered, it must be labelled as a new analysis against the current database, with its own date, owner-only access and no rewrite of the original record. No historical report bytes or production data were inspected or moved here.
+
+The official 1-second Worker startup limit is validation at deployment, not the nominal 10-ms per-HTTP-request Free CPU budget. The 62-ms result cited above was measured request CPU on a synthetic cold request, not deployment-validation startup time.

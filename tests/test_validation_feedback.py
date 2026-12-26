@@ -130,3 +130,49 @@ def test_https_csrf_form_keeps_same_origin_referrer(app, client):
     assert b"Please enter your password." in response.data
     verify = client.get("/verify-email/invalid-token", base_url=origin)
     assert verify.headers["Referrer-Policy"] == "no-referrer"
+
+
+def test_guest_forms_keep_server_validation_and_link_client_feedback(client):
+    from html.parser import HTMLParser
+
+    class FormControls(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.inputs = {}
+            self.labels = set()
+            self.toggles = []
+            self.form_mode = None
+            self.scripts = []
+
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            if tag == "input" and a.get("name"):
+                self.inputs[a["name"]] = a
+            if tag == "label" and a.get("for"):
+                self.labels.add(a["for"])
+            if tag == "button" and a.get("aria-controls"):
+                self.toggles.append(a)
+            if tag == "form" and a.get("data-auth-form"):
+                self.form_mode = a["data-auth-form"]
+            if tag == "script" and a.get("src"):
+                self.scripts.append(a["src"])
+
+    for route, mode, fields in [
+        ("/login", "login", ("email", "password")),
+        ("/register", "register", ("name", "email", "password", "confirm_password")),
+    ]:
+        response = client.get(route)
+        assert response.status_code == 200
+        parser = FormControls()
+        parser.feed(response.get_data(as_text=True))
+        assert parser.form_mode == mode
+        assert any(src.endswith("/static/js/auth-form.js") for src in parser.scripts)
+        for name in fields:
+            assert "required" in parser.inputs[name]
+            assert parser.inputs[name]["id"] in parser.labels
+        assert all(toggle["type"] == "button" for toggle in parser.toggles)
+        labels = [toggle.get("aria-label") for toggle in parser.toggles]
+        assert len(labels) == len(set(labels))
+        assert "Show password" in labels
+        if mode == "register":
+            assert "Show confirmation password" in labels

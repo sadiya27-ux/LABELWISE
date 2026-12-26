@@ -124,7 +124,7 @@ def send_verification_email(user):
         body=(
             f"Hello {user.name},\n\n"
             "Thank you for registering with LabelWise.\n\n"
-            "Please verify your email address by opening this link:\n\n"
+            "Open this link and confirm that you created the LabelWise account:\n\n"
             f"{verification_url}\n\n"
             "This verification link expires in one hour.\n\n"
             "If you did not create this account, you can ignore this email.\n\n"
@@ -206,12 +206,12 @@ def register():
 
         if send_verification_safely(user):
             flash(
-                "Account created! Check your email and click the verification link before logging in.",
+                "Account created! Check your email, open the verification link and confirm your email before logging in.",
                 "success"
             )
         else:
             flash(
-                "Your account was created, but the verification email could not be sent. Try logging in with your password to request another email.",
+                "Your account was created, but the verification email could not be sent. Your email is still unverified. Try logging in with your password later to request another email.",
                 "warning"
             )
 
@@ -220,51 +220,65 @@ def register():
     return render_template("register.html", form=form)
 
 
-@auth.route("/verify-email/<token>")
+@auth.route("/verify-email/<token>", methods=["GET"])
 def verify_email(token):
+    """Previewing the email link must not activate an account."""
+    invalid = "This verification link is invalid or has already been used. Log in with your password to request another link."
 
     if not re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
-        flash("This verification link is invalid or has already been used.", "danger")
+        flash(invalid, "danger")
         return redirect(url_for("auth.login"))
-
-    user = User.query.filter_by(
-        verification_token=token
-    ).first()
-
-    if not user:
-        flash(
-            "This verification link is invalid or has already been used.",
-            "danger"
-        )
+    user = User.query.filter_by(verification_token=token).first()
+    if not user or user.email_verified:
+        flash(invalid, "danger")
         return redirect(url_for("auth.login"))
-
-    if user.email_verified:
-        flash(
-            "Your email address is already verified. You can log in.",
-            "success"
-        )
-        return redirect(url_for("auth.login"))
-
-    expiry = user.verification_token_expiry
-
-    if not expiry or datetime.utcnow() > expiry:
+    if not user.verification_token_expiry or datetime.utcnow() >= user.verification_token_expiry:
         flash(
             "This verification link has expired. Log in with your password to request a new link.",
             "warning"
         )
         return redirect(url_for("auth.login"))
+    # A browser preview or mail scanner can read this page without changing
+    # verification state. Only a deliberate CSRF-protected form can confirm.
+    return render_template("verify_email.html", token=token)
 
-    user.email_verified = True
-    user.verification_token = None
-    user.verification_token_expiry = None
 
-    db.session.commit()
+@auth.route("/verify-email/confirm", methods=["POST"])
+def confirm_email():
+    token = request.form.get("verification_token", "")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
+        flash("This verification link is invalid. Log in with your password to request another link.", "danger")
+        return redirect(url_for("auth.login"))
 
-    flash(
-        "Email verified successfully! You can now log in.",
-        "success"
-    )
+    # Recheck the current token, expiry and unverified state in one write.
+    # Concurrent confirmations and a resend racing an old link cannot activate
+    # an account with a token that was already consumed or replaced.
+    try:
+        now = datetime.utcnow()
+        result = db.session.execute(
+            update(User).where(
+                User.verification_token == token,
+                User.email_verified.is_(False),
+                User.verification_token_expiry > now,
+            ).values(
+                email_verified=True,
+                verification_token=None,
+                verification_token_expiry=None,
+            ).execution_options(synchronize_session=False)
+        )
+        verified = result.rowcount == 1
+        db.session.commit()
+    except Exception as error:
+        db.session.rollback()
+        current_app.logger.warning("Email confirmation failed (%s).", type(error).__name__)
+        flash("Email verification is temporarily unavailable. Open the verification link and try again.", "danger")
+        return redirect(url_for("auth.login"))
 
+    if not verified:
+        flash("This verification link is expired, replaced or already used. Log in with your password to request another link.", "warning")
+        return redirect(url_for("auth.login"))
+
+    flash("Email verified successfully! You can now log in.", "success")
     return redirect(url_for("auth.login"))
 
 
@@ -287,17 +301,17 @@ def login():
             if not user.email_verified:
 
                 if not claim_verification_resend(user):
-                    flash("Your email is not verified. Check your inbox or spam folder for the latest link. Please wait a minute before requesting another email.", "warning")
+                    flash("Your email is not verified. If a verification email arrived, open its latest link and confirm your email. Otherwise, wait a minute before requesting another email.", "warning")
                     return redirect(url_for("auth.login"))
 
                 if send_verification_safely(user):
                     flash(
-                        "Your email is not verified. A new verification link has been sent. Use the latest email.",
+                        "Your email is not verified. A new verification link has been sent. Open the latest link and confirm your email.",
                         "warning"
                     )
                 else:
                     flash(
-                        "Your email is not verified, and the verification email could not be sent. Please try again later.",
+                        "Your email is not verified, and a new verification email could not be sent. You are not logged in. Please try again later.",
                         "danger"
                     )
 
