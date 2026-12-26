@@ -1,56 +1,60 @@
-
 {% extends "base.html" %}
-
 {% block title %}LabelWise | Food Label &amp; Ingredient Analyzer{% endblock %}
-
 {% block content %}
-
-<div class="card home-card">
-
-    <h1>LabelWise</h1>
-
-    <p>
-        Analyze food product ingredients, identify potential allergens
-        and understand ingredient risk information.
-    </p>
-
+<section class="portal-home">
     {% if current_user.is_authenticated %}
-
-        <h3>Welcome, {{ current_user.name }}!</h3>
-
-        <p>Your role: {{ current_user.role }}</p>
-
-        <div class="home-actions">
-            <a href="{{ url_for('analyzer.upload') }}" class="btn portal-primary">Scan ingredient label</a>
-            <a href="{{ url_for('products.index') }}" class="btn">Scan product &amp; nutrition</a>
-            <a href="{{ url_for('assistant.chat') }}" class="btn">Ingredient assistant</a>
+    <div class="home-intro">
+        <div><span class="auth-kicker">YOUR WORKSPACE</span>
+        <h1>Welcome, {{ current_user.name.split()[0] if current_user.name else 'there' }}.</h1>
+        <p>Understand what is in your food.</p></div>
+        <span class="workspace-role">{{ 'Administrator' if current_user.role == 'admin' else 'Customer' }}</span>
+    </div>
+    <div class="portal-feature">
+        <div>
+            <span class="feature-kicker">LABEL SCANNER</span>
+            <h2>Scan a food label</h2>
+            <p>Use your camera or upload a clear label photo to review ingredients and possible allergens.</p>
+            <a href="{{ url_for('analyzer.upload') }}" class="portal-feature-button">Start scanning <span aria-hidden="true">→</span></a>
         </div>
-        {% if current_user.role == "admin" %}
-
-            <a href="{{ url_for('admin.dashboard') }}" class="btn">
-                Admin Dashboard
-            </a>
-
-        {% endif %}
-
-    {% else %}
-
-        <div class="home-auth-actions">
-
-            <a href="{{ url_for('auth.register') }}"
-               class="btn home-register-btn">
-                Create Account
-            </a>
-
-            <a href="{{ url_for('auth.login') }}"
-               class="btn home-login-btn">
-                Login
-            </a>
-
+        <div class="feature-illustration" aria-hidden="true">
+            <svg viewBox="0 0 140 130" fill="none">
+                <rect x="35" y="18" width="70" height="96" rx="10" fill="#eaf3ff" transform="rotate(-7 70 66)"/>
+                <path d="M51 42h37M48 52h43M49 62h31" stroke="#799bc4" stroke-width="5" stroke-linecap="round"/>
+                <path d="M52 82v15M58 82v15M64 82v15M70 82v15M78 82v15M83 82v15M91 82v15" stroke="#244d7c" stroke-width="3"/>
+                <path d="M16 41V21h20M104 21h20v20M124 89v20h-20M36 109H16V89" stroke="#b8d8fa" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
         </div>
-
+    </div>
+    <h2 class="home-section-title">Quick actions</h2>
+    <div class="portal-quick-grid">
+        {% for label,detail,endpoint,symbol in [('Product & nutrition','Read a full food label','products.index','products'),('Saved products','Find your earlier products','products.saved_products','products'),('Scan history','Open your previous analyses','analyzer.history','history'),('Ingredient assistant','Explore ingredient information','assistant.chat','scan')] %}
+        <a href="{{ url_for(endpoint) }}" class="portal-quick-card">
+            <span class="quick-icon">{{ icon(symbol) }}</span>
+            <span><strong>{{ label }}</strong><small>{{ detail }}</small></span>
+            <span class="quick-arrow" aria-hidden="true">›</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% if current_user.role == 'admin' %}
+    <a href="{{ url_for('admin.dashboard') }}" class="workspace-admin-link">Open admin workspace <span aria-hidden="true">→</span></a>
     {% endif %}
-
-</div>
-
+    {% else %}
+    <div class="home-guest-hero">
+        <div><span class="auth-kicker">FOOD LABEL INTELLIGENCE</span>
+        <h1>Know what goes into your food.</h1>
+        <p>Analyze food product ingredients, identify potential allergens and understand ingredient risk information.</p>
+        <div class="guest-actions">
+            <a href="{{ url_for('auth.register') }}" class="btn">Create account</a>
+            <a href="{{ url_for('auth.login') }}" class="guest-secondary">Sign in</a>
+        </div></div>
+        <div class="guest-illustration" aria-hidden="true"><div class="auth-graphic-frame"><span></span><span></span><span></span><span></span><div class="auth-graphic-label"><i></i><i></i><i></i><div class="auth-graphic-barcode"></div></div></div></div>
+    </div>
+    <div class="guest-benefits">
+        <div><strong>Ingredients</strong><p>Read and explore the contents of a food label.</p></div>
+        <div><strong>Allergen information</strong><p>Review recorded allergens and packaging declarations.</p></div>
+        <div><strong>Saved analyses</strong><p>Return to your own results when you need them.</p></div>
+    </div>
+    {% endif %}
+    <p class="portal-footnote">LabelWise supports informed decisions; always check the original packaging.</p>
+</section>
 {% endblock %}

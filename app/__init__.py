@@ -145,6 +145,7 @@ def worker_route_group(path):
 NAVIGATION_RULES = {
     "admin.dashboard": "/admin/",
     "analyzer.upload": "/analyzer/",
+    "analyzer.barcode_lookup": "/analyzer/barcode",
     "analyzer.history": "/analyzer/history",
     "products.index": "/products/",
     "products.saved_products": "/products/saved",

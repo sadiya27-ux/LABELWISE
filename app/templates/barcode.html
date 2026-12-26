@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Barcode lookup | LabelWise{% endblock %}
+{% block content %}
+<section class="label-scanner-v2 barcode-workspace">
+    <div class="scan-page-header">
+        <div class="scan-page-heading">
+            <div class="scan-kicker"><span class="scan-kicker-dot"></span>PRODUCT LOOKUP</div>
+            <h1>Scan a product barcode</h1>
+            <p>Find a packaged food in the public catalog using the number printed beneath its barcode.</p>
+        </div>
+        <nav class="scanner-modes" aria-label="Scan types">
+            <a href="{{ url_for('analyzer.upload') }}">{{ icon('scan') }}Ingredients</a>
+            <a href="{{ url_for('products.index') }}">{{ icon('products') }}Nutrition</a>
+            <a href="{{ url_for('analyzer.barcode_lookup') }}" aria-current="page">{{ icon('scan') }}Barcode</a>
+        </nav>
+    </div>
+    <div class="scan-workspace">
+        <div class="scan-capture-card">
+            <div class="scan-card-heading"><span class="scan-step">01</span><div><h2>Read the barcode</h2><p>Camera images stay on your device.</p></div></div>
+            <div class="scan-camera-stage barcode-camera-stage">
+                <div id="barcode-guide" class="scan-guide">
+                    <div class="scan-viewfinder"><div class="barcode-example" aria-hidden="true"></div><b class="scan-corner tl"></b><b class="scan-corner tr"></b><b class="scan-corner bl"></b><b class="scan-corner br"></b></div>
+                    <span class="scan-guide-title">Position the barcode inside the frame</span>
+                    <span class="scan-guide-caption">Example positioning · camera is off</span>
+                </div>
+                <video id="barcode-video" playsinline muted hidden aria-label="Live barcode camera preview"></video>
+            </div>
+            <button type="button" id="barcode-camera" class="action-button camera-button">Open camera</button>
+            <button type="button" id="barcode-stop" class="action-button close-button" hidden>Stop camera</button>
+            <p id="barcode-state" role="status" aria-live="polite" class="camera-message"></p>
+            <p class="scan-disclaimer">If your device does not support live barcode detection, enter the number manually.</p>
+        </div>
+        <div class="scan-details-card">
+            <div class="scan-card-heading"><span class="scan-step">02</span><div><h2>Find product information</h2><p>Only the barcode number is sent to Open Food Facts.</p></div></div>
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label class="scan-file-label" for="barcode-number">Barcode number</label>
+                <input id="barcode-number" name="code" value="{{ code }}" type="text" inputmode="numeric" maxlength="14" pattern="[0-9]{8}|[0-9]{12}|[0-9]{13}|[0-9]{14}" required autocomplete="off" placeholder="e.g. 4006381333931">
+                <button class="analyze-button" type="submit">Look up product <span aria-hidden="true">→</span></button>
+            </form>
+            {% if notice %}<p class="barcode-notice" role="alert">{{ notice }}</p>{% endif %}
+            <p class="scan-disclaimer">Catalog information can be missing or outdated. Always check the original packaging, especially for allergens.</p>
+        </div>
+    </div>
+    {% if product is not none %}
+    <article class="scan-details-card barcode-result">
+        <div class="scan-card-heading"><span class="scan-step">03</span><div><h2>{{ product.name or 'Product name unavailable' }}</h2><p>Public catalog result for {{ code }}</p></div></div>
+        {% if product.brands %}<p><strong>Brand:</strong> {{ product.brands }}</p>{% endif %}
+        {% if product.quantity %}<p><strong>Pack size:</strong> {{ product.quantity }}</p>{% endif %}
+        <h3>Reported ingredients</h3><p>{{ product.ingredients or 'No ingredient text in the catalog.' }}</p>
+        <h3>Reported allergen data</h3><p>{{ product.allergens or 'No allergen information available.' }}</p>
+        <p><strong>Important:</strong> This is not a food safety guarantee. Always check the actual food packaging, especially for allergens.</p>
+        <p class="scan-disclaimer">Data: <a href="https://world.openfoodfacts.org/product/{{ code }}" target="_blank" rel="noopener noreferrer">Open Food Facts</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL</a>. Results are not saved to analysis history.</p>
+    </article>
+    {% endif %}
+    <a class="workspace-admin-link" href="{{ url_for('analyzer.upload') }}">Scan the actual ingredient label <span aria-hidden="true">→</span></a>
+</section>
+<script src="{{ url_for('static', filename='js/barcode.js') }}" defer></script>
+{% endblock %}

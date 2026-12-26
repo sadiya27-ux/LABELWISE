@@ -4,10 +4,23 @@
 
 {% block content %}
 
+<section class="auth-shell">
+    <aside class="auth-visual" aria-label="About LabelWise">
+        <span class="auth-kicker">FOOD LABEL INTELLIGENCE</span>
+        <div class="auth-graphic" aria-hidden="true">
+            <div class="auth-graphic-frame"><span></span><span></span><span></span><span></span>
+                <div class="auth-graphic-label"><i></i><i></i><i></i><div class="auth-graphic-barcode"></div></div>
+            </div>
+        </div>
+        <h2>Know what's on your label.</h2>
+        <p>Review ingredients, recorded allergens and nutrition in one place.</p>
+        <div class="auth-visual-facts"><span>Ingredients</span><span>Allergens</span><span>Nutrition</span></div>
+    </aside>
 <div class="card login-card">
 
-    <h2>Welcome Back</h2>
-    <p>Login to access LabelWise.</p>
+    <span class="auth-kicker">{{ 'ADMIN WORKSPACE' if request.args.get('next') == '/admin/' else 'YOUR ACCOUNT' }}</span>
+    <h2>Welcome back</h2>
+    <p>{{ 'Sign in to manage LabelWise.' if request.args.get('next') == '/admin/' else 'Sign in to your food label workspace.' }}</p>
 
     <form method="POST" novalidate data-auth-form="login">
 
@@ -18,7 +31,8 @@
             {{ form.email(
                 type="email",
                 placeholder="Enter your email",
-                autocomplete="email",
+                autocomplete="username",
+                inputmode="email", autocapitalize="none", spellcheck="false",
                 aria_invalid="true" if form.email.errors else "false",
                 aria_describedby="email-errors" if form.email.errors else ""
             ) }}
@@ -65,7 +79,7 @@
         </div>
 
         <p><a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a></p>
-        {{ form.submit(class="btn login-submit") }}
+        <button type="submit" class="btn login-submit">Sign in</button>
 
     </form>
 
@@ -77,6 +91,7 @@
     </p>
 
 </div>
+</section>
 
 <style>
 .login-card {

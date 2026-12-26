@@ -353,3 +353,7 @@ def download_report(filename):
         as_attachment=True,
         download_name="food_ingredient_analysis_report.pdf"
     )
+
+# The catalog is a separate read-only lookup, not a substitute for label analysis.
+from app.routes.barcode import barcode_lookup
+analyzer.add_url_rule("/barcode", endpoint="barcode_lookup", view_func=barcode_lookup, methods=["GET", "POST"])
