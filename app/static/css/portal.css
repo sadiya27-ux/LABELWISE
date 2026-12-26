@@ -509,3 +509,90 @@ body.personal-portal,body.admin-portal,body.guest-portal {
 [data-theme="dark"] .admin-stat-card.warning::after{background:#f5aab4}
 [data-theme="dark"] .admin-stat-card.info::after{background:#f1d195}
 @media(max-width:550px){.admin-stat-card h3{padding-right:19px}.admin-stat-card::after{top:10px;right:10px;width:15px;height:15px}.portal-topbar .portal-search input{background:transparent}}
+
+/* Dark mode: neutral graphite with restrained blue, not blue-tinted text on blue. */
+:root[data-theme="dark"]{
+ color-scheme:dark;
+ --heading:#f2f5fa;--text:#e1e6ee;--muted:#b0bdce;--background:#141a22;
+ --surface:#202832;--border:#425060;--primary:#abcfff;--primary-hover:#d1e6ff;--primary-soft:#29384b;
+ --success:#a0e8c2;--success-bg:#1b392d;--warning:#ffda99;--warning-bg:#403020;--danger:#ffb3bb;--danger-bg:#452a31;
+ --portal-ink:#f2f5fa;--portal-blue:#abcfff;--portal-soft:#29384b;--portal-line:#425060;
+ --lw-glass:linear-gradient(150deg,#262e39,#1d252f);--lw-rail:linear-gradient(150deg,#242c36,#1b222c);
+ --lw-glass-border:#465365;--lw-glass-shadow:0 1px 0 #ffffff0b inset,0 4px 12px #080c122b;
+ --lw-glass-icon:linear-gradient(140deg,#354358,#283344);--lw-glass-pressed:linear-gradient(145deg,#35465c,#283548);
+ --lw-accent:#b6d5ff;--lw-icon-color:#c4ddff;--lw-canvas:radial-gradient(ellipse at 94% 4%,#293546 0%,transparent 48%),linear-gradient(140deg,#1a212b,#141a22 68%,#19232e);
+ --lw-surface:#222b36;--lw-raised:#293443;--lw-field:#1b232e;--lw-text:#e3e8f1;--lw-muted:#b8c3d1;--lw-heading:#f1f5fa;
+}
+html[data-theme="dark"] body{color:var(--lw-text)!important;background-color:#141a22!important}
+html[data-theme="dark"] body:is(.personal-portal,.admin-portal,.guest-portal){background-color:#141a22!important;background-image:var(--lw-canvas)!important}
+html[data-theme="dark"] :is(.navbar .brand-name small,.auth-kicker,.home-intro p,.portal-footnote,.portal-quick-card small,.guest-benefits p,.settings-app-v2 .settings-group-heading){color:var(--lw-muted)!important}
+html[data-theme="dark"] :is(.portal-avatar,.theme-toggle,.workspace-admin-link){color:var(--lw-accent)!important}
+html[data-theme="dark"] .portal-avatar{background:var(--lw-glass-icon)!important}
+html[data-theme="dark"] :is(.portal-search,.portal-search input){background:var(--lw-field)!important;color:var(--lw-text)!important}
+html[data-theme="dark"] :is(.portal-search button,.portal-search input::placeholder){color:var(--lw-accent)!important}
+html[data-theme="dark"] :is(.portal-dock a,.admin-workspace-nav a){color:#c2cbd8!important}
+html[data-theme="dark"] :is(.portal-dock a[aria-current=page],.admin-workspace-nav a[aria-current=page]){color:var(--lw-accent)!important}
+html[data-theme="dark"] .dock-item.scan-action .dock-icon{color:white!important;background:linear-gradient(145deg,#326eb4,#234c7c)!important}
+html[data-theme="dark"] :is(.home-guest-hero,.portal-feature,.auth-visual){background:radial-gradient(ellipse at 88% 9%,#344f73 0%,transparent 58%),linear-gradient(138deg,#202d43,#263b58 70%,#1b2d45)!important;border-color:#526782}
+html[data-theme="dark"] :is(.home-guest-hero,.portal-feature,.auth-visual) :is(h1,h2){color:#fff!important}
+html[data-theme="dark"] :is(.home-guest-hero,.portal-feature,.auth-visual) :is(p,.auth-kicker,.feature-kicker){color:#dfebfa!important}
+html[data-theme="dark"] .guest-secondary{color:#fff!important}
+html[data-theme="dark"] :is(.portal-feature-button,.guest-actions .btn){color:#194475!important}
+html[data-theme="dark"] :is(.home-intro h1,.history-page>h1,.history-page h2,.portal-home h3,.settings-app-v2 h1,.guest-benefits strong){color:var(--lw-heading)!important}
+/* Legacy templates use hard-coded light backgrounds. Remap neutral surfaces together with their foreground. */
+html[data-theme="dark"] :is(.dietary-page,.history-detail-page,.comparison-page,.compare-page,.analysis-report-page,.assistant-container,.ingredient-page,.edit-ingredient-page,.add-allergen-page,.edit-allergen-page,.add-alias-page,.edit-alias-page,.product-page,.detail-page,.review-page){background:transparent!important;background-image:none!important;color:var(--lw-text)!important}
+html[data-theme="dark"] :is(.card,.login-card,.register-card,.auth-shell,.settings-app-v2 .settings-list,.settings-app-v2 .settings-account-card,.dietary-card,.assistant-card,.assistant-answer,.history-card,.history-table-wrapper,.comparison-card,.compare-card,.product-wrapper,.product-card,.saved-products-card,.saved-product-item,.no-saved-products,.detail-wrapper,.detail-card,.review-wrapper,.review-card,.report-shell,.section-card,.summary-item,.ingredient-text,.ingredient-result,.subingredient-result,.product-column,.ingredient-preview,.ingredient-box,.detail-item,.meta-item,.preference-card,.ingredient-card,.ingredient-table-card,.ingredient-mobile-card,.ingredient-empty,.edit-ingredient-card,.alias-card,.alias-table-card,.alias-mobile-card,.alias-empty,.add-alias-card,.edit-alias-card,.allergen-card,.allergen-table-card,.allergen-mobile-card,.allergen-empty,.add-allergen-card,.edit-allergen-card,.mapping-card,.mapping-mobile-card,.mapping-empty,.admin-table-card,.admin-stat-card,.upload-box,.camera-box){
+ background:var(--lw-glass)!important;color:var(--lw-text)!important;border-color:var(--lw-glass-border)!important;box-shadow:var(--lw-glass-shadow)!important;
+}
+html[data-theme="dark"] .auth-shell .login-card{background:transparent!important;box-shadow:none!important}
+html[data-theme="dark"] main :is(h1,h2,h3,h4,h5,h6,legend,label){color:var(--lw-heading)!important}
+html[data-theme="dark"] main :is(p,li,dt,dd,small,.subtitle,.description,.section-description,.field-hint,.generated-date,.missing,.empty-ingredient,.privacy-note,.ingredient-note,.product-id,.detail-value,.scan-file-hint,.scan-guide-caption,.scan-disclaimer,.scan-card-heading p){color:var(--lw-muted)!important}
+html[data-theme="dark"] main :is(strong,b,th,td,.meta-item,.nutrition-row,.ingredient-preview,.ingredient-text,.report-product){color:var(--lw-text)!important}
+html[data-theme="dark"] main :is(.scan-guide-title,.scan-live-badge){color:#f1f6ff!important}
+html[data-theme="dark"] .scan-camera-stage{background:radial-gradient(ellipse at 50% 20%,#304862,#142333 80%)!important;border-color:#55708c!important}
+html[data-theme="dark"] .label-scanner-v2{--scan-bg:var(--lw-surface);--scan-ink:var(--lw-heading);--scan-muted:var(--lw-muted);--scan-border:var(--lw-glass-border);--scan-soft:var(--lw-raised);--scan-blue:var(--lw-accent);--scan-stage:#142333}
+html[data-theme="dark"] .label-scanner-v2 .scanner-modes a{color:#cdd9e7!important}
+html[data-theme="dark"] .label-scanner-v2 .scanner-modes a[aria-current=page]{color:#d6e8ff!important}
+html[data-theme="dark"] .settings-app-v2{--set-surface:var(--lw-surface);--set-ink:var(--lw-heading);--set-muted:var(--lw-muted);--set-border:var(--lw-glass-border);--set-icon:var(--lw-raised);--set-accent:var(--lw-accent);--set-danger:#ffb9bf;--set-danger-bg:#47303a}
+html[data-theme="dark"] .settings-app-v2 .settings-logout-row .settings-row-text strong{color:#ffbdc4!important}
+html[data-theme="dark"] main :is(a:not([class]),.ingredient-result a,.product-column a,.preference-link,.login-password-toggle,.password-toggle,.login-register-link a,.register-login a){color:var(--lw-accent)!important}
+html[data-theme="dark"] :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=submit]),select,textarea){
+ background:var(--lw-field)!important;color:var(--lw-text)!important;border-color:#607083!important;caret-color:#d4e6ff;
+}
+html[data-theme="dark"] :is(input,textarea)::placeholder{color:#b7c3d2!important;opacity:1}
+html[data-theme="dark"] :is(input,select,textarea):focus-visible{outline:2px solid #a8d0ff!important;outline-offset:2px}
+html[data-theme="dark"] :is(input,select,textarea)[aria-invalid="true"]{border-color:#f3a4ad!important}
+html[data-theme="dark"] :is(input,textarea):-webkit-autofill{-webkit-text-fill-color:var(--lw-text)!important;-webkit-box-shadow:0 0 0 1000px var(--lw-field) inset!important;caret-color:var(--lw-text)}
+html[data-theme="dark"] input::file-selector-button{background:#35475b!important;color:#e6f0ff!important;border:1px solid #607083!important}
+html[data-theme="dark"] :is(.admin-table,.ingredient-table,.alias-table,.allergen-table,.mapping-table,.comparison-table,.result-table){color:var(--lw-text)!important;background:var(--lw-surface)!important;border-color:var(--lw-glass-border)!important}
+html[data-theme="dark"] :is(.admin-table,.ingredient-table,.alias-table,.allergen-table,.mapping-table,.comparison-table,.result-table) :is(th,thead){background:#333f4d!important;color:#f1f5fa!important;border-color:var(--lw-glass-border)!important}
+html[data-theme="dark"] :is(.admin-table,.ingredient-table,.alias-table,.allergen-table,.mapping-table,.comparison-table,.result-table) :is(tbody tr,td){background:#222b36!important;color:#e5ebf3!important;border-color:var(--lw-glass-border)!important}
+html[data-theme="dark"] :is(.admin-table,.ingredient-table,.alias-table,.allergen-table,.mapping-table,.comparison-table,.result-table) tbody tr:nth-child(even) td{background:#28323f!important}
+html[data-theme="dark"] :is(.admin-table,.ingredient-table,.alias-table,.allergen-table,.mapping-table,.comparison-table,.result-table) tbody tr:hover td{background:#303c4b!important}
+html[data-theme="dark"] :is(.admin-role,.admin-protected,.mapping-type,.info-badge,.risk-badge,.basis-info,.preference-no-match,.nutrition-complete,.compare-note,.ingredient-note,.consent-section,.privacy-note,.scan-step,.action-link){
+ background:#2a3b51!important;border-color:#506780!important;color:#cce1ff!important;
+}
+html[data-theme="dark"] :is(.admin-role,.admin-protected,.mapping-type,.info-badge,.risk-badge,.basis-info,.preference-no-match,.nutrition-complete,.compare-note,.ingredient-note,.consent-section,.privacy-note) :is(p,span,strong,li,small,label){color:#e0ecff!important}
+html[data-theme="dark"] :is(.notice,.disclaimer,.empty-message,.manual-review-warning,.ocr-warning,.nutrition-warning,.ocr-unreadable,.comparison-note,.unidentified,.allergen-box,.allergen-box.may-contain){
+ background:#3b3025!important;border-color:#8c714d!important;color:#ffdda7!important;
+}
+html[data-theme="dark"] :is(.notice,.disclaimer,.empty-message,.manual-review-warning,.ocr-warning,.nutrition-warning,.ocr-unreadable,.comparison-note,.unidentified,.allergen-box,.allergen-box.may-contain) :is(h2,h3,h4,h5,p,span,strong,li,small){color:#ffdda7!important}
+html[data-theme="dark"] :is(.missing-value,.missing,.difference){color:#ffdda7!important}
+html[data-theme="dark"] :is(.status,.success-notice,.flash.success){background:#253f34!important;border-color:#567e6b!important;color:#b8efd2!important}
+html[data-theme="dark"] :is(.status,.success-notice,.flash.success) :is(p,span,strong,li,small){color:#b8efd2!important}
+html[data-theme="dark"] :is(.preference-match,.assistant-error,.ocr-form-error,.flash.error,.flash.danger,.login-card .field-errors .error,.register-card .field-errors .error){background:#472b34!important;color:#ffc3cb!important;border-color:#96636d!important}
+html[data-theme="dark"] :is(.preference-match,.assistant-error,.ocr-form-error,.flash.error,.flash.danger) :is(p,span,strong,li,small){color:#ffc3cb!important}
+html[data-theme="dark"] :is(.flash.warning,.nutrition-field input.needs-review){background:#403020!important;color:#ffdda7!important;border-color:#9a8057!important}
+html[data-theme="dark"] :is(.login-submit,.register-submit,.analyze-button,.camera-button,.compare-button,.comparison-button,.submit-button,.primary-button,.save-btn,.history-card-action,.view-details-button,.download-btn,.back-button,.admin-nav a,.ingredient-save,.edit-ingredient-submit,.save-allergen-btn,.edit-allergen-submit,.save-alias-btn,.edit-alias-submit,.mapping-submit,.mapping-add-btn,.add-ingredient-btn,.add-alias-btn,.add-allergen-btn,.assistant-form button,.compare-products-button,.report-actions .btn){background:#2c5d93!important;color:#fff!important;border-color:#527cb2!important}
+html[data-theme="dark"] :is(.login-submit,.register-submit,.analyze-button,.camera-button,.compare-button,.comparison-button,.submit-button,.primary-button,.save-btn,.history-card-action,.view-details-button,.download-btn,.back-button,.admin-nav a,.ingredient-save,.edit-ingredient-submit,.save-allergen-btn,.edit-allergen-submit,.save-alias-btn,.edit-alias-submit,.mapping-submit,.mapping-add-btn,.add-ingredient-btn,.add-alias-btn,.add-allergen-btn,.assistant-form button,.compare-products-button,.report-actions .btn):hover{background:#244d7d!important}
+html[data-theme="dark"] :is(.ingredient-edit-btn,.alias-edit-btn,.allergen-edit-btn,.ingredient-mobile-actions a,.alias-mobile-actions a,.allergen-mobile-actions a,.edit-ingredient-cancel,.ingredient-cancel,.cancel-allergen-btn,.edit-allergen-cancel,.cancel-alias-btn,.edit-alias-cancel,.mapping-cancel,.back-dashboard-btn,.alias-navigation-btn){background:#29384b!important;color:#d7e5fa!important;border-color:#61738a!important}
+html[data-theme="dark"] :is(.ingredient-delete-btn,.alias-delete-btn,.allergen-delete-btn,.ingredient-mobile-actions button,.alias-mobile-actions button,.allergen-mobile-actions button){background:#472b34!important;color:#ffc3cb!important;border-color:#96636d!important}
+html[data-theme="dark"] :is(.admin-delete-btn,.mapping-delete-btn,.delete-btn){background:#863c49!important;color:#fff!important;border-color:#b66c77!important}
+html[data-theme="dark"] .admin-stat-card p{color:#b7d7ff!important}
+html[data-theme="dark"] .admin-stat-card.warning p{color:#ffc4cb!important}
+html[data-theme="dark"] .admin-stat-card.info p{color:#ffdd9f!important}
+html[data-theme="dark"] .scan-disclaimer{color:#c4cedc!important}
+/* Populated list cards and fallback account actions. */
+html[data-theme="dark"] .guest-portal .card .btn,html[data-theme="dark"] .history-page .report-actions a{background:#2c5d93!important;color:#fff!important;border-color:#527cb2!important}
+html[data-theme="dark"] :is(.ingredient-mobile-name,.alias-mobile-name,.allergen-mobile-name,.ingredient-mobile-value,.alias-mobile-value,.allergen-mobile-value,.mapping-mobile-value,.history-card-value){color:var(--lw-heading)!important}
+html[data-theme="dark"] :is(.ingredient-mobile-label,.alias-mobile-label,.allergen-mobile-label,.mapping-mobile-label,.mapping-mobile-number,.history-card-label){color:var(--lw-muted)!important}

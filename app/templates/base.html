@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <script>try{const t=localStorage.getItem("labelwise-theme");if(t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
+    <script>try{const t=sessionStorage.getItem("labelwise-theme-v2");if(t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
     <title>{% block title %}LabelWise{% endblock %}</title>
     {% if request.endpoint == "auth.home" and request.host == "labelwise.foodlabel-app.workers.dev" and request.is_secure and not current_user.is_authenticated %}
         <meta name="description" content="Analyze food product ingredients, identify potential allergens and understand ingredient risk information with LabelWise.">
@@ -114,7 +114,7 @@
     </footer>
 
     <script>
-    (()=>{const buttons=document.querySelectorAll('[data-theme-toggle]');function refresh(){const dark=document.documentElement.dataset.theme==='dark';buttons.forEach(b=>{b.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');b.setAttribute('aria-pressed',String(dark));b.querySelector('span').textContent=dark?'☀':'☾';});}buttons.forEach(b=>b.addEventListener('click',()=>{const dark=document.documentElement.dataset.theme==='dark';if(dark)delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme='dark';try{localStorage.setItem('labelwise-theme',dark?'light':'dark')}catch{}refresh()}));refresh()})();
+    (()=>{const buttons=document.querySelectorAll('[data-theme-toggle]');function refresh(){const dark=document.documentElement.dataset.theme==='dark';buttons.forEach(b=>{b.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');b.setAttribute('aria-pressed',String(dark));b.querySelector('span').textContent=dark?'☀':'☾';});}buttons.forEach(b=>b.addEventListener('click',()=>{const dark=document.documentElement.dataset.theme==='dark';if(dark)delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme='dark';try{sessionStorage.setItem('labelwise-theme-v2',dark?'light':'dark')}catch{}refresh()}));refresh()})();
     document.addEventListener("DOMContentLoaded", () => {
         const form = document.querySelector("form[data-browser-ocr]");
         if (!form) return;
