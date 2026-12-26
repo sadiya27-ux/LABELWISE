@@ -431,6 +431,10 @@
     }
 
     .admin-table tbody td:nth-child(5)::before {
+        content: "SAVED SCANS";
+    }
+
+    .admin-table tbody td:nth-child(6)::before {
         content: "ACTION";
     }
 
@@ -438,7 +442,8 @@
     .admin-table tbody td:nth-child(2)::before,
     .admin-table tbody td:nth-child(3)::before,
     .admin-table tbody td:nth-child(4)::before,
-    .admin-table tbody td:nth-child(5)::before {
+    .admin-table tbody td:nth-child(5)::before,
+    .admin-table tbody td:nth-child(6)::before {
         display: block;
         color: #8795a8;
         font-size: 10px;
@@ -494,7 +499,7 @@
 
     /* ACTION */
 
-    .admin-table tbody td:nth-child(5) {
+    .admin-table tbody td:nth-child(6) {
         align-self: center;
     }
 
@@ -526,7 +531,7 @@
 
     /* EMPTY STATE */
 
-    .admin-table tbody tr td[colspan="5"] {
+    .admin-table tbody tr td[colspan="6"] {
         grid-column: 1 / -1;
         text-align: center;
         padding: 18px 8px;
@@ -660,11 +665,11 @@
 
     <!-- REGISTERED USERS -->
 
-    <section class="admin-users-section">
+    <section class="admin-users-section" id="registered-users">
 
         <div class="admin-users-heading">
             <h2>Registered Users</h2>
-            <p>View registered accounts and manage user access.</p>
+            <p>View registered accounts and actual saved scan activity. Personal report content remains private.</p>
         </div>
 
         <div class="admin-table-card">
@@ -677,6 +682,7 @@
                         <th>Name</th>
                         <th>Email</th>
                         <th>Role</th>
+                        <th>Scans</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -698,6 +704,7 @@
                             </span>
                         </td>
 
+                        <td>{{ scan_counts.get(user.user_id, 0) }}</td>
                         <td>
 
                             {% if user.role != 'admin' and user.user_id != current_user.user_id %}
@@ -735,7 +742,7 @@
                     {% else %}
 
                     <tr>
-                        <td colspan="5">No registered users found.</td>
+                        <td colspan="6">No registered users found.</td>
                     </tr>
 
                     {% endfor %}
@@ -746,6 +753,12 @@
 
         </div>
 
+    {% if pagination.pages > 1 %}
+        <div class="portal-pagination"><span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+            {% if pagination.has_prev %}<a href="{{ url_for('admin.dashboard', page=pagination.prev_num, q=search) }}#registered-users">Previous</a>{% endif %}
+            {% if pagination.has_next %}<a href="{{ url_for('admin.dashboard', page=pagination.next_num, q=search) }}#registered-users">Next</a>{% endif %}
+        </div>
+        {% endif %}
     </section>
 
 </div>

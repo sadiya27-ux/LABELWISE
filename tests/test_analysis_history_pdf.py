@@ -29,10 +29,10 @@ def test_history_requires_login(client):
     assert response.status_code == 302
 
 
-def test_admin_cannot_access_user_history(login_admin):
+def test_admin_can_access_own_user_history(login_admin):
     response = login_admin.get("/analyzer/history")
 
-    assert response.status_code == 403
+    assert response.status_code == 200
 
 
 def test_history_only_shows_logged_in_users_records(

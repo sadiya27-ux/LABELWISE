@@ -192,6 +192,7 @@
         <div class="saved-products-card">
 
             <h2>My Saved Products</h2>
+            {% if search %}<p>Search results for "{{ search }}" · <a href="{{ url_for('analyzer.history', q=search) }}">Search analysis history</a></p>{% endif %}
 
             <p class="saved-products-description">
                 View the products you have previously uploaded
@@ -258,7 +259,7 @@
 
                 <div class="no-saved-products">
 
-                    <strong>No saved products yet.</strong>
+                    <strong>{{ "No matching saved products." if search else "No saved products yet." }}</strong>{% if search %}<p><a href="{{ url_for('products.saved_products') }}">Clear search</a></p>{% endif %}
 
                     <p>
                         Your uploaded products will appear here

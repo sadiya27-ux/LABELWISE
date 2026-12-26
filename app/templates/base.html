@@ -1,9 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <script>try{const t=localStorage.getItem("labelwise-theme");if(t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
     <title>{% block title %}LabelWise{% endblock %}</title>
     {% if request.endpoint == "auth.home" and request.host == "labelwise.foodlabel-app.workers.dev" and request.is_secure and not current_user.is_authenticated %}
         <meta name="description" content="Analyze food product ingredients, identify potential allergens and understand ingredient risk information with LabelWise.">
@@ -20,6 +21,7 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/portal.css') }}">
     <style>
         .login-card .field-errors, .register-card .field-errors { margin-top: 5px; }
         .login-card .field-errors .error, .register-card .field-errors .error {
@@ -37,65 +39,56 @@
     </style>
 </head>
 
-<body>
-
-    <nav class="navbar">
-
-        <a class="brand" href="{{ url_for('auth.home') }}">
-            <img
-                src="{{ url_for('static', filename='images/logo-web.png') }}"
-                alt="LabelWise Logo"
-            >
-            <span class="brand-name">LabelWise</span>
+{% set admin_portal = current_user.is_authenticated and request.blueprint == 'admin' %}
+{% set personal_portal = current_user.is_authenticated and not admin_portal %}
+{% macro icon(name) -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if name == 'home' %}<path d="m3 10 9-7 9 7v10H14v-6h-4v6H3z"/>
+{% elif name == 'products' %}<rect x="4" y="7" width="16" height="14" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/>
+{% elif name == 'scan' %}<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3M7 12h10"/><circle cx="12" cy="12" r="3"/>
+{% elif name == 'history' %}<path d="M3 12a9 9 0 1 0 3-7M3 4v5h5m4-3v6l4 2"/>
+{% elif name == 'settings' %}<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+{% elif name == 'dashboard' %}<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>
+{% endif %}</svg>
+{%- endmacro %}
+<body class="{{ 'admin-portal' if admin_portal else ('personal-portal' if personal_portal else 'guest-portal') }}">
+    <nav class="navbar portal-topbar" aria-label="Account and brand">
+        <a class="brand" href="{{ url_for('admin.dashboard') if admin_portal else url_for('auth.home') }}">
+            <img src="{{ url_for('static', filename='images/logo-web.png') }}" alt="LabelWise Logo">
+            <span class="brand-name">LabelWise{% if admin_portal %}<small>Admin workspace</small>{% endif %}</span>
         </a>
-
-        <div class="nav-links">
-
-            {% if current_user.is_authenticated %}
-
-                <a href="{{ url_for('auth.home') }}">Home</a>
-
-                {% if current_user.role != 'admin' %}
-                    <a href="{{ url_for('products.saved_products') }}">
-                        Saved Products
-                    </a>
-
-                    <a href="{{ url_for('analyzer.history') }}">
-                        Analyzer History
-                    </a>
-
-                    <a href="{{ url_for('assistant.chat') }}">
-                        AI Assistant
-                    </a>
-
-                    <a href="{{ url_for('user.dietary_profile') }}">
-                        My Dietary Profile
-                    </a>
-                {% endif %}
-
-                {% if current_user.role == 'admin' %}
-                    <a href="{{ url_for('admin.dashboard') }}">
-                        Admin
-                    </a>
-                {% endif %}
-
-                <form action="{{ url_for('auth.logout') }}" method="POST">
-                    <input
-                        type="hidden"
-                        name="csrf_token"
-                        value="{{ csrf_token() }}"
-                    >
-
-                    <button type="submit" class="nav-logout">
-                        Logout
-                    </button>
-                </form>
-
+        {% if current_user.is_authenticated %}
+        <form class="portal-search" role="search" method="GET" action="{{ url_for('admin.dashboard') if admin_portal else url_for('products.saved_products') }}">
+            <input name="q" maxlength="100" type="search" aria-label="{{ 'Search user accounts' if admin_portal else 'Search your saved products' }}" placeholder="{{ 'Search accounts' if admin_portal else 'Search saved products' }}" value="{{ request.args.get('q','')[:100] }}">
+            <button type="submit" aria-label="Search">⌕</button>
+        </form>
+        <div class="portal-account">
+            {% if admin_portal %}<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme"><span aria-hidden="true">☀</span></button>{% endif %}
+            {% if current_user.role == 'admin' %}
+            <a class="portal-switch" href="{{ url_for('auth.home') if admin_portal else url_for('admin.dashboard') }}">{{ 'User portal' if admin_portal else 'Admin dashboard' }}</a>
             {% endif %}
-
+            <a href="{{ url_for('auth.settings') }}" class="portal-avatar" aria-label="Account settings">{{ current_user.name[:1]|upper }}</a>
         </div>
-
+        {% endif %}
     </nav>
+
+    {% if personal_portal %}
+    <nav class="portal-dock" aria-label="Main navigation">
+        {% for label, endpoint, symbol in [('Home','auth.home','home'),('Products','products.saved_products','products'),('Scan','analyzer.upload','scan'),('History','analyzer.history','history'),('Settings','auth.settings','settings')] %}
+        {% set active = request.endpoint == endpoint or (symbol == 'products' and request.blueprint == 'products') or (symbol == 'history' and request.endpoint in ['analyzer.history_detail','analyzer.download_report']) or (symbol == 'settings' and request.blueprint == 'user') %}
+        <a href="{{ url_for(endpoint) }}" class="dock-item {{ 'scan-action' if symbol == 'scan' else '' }}" {% if active %}aria-current="page"{% endif %}><span class="dock-icon">{{ icon(symbol) }}</span><span>{{ label }}</span></a>
+        {% endfor %}
+    </nav>
+    {% elif admin_portal %}
+    <nav class="admin-workspace-nav" aria-label="Admin workspace">
+        <a href="{{ url_for('admin.dashboard') }}" {% if request.endpoint == 'admin.dashboard' %}aria-current="page"{% endif %}>{{ icon('dashboard') }}Overview</a>
+        <a href="{{ url_for('admin.dashboard') }}#registered-users">Accounts</a>
+        <a href="{{ url_for('admin.ingredients') }}">Ingredients</a>
+        <a href="{{ url_for('admin.aliases') }}">Aliases</a>
+        <a href="{{ url_for('admin.allergens') }}">Allergens</a>
+        <a href="{{ url_for('admin.ingredient_allergens') }}">Mappings</a>
+    </nav>
+    {% endif %}
 
     <main class="container">
 
@@ -116,6 +109,7 @@
     </footer>
 
     <script>
+    (()=>{const buttons=document.querySelectorAll('[data-theme-toggle]');function refresh(){const dark=document.documentElement.dataset.theme==='dark';buttons.forEach(b=>{b.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');b.setAttribute('aria-pressed',String(dark));b.querySelector('span').textContent=dark?'☀':'☾';});}buttons.forEach(b=>b.addEventListener('click',()=>{const dark=document.documentElement.dataset.theme==='dark';if(dark)delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme='dark';try{localStorage.setItem('labelwise-theme',dark?'light':'dark')}catch{}refresh()}));refresh()})();
     document.addEventListener("DOMContentLoaded", () => {
         const form = document.querySelector("form[data-browser-ocr]");
         if (!form) return;

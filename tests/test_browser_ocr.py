@@ -94,4 +94,4 @@ def test_browser_report_storage_requires_owner(app, login_user, normal_user, adm
         session["_user_id"] = str(admin_user)
         session["_fresh"] = True
     with app.app_context():
-        assert other.get(f"/analyzer/download/{filename}").status_code == 403
+        assert other.get(f"/analyzer/download/{filename}").status_code == 404

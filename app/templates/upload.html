@@ -349,7 +349,7 @@
 
         <div class="hero">
 
-            <div class="hero-icon">🥗</div>
+            <div class="hero-icon">{{ icon('scan') }}</div>
 
             <h1>Food Ingredient Analyzer</h1>
 
@@ -360,6 +360,10 @@
             </p>
 
         </div>
+        <nav class="scanner-modes" aria-label="Scan types">
+            <a href="{{ url_for('analyzer.upload') }}" aria-current="page">Ingredient label</a>
+            <a href="{{ url_for('products.index') }}">Product + nutrition</a>
+        </nav>
 
         <!-- ANALYZER CARD -->
 

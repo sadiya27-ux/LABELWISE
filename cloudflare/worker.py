@@ -4,6 +4,7 @@ from urllib.parse import urlsplit
 
 from sqlalchemy.engine import URL
 from sqlalchemy.pool import NullPool
+from sqlalchemy.orm import configure_mappers
 from workers import WorkerEntrypoint, Response, wsgi
 
 from app import create_app, worker_route_group, prepare_worker_templates
@@ -14,6 +15,11 @@ from app import models
 from app.routes import auth, analyzer, admin, products, user, assistant
 import sqlalchemy.dialects.postgresql.pg8000
 import pg8000
+
+# Configure all model mappings in the deployment snapshot, without opening a
+# database connection. Otherwise the first real query configures every mapping
+# and can exhaust the HTTP CPU budget.
+configure_mappers()
 
 # The templates are compiled only, never rendered with user or binding data.
 prepare_worker_templates()

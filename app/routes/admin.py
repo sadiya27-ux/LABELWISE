@@ -10,7 +10,7 @@ from flask import (
 )
 
 from flask_login import login_required, current_user
-from sqlalchemy import func
+from sqlalchemy import func, or_, case, select
 
 from app.extensions import db
 
@@ -51,71 +51,49 @@ def dashboard():
 
     admin_required()
 
-    total_users = User.query.count()
-    total_analyses = AnalysisHistory.query.count()
-    total_ingredients = Ingredient.query.count()
-    total_allergens = Allergen.query.count()
+    # Aggregate the dashboard counters in two database round trips instead
+    # of issuing one query for every card. The outer join retains records
+    # without an assigned risk category.
+    total_users, total_analyses, total_allergens = db.session.execute(select(
+        select(func.count(User.user_id)).scalar_subquery(),
+        select(func.count(AnalysisHistory.analysis_id)).scalar_subquery(),
+        select(func.count(Allergen.allergen_id)).scalar_subquery(),
+    )).one()
 
-    classified_ingredients = (
-        Ingredient.query
-        .join(
-            RiskClassification,
-            Ingredient.risk_id == RiskClassification.risk_id
+    risk_name = func.lower(func.trim(RiskClassification.classification_name))
+    def count_if(condition):
+        return func.coalesce(func.sum(case((condition, 1), else_=0)), 0)
+
+    def missing(column):
+        return or_(column.is_(None), func.trim(column) == "")
+
+    (total_ingredients, classified_ingredients, unclassified_ingredients,
+     insufficient_information, starter_records, missing_additive_codes,
+     missing_descriptions, missing_food_purposes) = db.session.execute(
+        select(
+            func.count(Ingredient.ingredient_id),
+            count_if(risk_name.in_(["low concern", "moderate concern", "high concern"])),
+            count_if(Ingredient.risk_id.is_(None)),
+            count_if(risk_name == "insufficient information"),
+            count_if(Ingredient.data_status == "starter"),
+            count_if(missing(Ingredient.additive_code)),
+            count_if(missing(Ingredient.description)),
+            count_if(missing(Ingredient.food_purpose)),
+        ).select_from(Ingredient).outerjoin(
+            RiskClassification, Ingredient.risk_id == RiskClassification.risk_id
         )
-        .filter(
-            func.lower(
-                func.trim(RiskClassification.classification_name)
-            ).in_([
-                "low concern",
-                "moderate concern",
-                "high concern"
-            ])
-        )
-        .count()
-    )
+    ).one()
 
-    unclassified_ingredients = Ingredient.query.filter(
-        Ingredient.risk_id.is_(None)
-    ).count()
-
-    insufficient_information = (
-        Ingredient.query
-        .join(
-            RiskClassification,
-            Ingredient.risk_id == RiskClassification.risk_id
-        )
-        .filter(
-            func.lower(
-                func.trim(RiskClassification.classification_name)
-            ) == "insufficient information"
-        )
-        .count()
-    )
-
-    starter_records = Ingredient.query.filter_by(
-        data_status="starter"
-    ).count()
-
-    missing_additive_codes = Ingredient.query.filter(
-        (Ingredient.additive_code.is_(None))
-        | (func.trim(Ingredient.additive_code) == "")
-    ).count()
-
-    missing_descriptions = Ingredient.query.filter(
-        (Ingredient.description.is_(None))
-        | (func.trim(Ingredient.description) == "")
-    ).count()
-
-    missing_food_purposes = Ingredient.query.filter(
-        (Ingredient.food_purpose.is_(None))
-        | (func.trim(Ingredient.food_purpose) == "")
-    ).count()
-
-    users = (
-        User.query
-        .order_by(User.created_at.desc())
-        .all()
-    )
+    page = max(1, min(10000, request.args.get("page", default=1, type=int) or 1))
+    search = request.args.get("q", "").strip()[:100]
+    query = User.query
+    if search:
+        query = query.filter(or_(User.name.icontains(search, autoescape=True), User.email.icontains(search, autoescape=True)))
+    pagination = query.order_by(User.created_at.desc(), User.user_id.desc()).paginate(page=page, per_page=25, error_out=False)
+    users = pagination.items
+    scan_counts = dict(db.session.query(AnalysisHistory.user_id, func.count(AnalysisHistory.analysis_id))
+        .filter(AnalysisHistory.user_id.in_([u.user_id for u in users]))
+        .group_by(AnalysisHistory.user_id).all()) if users else {}
 
     return render_template(
         "admin_dashboard.html",
@@ -130,7 +108,7 @@ def dashboard():
         missing_additive_codes=missing_additive_codes,
         missing_descriptions=missing_descriptions,
         missing_food_purposes=missing_food_purposes,
-        users=users
+        users=users, pagination=pagination, scan_counts=scan_counts, search=search
     )
 
 

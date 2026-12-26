@@ -13,10 +13,10 @@ def test_dietary_profile_requires_login(client):
     assert response.status_code in (302, 401)
 
 
-def test_admin_cannot_access_dietary_profile(login_admin):
+def test_admin_can_access_own_dietary_profile(login_admin):
     response = login_admin.get("/profile")
 
-    assert response.status_code == 403
+    assert response.status_code == 200
 
 
 def test_user_can_view_dietary_profile(login_user):

@@ -20,20 +20,15 @@
 
         <p>Your role: {{ current_user.role }}</p>
 
+        <div class="home-actions">
+            <a href="{{ url_for('analyzer.upload') }}" class="btn portal-primary">Scan ingredient label</a>
+            <a href="{{ url_for('products.index') }}" class="btn">Scan product &amp; nutrition</a>
+            <a href="{{ url_for('assistant.chat') }}" class="btn">Ingredient assistant</a>
+        </div>
         {% if current_user.role == "admin" %}
 
             <a href="{{ url_for('admin.dashboard') }}" class="btn">
                 Admin Dashboard
-            </a>
-
-        {% else %}
-
-            <a href="{{ url_for('analyzer.upload') }}" class="btn">
-                Analyze Food Product
-            </a>
-
-            <a href="{{ url_for('products.index') }}" class="btn">
-                Product Recommendation Assistant
             </a>
 
         {% endif %}

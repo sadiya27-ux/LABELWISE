@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Settings | LabelWise{% endblock %}
+{% block content %}
+<section class="portal-settings">
+    <h1>Settings</h1><p class="settings-intro">Manage your account and personal preferences.</p>
+    <div class="settings-card account-summary">
+        <span class="portal-avatar">{{ current_user.name[:1]|upper }}</span>
+        <div><h2>{{ current_user.name }}</h2><p>{{ current_user.email }}</p><span class="role-badge">{{ current_user.role|title }} · {{ 'Verified email' if current_user.email_verified else 'Unverified email' }}</span></div>
+    </div>
+    <div class="settings-card">
+        <h2>Personal preferences</h2><button type="button" class="settings-link" data-theme-toggle aria-pressed="false">Light / Dark appearance <span aria-hidden="true">☾</span></button><a class="settings-link" href="{{ url_for('user.dietary_profile') }}">Dietary profile <span>›</span></a>
+        <a class="settings-link" href="{{ url_for('assistant.chat') }}">Ingredient assistant <span>›</span></a>
+    </div>
+    <div class="settings-card"><h2>Account &amp; privacy</h2>
+        <a class="settings-link" href="{{ url_for('auth.forgot_password') }}">Password recovery <span>›</span></a>
+        <details><summary>How personal information is used</summary><p>Your signed-in account owns its scan history, saved products and dietary profile. Only enter information you want to use for analysis. You can remove your dietary profile from the dietary profile page.</p><p>LabelWise provides informational estimates, not medical or dietary advice. Always verify ingredient and allergen information on the original packaging.</p></details>
+        {% if current_user.role == 'admin' %}<a class="settings-link" href="{{ url_for('admin.dashboard') }}">Admin workspace <span>›</span></a>{% endif %}
+        <form method="POST" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="settings-link settings-logout" type="submit">Sign out</button></form>
+    </div>
+</section>
+{% endblock %}

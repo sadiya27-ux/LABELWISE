@@ -118,14 +118,13 @@ class ProductService:
             user_id=user_id
         ).first()
 
-    def get_user_products(self, user_id):
+    def get_user_products(self, user_id, search=None):
         """Return products belonging only to this user."""
 
-        return FoodProduct.query.filter_by(
-            user_id=user_id
-        ).order_by(
-            FoodProduct.created_at.desc()
-        ).all()
+        query = FoodProduct.query.filter_by(user_id=user_id)
+        if search:
+            query = query.filter(FoodProduct.product_name.icontains(search, autoescape=True))
+        return query.order_by(FoodProduct.created_at.desc()).all()
 
     def delete_product(self, user_id, product_id):
         """Delete only a product owned by this user."""

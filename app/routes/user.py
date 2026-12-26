@@ -19,9 +19,9 @@ from app.models import DietaryProfile
 user = Blueprint("user", __name__)
 
 
-# USER-ONLY ACCESS PROTECTION
+# PERSONAL PORTAL ACCESS (records remain scoped to the signed-in account)
 def user_only():
-    if current_user.role == "admin":
+    if current_user.role not in ("user", "admin"):
         abort(403)
 
 

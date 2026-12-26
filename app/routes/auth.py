@@ -20,7 +20,8 @@ from flask import (
 from flask_login import (
     login_user,
     logout_user,
-    current_user
+    current_user,
+    login_required
 )
 
 from flask_mail import Message
@@ -32,6 +33,8 @@ from app.extensions import mail
 from app.models import User
 from app.forms import RegistrationForm, LoginForm, ForgotPasswordForm, ResetPasswordForm
 from app.services.password_service import create_password_hash
+from app.services.login_lookup import lookup_worker_login
+from werkzeug.exceptions import ServiceUnavailable
 
 
 auth = Blueprint("auth", __name__)
@@ -163,6 +166,12 @@ def send_verification_safely(user):
 @auth.route("/")
 def home():
     return render_template("home.html")
+
+
+@auth.route("/settings")
+@login_required
+def settings():
+    return render_template("settings.html")
 
 
 @auth.route("/register", methods=["GET", "POST"])
@@ -306,11 +315,31 @@ def login():
 
         email = form.email.data.strip().lower()
 
-        user = User.query.filter_by(email=email).first()
+        try:
+            if current_app.config.get("WORKER_ROUTE_GROUP") == "auth" and "workers.env" in request.environ:
+                user = lookup_worker_login(email, request.environ["workers.env"])
+            else:
+                user = User.query.filter_by(email=email).first()
+            correct_password = user is not None and user.check_password(form.password.data)
+        except ServiceUnavailable:
+            flash("Login is temporarily unavailable. Please try again shortly.", "warning")
+            return render_template("login.html", form=form), 503
 
-        if user and user.check_password(form.password.data):
+        if correct_password:
 
             if not user.email_verified:
+
+                # Verification resend needs the persistent ORM row. Ordinary
+                # verified logins do not need to initialize ORM relationships.
+                if not isinstance(user, User):
+                    fresh = db.session.get(User, user.user_id)
+                    if fresh is None or not hmac.compare_digest(fresh.password_hash, user.password_hash):
+                        flash("Please try signing in again.", "warning")
+                        return redirect(url_for("auth.login"))
+                    if fresh.email_verified:
+                        flash("Your email is now verified. Please sign in again.", "success")
+                        return redirect(url_for("auth.login"))
+                    user = fresh
 
                 if not claim_verification_resend(user):
                     flash("Your email is not verified. If a verification email arrived, open its latest link and confirm your email. Otherwise, wait a minute before requesting another email.", "warning")
