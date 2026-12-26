@@ -452,8 +452,16 @@ def forgot_password():
         except Exception as error:
             db.session.rollback()
             current_app.logger.warning("Password reset request unavailable (%s).", type(error).__name__)
-        flash(RESET_GENERIC, "info")
-        return redirect(url_for("auth.forgot_password"))
+        # Give every valid request the same result, regardless of account
+        # existence, cooldown, or mail-delivery outcome. Never expose an address
+        # or reset token in the URL or confirmation state.
+        session["password_recovery_requested"] = True
+        return redirect(url_for("auth.forgot_password", submitted=1))
+    if (request.method == "GET" and request.args.get("submitted") == "1"
+            and session.get("password_recovery_requested") is True):
+        return render_template("password_recovery.html", reset=False,
+                               requested=True, confirmation_message=RESET_GENERIC)
+    session.pop("password_recovery_requested", None)
     return render_template("password_recovery.html", form=form, reset=False, token="")
 
 
