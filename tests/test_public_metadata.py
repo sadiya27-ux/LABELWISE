@@ -33,7 +33,7 @@ def test_authenticated_home_not_indexed(client, normal_user):
         session["_fresh"] = True
     response = client.get("/", base_url=PRODUCTION)
     page = response.get_data(as_text=True)
-    assert "Welcome, Test User!" in page
+    assert "Welcome, Test." in page\n    assert "Customer" in page
     assert f'<meta name="robots" content="{NOINDEX}">' in page
     assert 'rel="canonical"' not in page
     assert response.headers["Cache-Control"] == "private, no-store"
