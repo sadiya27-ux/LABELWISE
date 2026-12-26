@@ -156,8 +156,9 @@ def create_app(test_config=None):
         if request.endpoint != "static":
             response.headers["Cache-Control"] = "private, no-store"
             response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["X-Frame-Options"] = "DENY"
             response.headers["Referrer-Policy"] = (
-                "no-referrer" if request.endpoint in {"auth.verify_email", "auth.confirm_email"} else "same-origin"
+                "no-referrer" if request.endpoint in {"auth.verify_email", "auth.verify_email_fragment", "auth.confirm_email"} else "same-origin"
             )
             if request.endpoint != "auth.home":
                 response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
