@@ -121,3 +121,16 @@ def test_unit_misread_is_flagged(svc, text, field, value):
 ])
 def test_no_false_unit_misread_flag(svc, text):
     assert svc.find_possible_unit_misreads(text) == {}
+
+@pytest.mark.parametrize("line, field", [
+    ("Protein -6g", "protein_g"),
+    ("Energy -450 kcal", "energy_kcal"),
+    ("Sodium −320 mg", "sodium_mg"),
+    ("Total Fat -0.2 g", "total_fat_g"),
+])
+def test_negative_ocr_amount_is_not_silently_made_positive(svc, line, field):
+    assert svc.extract_nutrition(line)[field] is None
+
+
+def test_spaced_label_separator_is_supported(svc):
+    assert svc.extract_nutrition("Protein - 6g")["protein_g"] == 6
