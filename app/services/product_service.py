@@ -1,17 +1,25 @@
 from app.extensions import db
 from app.models import FoodProduct, ProductNutrition
 
-from app.services.ocr_service import OCRService
-from app.services.nutrition_ocr_service import NutritionOCRService
-from app.services.nutrition_service import NutritionService
+from functools import cached_property
 
 
 class ProductService:
 
-    def __init__(self):
-        self.ingredient_ocr = OCRService()
-        self.nutrition_ocr = NutritionOCRService()
-        self.nutrition_service = NutritionService()
+    @cached_property
+    def ingredient_ocr(self):
+        from app.services.ocr_service import OCRService
+        return OCRService()
+
+    @cached_property
+    def nutrition_ocr(self):
+        from app.services.nutrition_ocr_service import NutritionOCRService
+        return NutritionOCRService()
+
+    @cached_property
+    def nutrition_service(self):
+        from app.services.nutrition_service import NutritionService
+        return NutritionService()
 
     def analyze_label_images(
         self,

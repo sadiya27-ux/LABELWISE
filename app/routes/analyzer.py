@@ -23,7 +23,6 @@ from sqlalchemy.orm import selectinload
 from app.extensions import db
 from app.models import AnalysisHistory, AnalysisDetail
 
-from app.services.ocr_service import OCRService
 from app.services.report_service import ReportService
 from app.services.report_storage import generate_report_pdf, save_report, load_report
 
@@ -97,6 +96,7 @@ def upload():
 
             # OCR AND INGREDIENT ANALYSIS
 
+            from app.services.ocr_service import OCRService
             ocr_service = OCRService()
 
             if browser_ocr:

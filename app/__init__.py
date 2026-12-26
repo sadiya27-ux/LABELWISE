@@ -7,6 +7,7 @@ from flask import Flask, render_template_string, request, url_for, session
 from flask_wtf.csrf import CSRFError
 from werkzeug.exceptions import RequestEntityTooLarge
 from sqlalchemy import inspect, text
+from jinja2 import BytecodeCache
 
 from config import Config
 from app.extensions import db, login_manager, csrf, mail
@@ -127,6 +128,60 @@ def migrate_email_verification():
 # APPLICATION FACTORY
 # =====================================
 
+# Worker requests initialize only their own route group. Local and Docker
+# deployments continue to register every blueprint.
+def worker_route_group(path):
+    for name in ("admin", "analyzer", "products"):
+        prefix = "/" + name
+        if path == prefix or path.startswith(prefix + "/"):
+            return name
+    if path in ("/profile", "/profile/delete"):
+        return "user"
+    if path == "/assistant":
+        return "assistant"
+    return "auth"
+
+
+NAVIGATION_RULES = {
+    "admin.dashboard": "/admin/",
+    "analyzer.upload": "/analyzer/",
+    "analyzer.history": "/analyzer/history",
+    "products.index": "/products/",
+    "products.saved_products": "/products/saved",
+    "assistant.chat": "/assistant",
+    "user.dietary_profile": "/profile",
+}
+
+
+class WorkerTemplateCache(BytecodeCache):
+    """Keep compiled templates in the deployment snapshot, not in request data."""
+    def __init__(self):
+        self.codes = {}
+
+    def load_bytecode(self, bucket):
+        code = self.codes.get((bucket.key, bucket.checksum))
+        if code is not None:
+            bucket.code = code
+
+    def dump_bytecode(self, bucket):
+        self.codes[(bucket.key, bucket.checksum)] = bucket.code
+
+
+_worker_template_cache = None
+
+
+def prepare_worker_templates():
+    """Compile templates at deployment time without secrets, DB, or a request."""
+    global _worker_template_cache
+    shell = Flask(__name__, instance_relative_config=True)
+    shell.jinja_env.filters["ist_datetime"] = format_ist_datetime
+    cache = WorkerTemplateCache()
+    shell.jinja_env.bytecode_cache = cache
+    for name in shell.jinja_env.list_templates():
+        shell.jinja_env.get_template(name)
+    _worker_template_cache = cache
+
+
 def create_app(test_config=None):
 
     app = Flask(
@@ -140,6 +195,8 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     app.jinja_env.filters["ist_datetime"] = format_ist_datetime
+    if app.config.get("WORKER_ROUTE_GROUP") is not None and _worker_template_cache is not None:
+        app.jinja_env.bytecode_cache = _worker_template_cache
 
     os.makedirs(app.instance_path, exist_ok=True)
 
@@ -221,26 +278,30 @@ def create_app(test_config=None):
     # =================================
 
     from app.routes.auth import auth
-    from app.routes.analyzer import analyzer
-    from app.routes.admin import admin
-    from app.routes.products import products
-    from app.routes.user import user
-    from app.routes.assistant import assistant
-
-    # =================================
-    # REGISTER BLUEPRINTS
-    # =================================
-
     app.register_blueprint(auth)
-    app.register_blueprint(analyzer)
-    app.register_blueprint(admin)
-    app.register_blueprint(products)
-    app.register_blueprint(user)
-    app.register_blueprint(assistant)
 
-    # =================================
-    # DATABASE INITIALIZATION
-    # =================================
+    group = app.config.get("WORKER_ROUTE_GROUP")
+    if group is None or group == "analyzer":
+        from app.routes.analyzer import analyzer
+        app.register_blueprint(analyzer)
+    if group is None or group == "admin":
+        from app.routes.admin import admin
+        app.register_blueprint(admin)
+    if group is None or group == "products":
+        from app.routes.products import products
+        app.register_blueprint(products)
+    if group is None or group == "user":
+        from app.routes.user import user
+        app.register_blueprint(user)
+    if group is None or group == "assistant":
+        from app.routes.assistant import assistant
+        app.register_blueprint(assistant)
+
+    if group is not None:
+        # Build-only navigation rules cannot dispatch requests.
+        for endpoint, path in NAVIGATION_RULES.items():
+            if endpoint not in app.view_functions:
+                app.add_url_rule(path, endpoint=endpoint, build_only=True)
 
     if not app.config.get("SKIP_DB_MIGRATIONS", False):
 
