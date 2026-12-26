@@ -150,3 +150,45 @@ def test_history_has_bounded_pages_and_does_not_leak_foreign_records(app, login_
     assert b"OWN-00" in second.data and b"OWN-25" not in second.data
     assert b"FOREIGN-PRIVATE" not in first.data + second.data
     assert b"Page 1 of 2" in invalid.data
+
+
+def test_owned_kv_report_has_private_download_headers(app, login_user, normal_user, monkeypatch):
+    app.config["REPORTS_KV"] = True
+    payload = b"%PDF-1.4 synthetic owned report"
+    calls = []
+    def load(filename):
+        calls.append(filename)
+        return payload
+    monkeypatch.setattr("app.routes.analyzer.load_report", load)
+    create_analysis(normal_user, pdf_filename="owned_kv.pdf")
+    response = login_user.get("/analyzer/download/owned_kv.pdf")
+    assert response.status_code == 200
+    assert response.data == payload
+    assert calls == ["owned_kv.pdf"]
+    assert "private" in response.headers["Cache-Control"]
+    assert "no-store" in response.headers["Cache-Control"]
+    assert "noindex" in response.headers["X-Robots-Tag"]
+
+
+def test_missing_legacy_kv_report_does_not_fall_back_to_unverified_storage(
+    app, login_user, normal_user, monkeypatch, tmp_path
+):
+    app.config.update(REPORTS_KV=True, REPORT_FOLDER=str(tmp_path))
+    (tmp_path / "legacy_report.pdf").write_bytes(b"%PDF-1.4 synthetic old local bytes")
+    create_analysis(normal_user, pdf_filename="legacy_report.pdf")
+    monkeypatch.setattr("app.routes.analyzer.load_report", lambda filename: None)
+    response = login_user.get("/analyzer/download/legacy_report.pdf")
+    assert response.status_code == 404
+    assert b"synthetic old local bytes" not in response.data
+    assert b"PDF report unavailable" in response.data
+    assert b"View saved analysis" in response.data
+
+
+def test_foreign_kv_report_never_reaches_storage(app, login_user, admin_user, monkeypatch):
+    app.config["REPORTS_KV"] = True
+    create_analysis(admin_user, pdf_filename="foreign_kv.pdf")
+    def must_not_read(filename):
+        raise AssertionError("Foreign report storage was accessed")
+    monkeypatch.setattr("app.routes.analyzer.load_report", must_not_read)
+    response = login_user.get("/analyzer/download/foreign_kv.pdf")
+    assert response.status_code == 404

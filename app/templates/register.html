@@ -14,7 +14,7 @@
             <p>Register to use LabelWise and explore food ingredient information.</p>
         </div>
 
-        <form method="POST" novalidate>
+        <form method="POST" novalidate data-auth-form="register">
 
             {{ form.hidden_tag() }}
 
@@ -92,7 +92,7 @@
 
                     <button type="button"
                             class="password-toggle"
-                            data-target="register-confirm-password" aria-label="Show password" aria-controls="register-confirm-password" aria-pressed="false">
+                            data-target="register-confirm-password" aria-label="Show confirmation password" aria-controls="register-confirm-password" aria-pressed="false">
                         Show
                     </button>
                 </div>
@@ -191,15 +191,19 @@
     width: 100%;
 }
 
-.password-wrapper input {
+.register-card .password-wrapper input {
     width: 100%;
-    padding-right: 75px;
+    padding-right: 84px;
+    margin-bottom: 0;
+    min-height: 48px;
     box-sizing: border-box;
 }
 
 .password-toggle {
     position: absolute;
-    right: 10px;
+    right: 6px;
+    min-width: 44px;
+    min-height: 44px;
     top: 50%;
     transform: translateY(-50%);
 
@@ -208,6 +212,12 @@
     color: #2563eb;
     font-weight: 700;
     cursor: pointer;
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid #1d4ed8;
+    outline-offset: 1px;
+    border-radius: 4px;
 }
 
 .password-toggle:hover {
@@ -254,6 +264,10 @@
     .register-card {
         padding: 23px;
     }
+
+    .register-card input {
+        font-size: 16px;
+    }
 }
 
 </style>
@@ -280,11 +294,13 @@ document.querySelectorAll(".password-toggle").forEach(function(button) {
 
         button.setAttribute(
             "aria-label",
-            isHidden ? "Hide password" : "Show password"
+            (isHidden ? "Hide " : "Show ") +
+            (button.dataset.target === "register-confirm-password" ? "confirmation password" : "password")
         );
     });
 
 });
 </script>
+<script src="{{ url_for('static', filename='js/auth-form.js') }}" defer></script>
 
 {% endblock %}

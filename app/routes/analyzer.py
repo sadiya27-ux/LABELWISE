@@ -329,7 +329,9 @@ def download_report(filename):
     if current_app.config.get("REPORTS_KV", False):
         pdf_data = load_report(filename)
         if not pdf_data:
-            abort(404)
+            return render_template(
+                "report_unavailable.html", analysis_id=analysis.analysis_id
+            ), 404
         response = send_file(
             BytesIO(pdf_data), mimetype="application/pdf",
             as_attachment=True, download_name="food_ingredient_analysis_report.pdf",

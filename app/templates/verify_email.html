@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Confirm email | LabelWise{% endblock %}
+{% block content %}
+<div class="card login-card">
+    <h2>Confirm your email</h2>
+    <p>Only confirm if you created this LabelWise account. If you did not, close this page.</p>
+    <form method="post" action="{{ url_for('auth.confirm_email') }}">
+        <input type="hidden" name="verification_token" value="{{ token }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn">Confirm email address</button>
+    </form>
+    <p><a href="{{ url_for('auth.login') }}">Return to login</a></p>
+</div>
+{% endblock %}

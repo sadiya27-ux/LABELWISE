@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Report unavailable | LabelWise{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>PDF report unavailable</h1>
+    <p>This saved report file is not available in the current storage. Your saved analysis can still be viewed.</p>
+    <a class="btn" href="{{ url_for('analyzer.history_detail', analysis_id=analysis_id) }}">View saved analysis</a>
+</div>
+{% endblock %}

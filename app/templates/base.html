@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>{% block title %}LabelWise{% endblock %}</title>
+    {% if request.endpoint == "auth.home" and request.host == "labelwise.foodlabel-app.workers.dev" and request.is_secure and not current_user.is_authenticated %}
+        <meta name="description" content="Analyze food product ingredients, identify potential allergens and understand ingredient risk information with LabelWise.">
+        <link rel="canonical" href="https://labelwise.foodlabel-app.workers.dev/">
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="LabelWise | Food Label &amp; Ingredient Analyzer">
+        <meta property="og:description" content="Analyze food product ingredients, identify potential allergens and understand ingredient risk information with LabelWise.">
+        <meta property="og:url" content="https://labelwise.foodlabel-app.workers.dev/">
+        <meta property="og:image" content="https://labelwise.foodlabel-app.workers.dev/static/images/logo-web.png">
+        <meta name="twitter:card" content="summary">
+    {% else %}
+        <meta name="robots" content="noindex, nofollow, noarchive">
+    {% endif %}
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
@@ -31,7 +43,7 @@
 
         <a class="brand" href="{{ url_for('auth.home') }}">
             <img
-                src="{{ url_for('static', filename='images/logo.png') }}"
+                src="{{ url_for('static', filename='images/logo-web.png') }}"
                 alt="LabelWise Logo"
             >
             <span class="brand-name">LabelWise</span>
