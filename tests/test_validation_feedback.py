@@ -98,7 +98,7 @@ def test_oversized_form_has_friendly_error(app, client):
 
 
 def test_analyzer_hides_internal_exception(app, login_user, monkeypatch, caplog):
-    from app.routes.analyzer import OCRService
+    from app.services.ocr_service import OCRService
     def broken(self, value):
         raise RuntimeError("private-contact@example.invalid")
     monkeypatch.setattr(OCRService, "analyze_text", broken)

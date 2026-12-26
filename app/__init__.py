@@ -127,6 +127,31 @@ def migrate_email_verification():
 # APPLICATION FACTORY
 # =====================================
 
+# Worker requests initialize only their own route group. Local and Docker
+# deployments continue to register every blueprint.
+def worker_route_group(path):
+    for name in ("admin", "analyzer", "products"):
+        prefix = "/" + name
+        if path == prefix or path.startswith(prefix + "/"):
+            return name
+    if path in ("/profile", "/profile/delete"):
+        return "user"
+    if path == "/assistant":
+        return "assistant"
+    return "auth"
+
+
+NAVIGATION_RULES = {
+    "admin.dashboard": "/admin/",
+    "analyzer.upload": "/analyzer/",
+    "analyzer.history": "/analyzer/history",
+    "products.index": "/products/",
+    "products.saved_products": "/products/saved",
+    "assistant.chat": "/assistant",
+    "user.dietary_profile": "/profile",
+}
+
+
 def create_app(test_config=None):
 
     app = Flask(
@@ -221,26 +246,30 @@ def create_app(test_config=None):
     # =================================
 
     from app.routes.auth import auth
-    from app.routes.analyzer import analyzer
-    from app.routes.admin import admin
-    from app.routes.products import products
-    from app.routes.user import user
-    from app.routes.assistant import assistant
-
-    # =================================
-    # REGISTER BLUEPRINTS
-    # =================================
-
     app.register_blueprint(auth)
-    app.register_blueprint(analyzer)
-    app.register_blueprint(admin)
-    app.register_blueprint(products)
-    app.register_blueprint(user)
-    app.register_blueprint(assistant)
 
-    # =================================
-    # DATABASE INITIALIZATION
-    # =================================
+    group = app.config.get("WORKER_ROUTE_GROUP")
+    if group is None or group == "analyzer":
+        from app.routes.analyzer import analyzer
+        app.register_blueprint(analyzer)
+    if group is None or group == "admin":
+        from app.routes.admin import admin
+        app.register_blueprint(admin)
+    if group is None or group == "products":
+        from app.routes.products import products
+        app.register_blueprint(products)
+    if group is None or group == "user":
+        from app.routes.user import user
+        app.register_blueprint(user)
+    if group is None or group == "assistant":
+        from app.routes.assistant import assistant
+        app.register_blueprint(assistant)
+
+    if group is not None:
+        # Build-only navigation rules cannot dispatch requests.
+        for endpoint, path in NAVIGATION_RULES.items():
+            if endpoint not in app.view_functions:
+                app.add_url_rule(path, endpoint=endpoint, build_only=True)
 
     if not app.config.get("SKIP_DB_MIGRATIONS", False):
 

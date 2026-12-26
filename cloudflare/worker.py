@@ -6,13 +6,13 @@ from sqlalchemy.engine import URL
 from sqlalchemy.pool import NullPool
 from workers import WorkerEntrypoint, Response, wsgi
 
-from app import create_app
+from app import create_app, worker_route_group
 
 _lock = asyncio.Lock()
-_app = None
+_apps = {}
 
 
-def build_app(env):
+def build_app(env, group):
     secret = getattr(env, "SECRET_KEY", None)
     hd = getattr(env, "DATABASE", None)
     if not secret or len(str(secret)) < 32 or hd is None:
@@ -29,6 +29,7 @@ def build_app(env):
             "poolclass": NullPool, "connect_args": {"ssl_context": False}
         },
         "SKIP_DB_MIGRATIONS": True,
+        "WORKER_ROUTE_GROUP": group,
         "BROWSER_OCR": True,
         "WORKER_EMAIL": True,
         "PUBLIC_BASE_URL": str(getattr(env, "PUBLIC_BASE_URL", None) or ""),
@@ -48,14 +49,14 @@ def build_app(env):
 
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
-        global _app
         path = urlsplit(str(request.url)).path
         if path.startswith("/static/"):
             return await self.env.ASSETS.fetch(request.js_object)
+        group = worker_route_group(path)
         async with _lock:
-            if _app is None:
+            if group not in _apps:
                 try:
-                    _app = build_app(self.env)
+                    _apps[group] = build_app(self.env, group)
                 except Exception:
                     return Response("LabelWise configuration is incomplete.", status=503)
-            return await wsgi.fetch(_app, request, self.env)
+            return await wsgi.fetch(_apps[group], request, self.env)
