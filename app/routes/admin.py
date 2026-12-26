@@ -61,65 +61,69 @@ def dashboard():
 
     admin_required()
 
-    # Aggregate the dashboard counters in two database round trips instead
-    # of issuing one query for every card. The outer join retains records
-    # without an assigned risk category.
-    total_users, total_analyses, total_allergens = db.session.execute(select(
+    section = request.args.get("section", "")
+    # Existing account-search and pagination bookmarks still work.
+    if not section and ("q" in request.args or "page" in request.args):
+        section = "accounts"
+    if section not in ("", "accounts", "catalog", "quality"):
+        abort(404)
+    if section == "accounts":
+        page = max(1, min(10000, request.args.get("page", default=1, type=int) or 1))
+        search = request.args.get("q", "").strip()[:100]
+        query = User.query
+        if search:
+            query = query.filter(or_(User.name.icontains(search, autoescape=True), User.email.icontains(search, autoescape=True)))
+        pagination = query.order_by(User.created_at.desc(), User.user_id.desc()).paginate(page=page, per_page=25, error_out=False)
+        users = pagination.items
+        scan_counts = dict(db.session.query(AnalysisHistory.user_id, func.count(AnalysisHistory.analysis_id))
+            .filter(AnalysisHistory.user_id.in_([u.user_id for u in users]))
+            .group_by(AnalysisHistory.user_id).all()) if users else {}
+
+        return render_template("admin_dashboard.html", section="accounts",
+                               users=users, pagination=pagination,
+                               scan_counts=scan_counts, search=search)
+    if section == "catalog":
+        return render_template("admin_dashboard.html", section="catalog")
+    if section == "quality":
+        risk_name = func.lower(func.trim(RiskClassification.classification_name))
+        def count_if(condition):
+            return func.coalesce(func.sum(case((condition, 1), else_=0)), 0)
+
+        def missing(column):
+            return or_(column.is_(None), func.trim(column) == "")
+
+        (total_ingredients, classified_ingredients, unclassified_ingredients,
+         insufficient_information, starter_records, missing_additive_codes,
+         missing_descriptions, missing_food_purposes) = db.session.execute(
+            select(
+                func.count(Ingredient.ingredient_id),
+                count_if(risk_name.in_(["low concern", "moderate concern", "high concern"])),
+                count_if(Ingredient.risk_id.is_(None)),
+                count_if(risk_name == "insufficient information"),
+                count_if(Ingredient.data_status == "starter"),
+                count_if(missing(Ingredient.additive_code)),
+                count_if(missing(Ingredient.description)),
+                count_if(missing(Ingredient.food_purpose)),
+            ).select_from(Ingredient).outerjoin(
+                RiskClassification, Ingredient.risk_id == RiskClassification.risk_id
+            )
+        ).one()
+
+        return render_template("admin_dashboard.html", section="quality",
+            total_ingredients=total_ingredients, classified_ingredients=classified_ingredients,
+            unclassified_ingredients=unclassified_ingredients, insufficient_information=insufficient_information,
+            starter_records=starter_records, missing_additive_codes=missing_additive_codes,
+            missing_descriptions=missing_descriptions, missing_food_purposes=missing_food_purposes)
+    total_users, total_analyses, total_allergens, total_ingredients = db.session.execute(select(
         select(func.count(User.user_id)).scalar_subquery(),
         select(func.count(AnalysisHistory.analysis_id)).scalar_subquery(),
         select(func.count(Allergen.allergen_id)).scalar_subquery(),
+        select(func.count(Ingredient.ingredient_id)).scalar_subquery(),
     )).one()
 
-    risk_name = func.lower(func.trim(RiskClassification.classification_name))
-    def count_if(condition):
-        return func.coalesce(func.sum(case((condition, 1), else_=0)), 0)
-
-    def missing(column):
-        return or_(column.is_(None), func.trim(column) == "")
-
-    (total_ingredients, classified_ingredients, unclassified_ingredients,
-     insufficient_information, starter_records, missing_additive_codes,
-     missing_descriptions, missing_food_purposes) = db.session.execute(
-        select(
-            func.count(Ingredient.ingredient_id),
-            count_if(risk_name.in_(["low concern", "moderate concern", "high concern"])),
-            count_if(Ingredient.risk_id.is_(None)),
-            count_if(risk_name == "insufficient information"),
-            count_if(Ingredient.data_status == "starter"),
-            count_if(missing(Ingredient.additive_code)),
-            count_if(missing(Ingredient.description)),
-            count_if(missing(Ingredient.food_purpose)),
-        ).select_from(Ingredient).outerjoin(
-            RiskClassification, Ingredient.risk_id == RiskClassification.risk_id
-        )
-    ).one()
-
-    page = max(1, min(10000, request.args.get("page", default=1, type=int) or 1))
-    search = request.args.get("q", "").strip()[:100]
-    query = User.query
-    if search:
-        query = query.filter(or_(User.name.icontains(search, autoescape=True), User.email.icontains(search, autoescape=True)))
-    pagination = query.order_by(User.created_at.desc(), User.user_id.desc()).paginate(page=page, per_page=25, error_out=False)
-    users = pagination.items
-    scan_counts = dict(db.session.query(AnalysisHistory.user_id, func.count(AnalysisHistory.analysis_id))
-        .filter(AnalysisHistory.user_id.in_([u.user_id for u in users]))
-        .group_by(AnalysisHistory.user_id).all()) if users else {}
-
-    return render_template(
-        "admin_dashboard.html",
-        total_users=total_users,
-        total_analyses=total_analyses,
-        total_ingredients=total_ingredients,
-        total_allergens=total_allergens,
-        classified_ingredients=classified_ingredients,
-        unclassified_ingredients=unclassified_ingredients,
-        insufficient_information=insufficient_information,
-        starter_records=starter_records,
-        missing_additive_codes=missing_additive_codes,
-        missing_descriptions=missing_descriptions,
-        missing_food_purposes=missing_food_purposes,
-        users=users, pagination=pagination, scan_counts=scan_counts, search=search
-    )
+    return render_template("admin_dashboard.html", section="overview",
+        total_users=total_users, total_analyses=total_analyses,
+        total_ingredients=total_ingredients, total_allergens=total_allergens)
 
 
 # DELETE USER SAFELY
@@ -139,14 +143,14 @@ def delete_user(user_id):
             "Admin accounts cannot be deleted here.",
             "danger"
         )
-        return redirect(url_for("admin.dashboard"))
+        return redirect(url_for("admin.dashboard", section="accounts"))
 
     if user.user_id == current_user.user_id:
         flash(
             "You cannot delete your own account.",
             "danger"
         )
-        return redirect(url_for("admin.dashboard"))
+        return redirect(url_for("admin.dashboard", section="accounts"))
 
     has_analyses = AnalysisHistory.query.filter_by(
         user_id=user.user_id
@@ -175,7 +179,7 @@ def delete_user(user_id):
             "Their data has been preserved.",
             "warning"
         )
-        return redirect(url_for("admin.dashboard"))
+        return redirect(url_for("admin.dashboard", section="accounts"))
 
     try:
         db.session.delete(user)
@@ -194,7 +198,7 @@ def delete_user(user_id):
             "danger"
         )
 
-    return redirect(url_for("admin.dashboard"))
+    return redirect(url_for("admin.dashboard", section="accounts"))
 
 
 # VIEW ALL INGREDIENTS

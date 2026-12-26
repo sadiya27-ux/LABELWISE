@@ -43,7 +43,7 @@ for path,name in [('/admin/ingredients','populated-ingredients'),('/admin/aliase
 guest=app.test_client()
 for base,path,name in [(C,'/','guest'),(C,'/login','login'),(C,'/register','register'),(C,'/forgot-password','forgot'),(C,'/reset-password','reset'),(C,'/privacy','public-privacy'),(C,'/terms','public-terms'),(A,'/login','admin-login')]:save(guest,base,'get',path,name)
 for path,name in [('/','home'),('/analyzer/','scan'),('/analyzer/barcode','barcode'),('/products/','upload'),('/assistant','assistant'),('/profile','dietary'),('/settings','settings'),('/privacy','privacy'),('/terms','terms')]:save(cust,C,'get',path,name)
-for path,name in [('/admin/','admin'),('/admin/settings','admin-settings'),('/admin/settings?section=privacy','admin-privacy'),('/admin/settings?section=terms','admin-terms')]:save(admin,A,'get',path,name)
+for path,name in [('/admin/','admin'),('/admin/?section=accounts','admin-accounts'),('/admin/?section=accounts&q=unknown','admin-empty-accounts'),('/admin/?section=catalog','admin-catalog'),('/admin/?section=quality','admin-quality'),('/admin/settings','admin-settings'),('/admin/settings?section=privacy','admin-privacy'),('/admin/settings?section=terms','admin-terms')]:save(admin,A,'get',path,name)
 # Create a separate user with no saved products and no previous analyses.
 with app.app_context():
  empty=User(name='Empty Sample',email='empty@example.com',role='user',email_verified=True)

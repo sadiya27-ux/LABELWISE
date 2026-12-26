@@ -21,7 +21,7 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/portal.css', v='a41a289ce3dc') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/portal.css', v='7b678c59fc51') }}">
     <style>
         .login-card .field-errors, .register-card .field-errors { margin-top: 5px; }
         .login-card .field-errors .error, .register-card .field-errors .error {
@@ -43,6 +43,11 @@
 {% set customer_origin = request.host.split(':')[0]|lower == config['CUSTOMER_HOST'] %}
 {% set admin_portal = current_user.is_authenticated and (admin_origin or (not customer_origin and request.blueprint == 'admin')) %}
 {% set personal_portal = current_user.is_authenticated and not admin_portal %}
+{% set catalog_endpoints = ['admin.ingredients','admin.aliases','admin.allergens','admin.ingredient_allergens','admin.add_ingredient','admin.edit_ingredient','admin.add_alias','admin.edit_alias','admin.add_allergen','admin.edit_allergen','admin.add_ingredient_allergen'] %}
+{% set admin_tab = 'settings' if request.endpoint == 'admin.settings' else ('catalog' if request.endpoint in catalog_endpoints or section in ['catalog','quality'] else ('accounts' if section == 'accounts' else 'overview')) %}
+{% macro theme_icon() -%}
+<span class="theme-mode-icon" aria-hidden="true"><svg class="mode-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M19.07 4.93l-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg><svg class="mode-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.5 15A8.6 8.6 0 0 1 9 3.5 9 9 0 1 0 20.5 15Z"/></svg></span>
+{%- endmacro %}
 {% macro icon(name) -%}
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 {% if name == 'home' %}<path d="m3 10 9-7 9 7v10H14v-6h-4v6H3z"/>
@@ -66,11 +71,12 @@
         </a>
         {% if current_user.is_authenticated %}
         <form class="portal-search" role="search" method="GET" action="{{ url_for('admin.dashboard') if admin_portal else url_for('products.saved_products') }}">
+            {% if admin_portal %}<input type="hidden" name="section" value="accounts">{% endif %}
             <input name="q" maxlength="100" type="search" aria-label="{{ 'Search user accounts' if admin_portal else 'Search your saved products' }}" placeholder="{{ 'Search accounts' if admin_portal else 'Search saved products' }}" value="{{ request.args.get('q','')[:100] }}">
             <button type="submit" aria-label="Search">⌕</button>
         </form>
         <div class="portal-account">
-            {% if admin_portal %}<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme"><span aria-hidden="true">☀</span></button>{% endif %}
+            {% if admin_portal %}<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">{{ theme_icon() }}</button>{% endif %}
             <a href="{{ url_for('admin.settings') if admin_portal else url_for('auth.settings') }}" class="portal-avatar" aria-label="Account settings">{{ current_user.name[:1]|upper }}</a>
         </div>
         {% endif %}
@@ -85,13 +91,9 @@
     </nav>
     {% elif admin_portal %}
     <nav class="admin-workspace-nav" aria-label="Admin workspace">
-        <a href="{{ url_for('admin.dashboard') }}" {% if request.endpoint == 'admin.dashboard' %}aria-current="page"{% endif %}>{{ icon('dashboard') }}Overview</a>
-        <a href="{{ url_for('admin.dashboard') }}#registered-users">{{ icon('accounts') }}Accounts</a>
-        <a href="{{ url_for('admin.ingredients') }}" {% if request.endpoint == 'admin.ingredients' %}aria-current="page"{% endif %}>{{ icon('ingredient') }}Ingredients</a>
-        <a href="{{ url_for('admin.aliases') }}" {% if request.endpoint == 'admin.aliases' %}aria-current="page"{% endif %}>{{ icon('alias') }}Aliases</a>
-        <a href="{{ url_for('admin.allergens') }}" {% if request.endpoint == 'admin.allergens' %}aria-current="page"{% endif %}>{{ icon('allergen') }}Allergens</a>
-        <a href="{{ url_for('admin.ingredient_allergens') }}" {% if request.endpoint == 'admin.ingredient_allergens' %}aria-current="page"{% endif %}>{{ icon('mapping') }}Mappings</a>
-        <a href="{{ url_for('admin.settings') }}" {% if request.endpoint == 'admin.settings' %}aria-current="page"{% endif %}>{{ icon('settings') }}Settings</a>
+        {% for key,label,endpoint,section_name,icon_name in [('overview','Overview','admin.dashboard','','dashboard'),('accounts','Accounts','admin.dashboard','accounts','accounts'),('catalog','Catalog','admin.dashboard','catalog','ingredient'),('settings','Settings','admin.settings','','settings')] %}
+        <a data-workspace-tab="{{ key }}" href="{{ url_for(endpoint,section=section_name) if section_name else url_for(endpoint) }}" {% if admin_tab == key %}aria-current="page"{% endif %}><span class="project-icon icon-{{ icon_name }}" aria-hidden="true"></span><span>{{ label }}</span></a>
+        {% endfor %}
     </nav>
     {% endif %}
 
@@ -115,7 +117,7 @@
     </footer>
 
     <script>
-    (()=>{const buttons=document.querySelectorAll('[data-theme-toggle]');function refresh(){const dark=document.documentElement.dataset.theme==='dark';buttons.forEach(b=>{if(b.classList.contains('settings-theme-row'))b.removeAttribute('aria-label');else b.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');b.setAttribute('aria-pressed',String(dark));b.querySelector('span').textContent=dark?'☀':'☾';});}buttons.forEach(b=>b.addEventListener('click',()=>{const dark=document.documentElement.dataset.theme==='dark';if(dark)delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme='dark';try{sessionStorage.setItem('labelwise-theme-v2',dark?'light':'dark')}catch{}refresh()}));refresh()})();
+    (()=>{const buttons=document.querySelectorAll('[data-theme-toggle]');function refresh(){const dark=document.documentElement.dataset.theme==='dark';buttons.forEach(b=>{if(b.classList.contains('settings-theme-row'))b.removeAttribute('aria-label');else b.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');b.setAttribute('aria-pressed',String(dark));b.title=dark?'Dark mode · Switch to light':'Light mode · Switch to dark';});}buttons.forEach(b=>b.addEventListener('click',()=>{const dark=document.documentElement.dataset.theme==='dark';if(dark)delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme='dark';try{sessionStorage.setItem('labelwise-theme-v2',dark?'light':'dark')}catch{}refresh()}));refresh()})();
     document.addEventListener("DOMContentLoaded", () => {
         const form = document.querySelector("form[data-browser-ocr]");
         if (!form) return;
@@ -164,6 +166,35 @@
         }).observe(submit, { attributes: true, attributeFilter: ["disabled"] });
     });
     </script>
+    {% if admin_portal %}
+    <script>
+    (()=>{
+      if(location.pathname==='/admin/'&&!location.search&&location.hash==='#registered-users'){location.replace('/admin/?section=accounts');return}
+      const nav=document.querySelector('.admin-workspace-nav'),main=document.querySelector('main.container');
+      if(!nav||!main||window.innerWidth>=900)return;
+      const tabs=[...nav.querySelectorAll('[data-workspace-tab]')];
+      const panel=main.querySelector('[data-admin-section]');
+      const isSettings=location.pathname==='/admin/settings'&&!location.search;
+      if(!(panel&&['overview','accounts','catalog'].includes(panel.dataset.adminSection))&&!isSettings)return;
+      let gesture=null,dirty=false;
+      main.addEventListener('input',()=>{dirty=true},{passive:true});
+      main.addEventListener('touchstart',e=>{
+        gesture=null;
+        if(dirty||e.touches.length!==1||window.innerWidth>=900||e.target.closest('a,button,input,select,textarea,form,table,[contenteditable],[data-no-swipe]'))return;
+        const t=e.touches[0];if(t.clientX<24||t.clientX>window.innerWidth-24)return;
+        const active=tabs.findIndex(tab=>tab.getAttribute('aria-current')==='page');if(active<0)return;
+        gesture={x:t.clientX,y:t.clientY,time:performance.now(),active};
+      },{passive:true});
+      main.addEventListener('touchcancel',()=>{gesture=null},{passive:true});
+      main.addEventListener('touchend',e=>{
+        const g=gesture;gesture=null;if(!g||dirty||e.changedTouches.length!==1||String(window.getSelection()||'').trim())return;
+        const t=e.changedTouches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+        if(Math.abs(dx)<70||Math.abs(dx)<1.65*Math.abs(dy)||performance.now()-g.time>800)return;
+        const next=tabs[g.active+(dx<0?1:-1)];if(next)location.assign(next.href);
+      },{passive:true});
+    })();
+    </script>
+    {% endif %}
     {% if personal_portal %}
     <script>
     (() => {
