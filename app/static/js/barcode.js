@@ -6,7 +6,26 @@
     const stop = document.querySelector('#barcode-stop');
     const status = document.querySelector('#barcode-state');
     const input = document.querySelector('#barcode-number');
-    let stream, timer, detector, generation = 0;
+    const liveGuide = document.querySelector('#barcode-live-guide');
+    const torch = document.querySelector('#barcode-torch');
+    const error = document.querySelector('#barcode-error');
+    const form = document.querySelector('#barcode-form');
+    let stream, timer, detector, generation = 0, torchOn = false, submitting = false;
+    function resetTorch() {
+        torchOn = false;
+        if (!torch) return;
+        torch.hidden = true;
+        torch.disabled = false;
+        torch.setAttribute('aria-pressed', 'false');
+        torch.querySelector('span').textContent = 'Torch off';
+    }
+    function showError(message) {
+        if (!error) return;
+        error.textContent = message;
+        error.hidden = !message;
+        if (message) input.setAttribute('aria-invalid', 'true');
+        else input.removeAttribute('aria-invalid');
+    }
     function release() {
         generation += 1;
         clearTimeout(timer);
@@ -14,6 +33,8 @@
         stream = null;
         video.srcObject = null;
         video.hidden = true;
+        if(liveGuide)liveGuide.hidden = true;
+        resetTorch();
         if(guide)guide.hidden = false;
         stop.hidden = true;
         start.disabled = false;
@@ -32,6 +53,7 @@
             const code = items.map(item => item.rawValue).find(valid);
             if (code) {
                 input.value = code;
+                showError("");
                 release();
                 status.textContent = 'Barcode detected. Confirm the number, then look up the product.';
                 input.focus();
@@ -66,6 +88,9 @@
             video.hidden = false;
             if(guide)guide.hidden = true;
             stop.hidden = false;
+            if(liveGuide)liveGuide.hidden = false;
+            const track = stream.getVideoTracks()[0];
+            if (torch && track?.getCapabilities?.().torch === true && typeof track.applyConstraints === 'function') torch.hidden = false;
             await video.play();
             status.textContent = 'Hold the barcode still in view.';
             scan(id);
@@ -75,6 +100,42 @@
                 status.textContent = 'Camera unavailable. Type the number instead.';
             }
         }
+    });
+    torch?.addEventListener('click', async () => {
+        const track = stream?.getVideoTracks()[0], id = generation;
+        if (!track || torch.hidden || torch.disabled) return;
+        torch.disabled = true;
+        try {
+            await track.applyConstraints({advanced:[{torch:!torchOn}]});
+            if (id !== generation) return;
+            torchOn = !torchOn;
+            torch.setAttribute('aria-pressed', String(torchOn));
+            torch.querySelector('span').textContent = torchOn ? 'Torch on' : 'Torch off';
+        } catch {
+            if (id === generation) status.textContent = 'Torch is unavailable on this device. Continue without it.';
+        } finally {
+            if (id === generation) torch.disabled = false;
+        }
+    });
+    input.addEventListener('input', () => showError(''));
+    form?.addEventListener('submit', event => {
+        if (submitting) { event.preventDefault(); return; }
+        if (!valid(input.value.trim())) {
+            event.preventDefault();
+            showError('Check the barcode digits, including the final check digit.');
+            input.focus();
+            return;
+        }
+        release();
+        submitting = true;
+        const button = form.querySelector('button[type=submit]');
+        if (button) { button.disabled = true; button.textContent = 'Looking up…'; }
+    });
+    window.addEventListener('pageshow', () => {
+        if (!submitting) return;
+        submitting = false;
+        const button = form?.querySelector('button[type=submit]');
+        if (button) { button.disabled = false; button.textContent = 'Look up product'; }
     });
     stop.addEventListener('click', () => { release(); status.textContent = 'Camera stopped.'; });
     document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });

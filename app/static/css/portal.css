@@ -882,3 +882,40 @@ html[data-theme="dark"] .portal-account .theme-toggle{background:#2d3e54!importa
 @media(max-width:899px){
  html[data-theme="dark"] .admin-portal .admin-workspace-nav a[aria-current=page]{background:transparent!important;border:0!important}
 }
+
+/* Live barcode framing and device-capability controls. */
+.barcode-camera-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:13px}
+.barcode-camera-actions .camera-button{flex:1;margin:0}
+.barcode-camera-actions .close-button{margin:0;min-height:44px}
+.barcode-tool{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:9px 12px;border:1px solid #cbd8e5;border-radius:10px;background:#edf3fa;color:#244d80;font-size:13px;font-weight:650}
+.barcode-tool[hidden],.barcode-live-guide[hidden],.barcode-error[hidden]{display:none!important}
+.barcode-tool[aria-pressed="true"]{background:#245da8;color:white;border-color:#245da8}
+.barcode-live-guide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none}
+.barcode-live-label{background:#142b45;color:#fff;padding:4px 9px;font-size:12px;font-weight:650;border-radius:7px}
+.barcode-live-target{position:relative;width:76%;height:32%;min-height:68px;border-radius:12px;box-shadow:0 0 0 400px #0e203b40}
+.barcode-live-target b{position:absolute;width:22px;height:22px;border:3px solid #c7e3ff}
+.barcode-live-target b:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:9px 0 0 0}
+.barcode-live-target b:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 9px 0 0}
+.barcode-live-target b:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 9px}
+.barcode-live-target b:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 9px 0}
+.barcode-live-target i{position:absolute;top:50%;left:8%;right:8%;height:2px;background:#79cfff}
+.barcode-help{font-size:12px;line-height:1.4;margin:5px 0 14px;color:#516477}
+.barcode-error{font-size:13px;background:#fff0f1;color:#a51d2c;padding:9px 11px;border-radius:8px;margin:7px 0}
+#barcode-number[aria-invalid="true"]{border-color:#c02636!important;outline-color:#c02636}
+[data-theme="dark"] .barcode-tool{background:#2d3e54;color:#d3e5ff;border-color:#465365}
+[data-theme="dark"] .barcode-tool[aria-pressed="true"]{background:#315c94;color:#fff}
+[data-theme="dark"] .barcode-help{color:#bac8d8}
+[data-theme="dark"] .barcode-error{background:#47303a;color:#ffbec5}
+.compare-workspace{max-width:790px;margin-inline:auto}
+.compare-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.compare-choice{min-width:0}
+.compare-letter{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#eaf1fb;color:#245da8;font-weight:750;font-size:15px;margin-bottom:12px}
+.compare-choice h2{margin:0 0 11px!important;font-size:18px;color:var(--portal-ink)!important}
+.compare-choice h2 label{color:inherit;font-weight:700!important}
+.compare-choice select{display:block;min-width:0;width:100%;max-width:100%;min-height:46px;border:1px solid #cbd8e5;padding:10px;border-radius:10px;color:var(--portal-ink);background:#fff}
+.compare-choice select[aria-invalid=true]{border-color:#c02636!important}
+.compare-explanation{padding:16px;margin:18px 0;background:#edf2f8;border:1px solid #dce4ed;border-radius:12px;color:#40556c;line-height:1.55}
+.compare-explanation p{margin:6px 0 0;font-size:13px}
+[data-theme="dark"] .compare-letter{background:#2d3e54;color:#c4ddff}
+[data-theme="dark"] .compare-explanation{background:#232b35;border-color:#465365;color:#d4e1f0}
+@media(max-width:600px){.compare-pair{grid-template-columns:1fr;gap:10px}.compare-choice{padding:15px}}

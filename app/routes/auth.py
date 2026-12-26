@@ -167,7 +167,7 @@ def send_verification_safely(user):
 def home():
     if request.host.split(":", 1)[0].lower() == current_app.config["ADMIN_HOST"]:
         return redirect(url_for("admin.dashboard"))
-    return render_template("home.html")
+    return render_template("home.html" if current_user.is_authenticated else "guest_landing.html")
 
 
 @auth.route("/settings")

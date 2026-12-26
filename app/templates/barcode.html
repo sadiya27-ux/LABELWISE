@@ -24,18 +24,24 @@
                     <span class="scan-guide-caption">Example positioning · camera is off</span>
                 </div>
                 <video id="barcode-video" playsinline muted hidden aria-label="Live barcode camera preview"></video>
+                <div id="barcode-live-guide" class="barcode-live-guide" hidden aria-hidden="true"><span class="barcode-live-label">Align barcode</span><div class="barcode-live-target"><b></b><b></b><b></b><b></b><i></i></div></div>
             </div>
-            <button type="button" id="barcode-camera" class="action-button camera-button">Open camera</button>
-            <button type="button" id="barcode-stop" class="action-button close-button" hidden>Stop camera</button>
+            <div class="barcode-camera-actions">
+                <button type="button" id="barcode-camera" class="action-button camera-button">Open camera</button>
+                <button type="button" id="barcode-torch" class="barcode-tool" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/></svg><span>Torch off</span></button>
+                <button type="button" id="barcode-stop" class="action-button close-button" hidden>Stop camera</button>
+            </div>
             <p id="barcode-state" role="status" aria-live="polite" class="camera-message"></p>
             <p class="scan-disclaimer">If your device does not support live barcode detection, enter the number manually.</p>
         </div>
         <div class="scan-details-card">
             <div class="scan-card-heading"><span class="scan-step">02</span><div><h2>Find product information</h2><p>Only the barcode number is sent to Open Food Facts.</p></div></div>
-            <form method="POST">
+            <form method="POST" id="barcode-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <label class="scan-file-label" for="barcode-number">Barcode number</label>
-                <input id="barcode-number" name="code" value="{{ code }}" type="text" inputmode="numeric" maxlength="14" pattern="[0-9]{8}|[0-9]{12}|[0-9]{13}|[0-9]{14}" required autocomplete="off" placeholder="e.g. 4006381333931">
+                <input id="barcode-number" name="code" value="{{ code }}" type="text" inputmode="numeric" maxlength="14" pattern="[0-9]{8}|[0-9]{12}|[0-9]{13}|[0-9]{14}" required autocomplete="off" placeholder="e.g. 4006381333931" aria-describedby="barcode-help barcode-error">
+                <p id="barcode-help" class="barcode-help">Enter the 8, 12, 13 or 14 digits printed beneath the barcode.</p>
+                <p id="barcode-error" class="barcode-error" role="alert" hidden></p>
                 <button class="analyze-button" type="submit">Look up product <span aria-hidden="true">→</span></button>
             </form>
             {% if notice %}<p class="barcode-notice" role="alert">{{ notice }}</p>{% endif %}
@@ -55,5 +61,5 @@
     {% endif %}
     <a class="workspace-admin-link" href="{{ url_for('analyzer.upload') }}">Scan the actual ingredient label <span aria-hidden="true">→</span></a>
 </section>
-<script src="{{ url_for('static', filename='js/barcode.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/barcode.js', v='1cc85db79c6f') }}" defer></script>
 {% endblock %}
