@@ -84,6 +84,8 @@ def test_extract_text_falls_back_to_full_image(ocr, monkeypatch):
         fake_ocr
     )
 
+    monkeypatch.setattr(ocr_module.pytesseract, "image_to_data", lambda *args, **kwargs: {"conf": []})
+
     result = ocr.extract_text("dummy-image.jpg")
 
     assert "Whole wheat flour" in result
