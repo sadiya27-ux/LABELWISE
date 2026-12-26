@@ -1,4 +1,7 @@
 from datetime import datetime, timedelta
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+import re
 
 from app.extensions import db
 from app.models import User
@@ -46,7 +49,16 @@ def test_worker_email_verification_lifecycle(app, client, monkeypatch):
     token = new_token
     with client.session_transaction() as session:
         assert "_user_id" not in session
-    assert client.get(f"/verify-email/{token}").status_code == 302
+    preview = client.get(f"/verify-email/{token}")
+    assert preview.status_code == 200
+    assert b"Confirm email address" in preview.data
+    assert preview.headers["Cache-Control"] == "private, no-store"
+    assert preview.headers["Referrer-Policy"] == "no-referrer"
+    assert preview.headers["X-Robots-Tag"] == "noindex, nofollow, noarchive"
+    assert b'action="/verify-email/confirm"' in preview.data
+    db.session.refresh(user)
+    assert not user.email_verified  # email scanner or browser prefetch cannot verify
+    assert client.post("/verify-email/confirm", data={"verification_token": token}).status_code == 302
     db.session.refresh(user)
     assert user.email_verified
     assert user.verification_token is None
@@ -71,6 +83,8 @@ def test_failed_email_never_verifies_or_allows_login(app, client, monkeypatch):
     user.verification_token_expiry = datetime.utcnow() - timedelta(seconds=5)
     db.session.commit()
     assert client.get(f"/verify-email/{token}").status_code == 302
+    assert client.post("/verify-email/confirm", data={"verification_token": token}).status_code == 302
+    db.session.refresh(user)
     assert not user.email_verified
     assert login(client).status_code == 302
     db.session.refresh(user)
@@ -84,3 +98,65 @@ def test_malformed_verification_link_does_not_verify(app, client, monkeypatch):
     assert register(client).status_code == 302
     assert client.get("/verify-email/invalid-token").status_code == 302
     assert not User.query.filter_by(email="sample-user@example.com").one().email_verified
+
+
+def test_link_preview_then_resend_cannot_confirm_stale_token(app, client, monkeypatch):
+    app.config["WORKER_EMAIL"] = True
+    monkeypatch.setattr(auth, "send_worker_email", lambda message: None)
+    assert register(client).status_code == 302
+    user = User.query.filter_by(email="sample-user@example.com").one()
+    old = user.verification_token
+    assert client.get(f"/verify-email/{old}").status_code == 200
+    assert not user.email_verified
+    user.verification_token_expiry = datetime.utcnow() + timedelta(minutes=58)
+    db.session.commit()
+    assert login(client).status_code == 302
+    db.session.refresh(user)
+    new = user.verification_token
+    assert new != old
+    assert client.post("/verify-email/confirm", data={"verification_token": old}).status_code == 302
+    db.session.refresh(user)
+    assert not user.email_verified
+    assert user.verification_token == new
+
+
+def test_verification_post_requires_csrf_when_enabled(app, client, monkeypatch):
+    app.config["WORKER_EMAIL"] = True
+    monkeypatch.setattr(auth, "send_worker_email", lambda message: None)
+    assert register(client).status_code == 302
+    user = User.query.filter_by(email="sample-user@example.com").one()
+    token = user.verification_token
+    app.config["WTF_CSRF_ENABLED"] = True
+    response = client.get(f"/verify-email/{token}")
+    assert response.status_code == 200
+    csrf_token = re.search(rb'name="csrf_token" value="([^"]+)"', response.data).group(1).decode()
+    assert client.post("/verify-email/confirm", data={"verification_token": token}).status_code == 400
+    db.session.refresh(user)
+    assert not user.email_verified
+    assert client.post("/verify-email/confirm", data={"csrf_token": csrf_token, "verification_token": token}).status_code == 302
+    db.session.refresh(user)
+    assert user.email_verified
+
+
+def test_concurrent_confirmation_only_one_succeeds(app, client, monkeypatch):
+    app.config["WORKER_EMAIL"] = True
+    monkeypatch.setattr(auth, "send_worker_email", lambda message: None)
+    assert register(client).status_code == 302
+    account = User.query.filter_by(email="sample-user@example.com").one()
+    token = account.verification_token
+    barrier = Barrier(2)
+    def confirm():
+        with app.test_client() as browser:
+            barrier.wait(timeout=10)
+            response = browser.post("/verify-email/confirm", data={"verification_token": token}, follow_redirects=True)
+            return response.status_code, b"Email verified successfully!" in response.data
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(lambda _: confirm(), range(2)))
+    assert [status for status, _ in results] == [200, 200]
+    assert sum(confirmed for _, confirmed in results) == 1
+    db.session.refresh(account)
+    assert account.email_verified
+    assert account.verification_token is None
+    response = client.post("/verify-email/confirm", data={"verification_token": token}, follow_redirects=True)
+    assert b"Email verified successfully!" not in response.data
