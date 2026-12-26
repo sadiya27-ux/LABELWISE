@@ -113,9 +113,11 @@ def send_verification_email(user):
     """Send the email verification link."""
 
     public_url = current_app.config.get("PUBLIC_BASE_URL")
+    # Keep verification secrets out of request URLs and HTTP access logs.
+    # Fragments are handled by the browser, never sent with the HTTP GET.
     verification_url = (
-        public_url.rstrip("/") + url_for("auth.verify_email", token=user.verification_token)
-        if public_url else url_for("auth.verify_email", token=user.verification_token, _external=True)
+        public_url.rstrip("/") + url_for("auth.verify_email_fragment", _anchor=user.verification_token)
+        if public_url else url_for("auth.verify_email_fragment", _external=True, _anchor=user.verification_token)
     )
 
     message = Message(
@@ -218,6 +220,12 @@ def register():
         return redirect(url_for("auth.login"))
 
     return render_template("register.html", form=form)
+
+
+@auth.route("/verify-email", methods=["GET"])
+def verify_email_fragment():
+    """Render a confirmation form without receiving the secret in the URL."""
+    return render_template("verify_email.html", token=None)
 
 
 @auth.route("/verify-email/<token>", methods=["GET"])
