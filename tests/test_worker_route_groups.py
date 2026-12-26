@@ -37,3 +37,14 @@ for name in ("app.routes.products","app.routes.analyzer","app.routes.admin","app
     assert name not in sys.modules,name
 """
     subprocess.run([sys.executable,"-c",code],check=True,env=os.environ.copy())
+
+
+def test_worker_snapshot_template_cache_avoids_source_compilation(app, monkeypatch):
+    from app import prepare_worker_templates
+    prepare_worker_templates()
+    partial=create_app({"TESTING":True,"SECRET_KEY":"test-secret-key","SQLALCHEMY_DATABASE_URI":app.config["SQLALCHEMY_DATABASE_URI"],"SKIP_DB_MIGRATIONS":True,"WORKER_ROUTE_GROUP":"auth"})
+    def fail_compile(*args,**kwargs):
+        raise AssertionError("Template compiled during request")
+    monkeypatch.setattr(partial.jinja_env,"compile",fail_compile)
+    for path in ("/","/login","/register","/forgot-password","/reset-password","/verify-email"):
+        assert partial.test_client().get(path).status_code==200

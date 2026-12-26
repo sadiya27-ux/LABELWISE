@@ -6,7 +6,17 @@ from sqlalchemy.engine import URL
 from sqlalchemy.pool import NullPool
 from workers import WorkerEntrypoint, Response, wsgi
 
-from app import create_app, worker_route_group
+from app import create_app, worker_route_group, prepare_worker_templates
+
+# Cloudflare snapshots top-level imports at deploy time. Do not move these
+# imports into fetch: that shifts initialization CPU to every cold request.
+from app import models
+from app.routes import auth, analyzer, admin, products, user, assistant
+import sqlalchemy.dialects.postgresql.pg8000
+import pg8000
+
+# The templates are compiled only, never rendered with user or binding data.
+prepare_worker_templates()
 
 _lock = asyncio.Lock()
 _apps = {}

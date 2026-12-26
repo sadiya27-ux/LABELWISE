@@ -7,6 +7,7 @@ from flask import Flask, render_template_string, request, url_for, session
 from flask_wtf.csrf import CSRFError
 from werkzeug.exceptions import RequestEntityTooLarge
 from sqlalchemy import inspect, text
+from jinja2 import BytecodeCache
 
 from config import Config
 from app.extensions import db, login_manager, csrf, mail
@@ -152,6 +153,35 @@ NAVIGATION_RULES = {
 }
 
 
+class WorkerTemplateCache(BytecodeCache):
+    """Keep compiled templates in the deployment snapshot, not in request data."""
+    def __init__(self):
+        self.codes = {}
+
+    def load_bytecode(self, bucket):
+        code = self.codes.get((bucket.key, bucket.checksum))
+        if code is not None:
+            bucket.code = code
+
+    def dump_bytecode(self, bucket):
+        self.codes[(bucket.key, bucket.checksum)] = bucket.code
+
+
+_worker_template_cache = None
+
+
+def prepare_worker_templates():
+    """Compile templates at deployment time without secrets, DB, or a request."""
+    global _worker_template_cache
+    shell = Flask(__name__, instance_relative_config=True)
+    shell.jinja_env.filters["ist_datetime"] = format_ist_datetime
+    cache = WorkerTemplateCache()
+    shell.jinja_env.bytecode_cache = cache
+    for name in shell.jinja_env.list_templates():
+        shell.jinja_env.get_template(name)
+    _worker_template_cache = cache
+
+
 def create_app(test_config=None):
 
     app = Flask(
@@ -165,6 +195,8 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     app.jinja_env.filters["ist_datetime"] = format_ist_datetime
+    if app.config.get("WORKER_ROUTE_GROUP") is not None and _worker_template_cache is not None:
+        app.jinja_env.bytecode_cache = _worker_template_cache
 
     os.makedirs(app.instance_path, exist_ok=True)
 
