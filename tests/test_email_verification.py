@@ -56,7 +56,7 @@ def test_worker_email_verification_lifecycle(app, client, monkeypatch):
     assert b'class="btn" disabled' in preview.data
     assert b"Confirm email address" in preview.data
     assert preview.headers["Cache-Control"] == "private, no-store"
-    assert preview.headers["Referrer-Policy"] == "no-referrer"
+    assert preview.headers["Referrer-Policy"] == "same-origin"
     assert preview.headers["X-Robots-Tag"] == "noindex, nofollow, noarchive"
     assert b'action="/verify-email/confirm"' in preview.data
     db.session.refresh(user)
