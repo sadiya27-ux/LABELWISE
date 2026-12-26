@@ -41,3 +41,21 @@ Cross-Worker secret inheritance was tested with a dummy binding and rejected by
 Cloudflare. Configure private backend secrets through an approved secure transfer
 or a controlled rename with rollback, preserving the existing session signing
 secret and mail key. Do not put secrets in request headers, logs, code, or git.
+
+## Private RPC release candidate
+The gateway keeps the existing encrypted session and Brevo bindings. Its private,
+same-account Durable Object receives exactly those config values over RPC (never
+HTTP headers or URLs); all existing database/report bindings are attached only to
+the private application Worker. The private Worker refuses ordinary fetch access.
+RPC tracing is disabled. Neither credentials nor request contents are recorded.
+
+The cross-instance synthetic session test preserved secure cookies and passed a
+valid CSRF POST (302) while rejecting an invalid token (400). Four isolated real
+Flask login fixture cases passed: verified student cannot open admin (403),
+verified admin opens admin (200), unverified and wrong-password accounts cannot
+open either protected page. The fixture used SQLite with synthetic users only and
+the private secure scrypt service. The real staged app subsequently returned 200
+for homepage, sign-in, registration and password recovery; protected routes
+returned 302 without credentials; both CSS and browser OCR assets returned 200.
+An invalid synthetic login reached the existing PostgreSQL lookup and returned
+the expected error. Gateway telemetry was 0–1 ms CPU for these requests.
