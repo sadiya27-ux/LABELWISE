@@ -294,3 +294,86 @@ body:has(.portal-home){background:#f5f8fc}
 .barcode-result{margin-top:18px;overflow-wrap:anywhere}.barcode-result h3{font-size:16px;margin:15px 0 5px;color:var(--scan-ink)}
 .label-scanner-v2 .scanner-modes{max-width:350px;flex-basis:350px}
 @media(max-width:760px){.label-scanner-v2 .scanner-modes{max-width:none;flex-basis:auto}.label-scanner-v2 .scanner-modes a{font-size:11px;gap:4px;padding:4px}}
+
+/* Mobile-first account settings; independently scoped to both portal settings views. */
+.settings-app-v2{--set-surface:#fff;--set-ink:#172b44;--set-muted:#63748a;--set-border:#dce5ef;--set-accent:#245da8;--set-icon:#edf4fc;--set-danger:#ad2538;--set-danger-bg:#fceef0;max-width:1000px;margin:24px auto 28px;color:var(--set-ink);box-sizing:border-box;width:100%}
+.settings-app-v2 *,.settings-app-v2 *::before,.settings-app-v2 *::after{box-sizing:border-box}
+.settings-app-v2 .settings-app-header{margin-bottom:23px}
+.settings-app-v2 .settings-app-header h1{margin:0 0 6px;color:var(--set-ink);font-size:clamp(28px,4vw,36px);line-height:1.15;letter-spacing:-.035em;font-weight:760}
+.settings-app-v2 .settings-app-header p{margin:0;color:var(--set-muted);font-size:14px;line-height:1.5}
+.settings-app-v2 .settings-app-layout{display:grid;grid-template-columns:minmax(225px,.83fr) minmax(0,1.7fr);gap:22px;align-items:start}
+.settings-app-v2 .settings-account-card{border:1px solid var(--set-border);border-radius:20px;background:var(--set-surface);padding:25px 20px;display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0;box-shadow:0 6px 22px #203d6410}
+.settings-app-v2 .settings-profile-avatar{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;flex:0 0 70px;background:var(--set-icon);color:var(--set-accent);border:1px solid var(--set-border);font-size:30px;font-weight:750;letter-spacing:-.05em}
+.settings-app-v2 .settings-profile-copy{min-width:0;max-width:100%}
+.settings-app-v2 .settings-profile-label{margin:0 0 5px;color:var(--set-muted);font-size:11px;font-weight:650;letter-spacing:.015em}
+.settings-app-v2 .settings-profile-copy h2{margin:0;color:var(--set-ink);font-size:21px;line-height:1.22;font-weight:750;letter-spacing:-.025em;overflow-wrap:anywhere}
+.settings-app-v2 .settings-profile-email{font-size:13px;color:var(--set-muted);line-height:1.45;margin:6px 0 0;overflow-wrap:anywhere}
+.settings-app-v2 .settings-status-pill{display:inline-flex;align-items:center;gap:5px;max-width:100%;border-radius:999px;background:#e8f4ee;color:#206340;font-weight:650;font-size:11px;line-height:1.3;padding:6px 9px;margin-top:11px}
+.settings-app-v2 .settings-status-pill svg{width:14px;height:14px;flex:0 0 14px}
+.settings-app-v2 .settings-status-pill.is-unverified{background:#fff3dc;color:#80560e}
+.settings-app-v2 .settings-status-pill.is-unverified svg{display:none}
+.settings-app-v2 .settings-app-groups{display:grid;gap:18px;min-width:0}
+.settings-app-v2 .settings-group-heading{color:var(--set-muted);font-weight:680;font-size:12px;letter-spacing:.015em;margin:0 0 8px 5px}
+.settings-app-v2 .settings-list{background:var(--set-surface);border:1px solid var(--set-border);border-radius:16px;overflow:hidden;box-shadow:0 3px 13px #203d6409;min-width:0}
+.settings-app-v2 .settings-row{display:flex;align-items:center;gap:12px;min-height:68px;padding:12px 15px;width:100%;min-width:0;margin:0;border:0;background:none;box-shadow:none;border-radius:0;text-align:left;text-decoration:none;color:var(--set-ink);font:inherit;line-height:normal;-webkit-tap-highlight-color:transparent}
+.settings-app-v2 .settings-row + .settings-row{border-top:1px solid var(--set-border)}
+.settings-app-v2 :is(a,button,summary).settings-row{cursor:pointer}
+.settings-app-v2 .settings-row :is(svg,.settings-icon-shell){flex-shrink:0}
+.settings-app-v2 .settings-row .settings-icon-shell{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;background:var(--set-icon);color:var(--set-accent)}
+.settings-app-v2 .settings-row-icon{width:21px;height:21px}
+.settings-app-v2 .settings-row-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.settings-app-v2 .settings-row-text strong{display:block;font-size:14px;font-weight:690;color:var(--set-ink);line-height:1.35}
+.settings-app-v2 .settings-row-text small{display:block;font-size:11.5px;color:var(--set-muted);line-height:1.42;margin-top:3px}
+.settings-app-v2 .settings-chevron{width:18px;height:18px;flex:0 0 18px;color:var(--set-muted);opacity:.8}
+.settings-app-v2 :is(a,button,summary).settings-row:hover{background:var(--set-icon);transform:none;filter:none}
+.settings-app-v2 :is(a,button,summary).settings-row:focus-visible{outline:3px solid var(--set-accent);outline-offset:-3px;position:relative;z-index:1}
+.settings-app-v2 .settings-theme-indicator{font-size:22px;color:var(--set-accent);display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px}
+.settings-app-v2 .settings-privacy-detail{margin:0;padding:0}
+.settings-app-v2 .settings-privacy-detail summary{list-style:none}
+.settings-app-v2 .settings-privacy-detail summary::-webkit-details-marker{display:none}
+.settings-app-v2 .settings-privacy-detail[open] .settings-chevron{transform:rotate(90deg)}
+.settings-app-v2 .settings-privacy-copy{border-top:1px solid var(--set-border);color:var(--set-muted);font-size:13px;line-height:1.55;padding:13px 16px 15px}
+.settings-app-v2 .settings-privacy-copy p{margin:0 0 10px}
+.settings-app-v2 .settings-privacy-copy p:last-child{margin-bottom:0}
+.settings-app-v2 .settings-danger-list form{margin:0;padding:0;width:100%}
+.settings-app-v2 .settings-logout-row :is(.settings-icon-shell,.settings-chevron){color:var(--set-danger)}
+.settings-app-v2 .settings-logout-row .settings-icon-shell{background:var(--set-danger-bg)}
+.settings-app-v2 .settings-logout-row .settings-row-text strong{color:var(--set-danger)}
+.settings-app-v2 .settings-logout-row:hover{background:var(--set-danger-bg)!important}
+[data-theme=dark] .settings-app-v2{--set-surface:#202e41;--set-ink:#ebf1fc;--set-muted:#bccce0;--set-border:#374b63;--set-accent:#a9ccff;--set-icon:#293f5a;--set-danger:#fdaeba;--set-danger-bg:#422c3c}
+[data-theme=dark] .settings-app-v2 .settings-status-pill{background:#1d473a;color:#b1e8cc}
+[data-theme=dark] .settings-app-v2 .settings-status-pill.is-unverified{background:#493b24;color:#f8d48c}
+@media(max-width:760px){
+ .settings-app-v2{margin:14px auto 26px}
+ .settings-app-v2 .settings-app-header{margin-bottom:15px}
+ .settings-app-v2 .settings-app-header h1{font-size:29px}
+ .settings-app-v2 .settings-app-header p{font-size:13px}
+ .settings-app-v2 .settings-app-layout{grid-template-columns:1fr;gap:17px}
+ .settings-app-v2 .settings-account-card{flex-direction:row;align-items:center;padding:17px 15px;border-radius:16px;gap:13px}
+ .settings-app-v2 .settings-profile-avatar{width:57px;height:57px;flex:0 0 57px;font-size:25px}
+ .settings-app-v2 .settings-profile-copy h2{font-size:19px}
+ .settings-app-v2 .settings-profile-email{font-size:12px;margin-top:3px}
+ .settings-app-v2 .settings-status-pill{margin-top:7px;font-size:10.5px}
+ .settings-app-v2 .settings-app-groups{gap:15px}
+ .settings-app-v2 .settings-list{border-radius:13px}
+ .settings-app-v2 .settings-row{min-height:64px;padding:10px 13px;gap:11px}
+ .settings-app-v2 .settings-row .settings-icon-shell{width:37px;height:37px;flex:0 0 37px;border-radius:10px}
+ .settings-app-v2 .settings-row-text strong{font-size:13.5px}
+}
+
+/* Consistent, inexpensive navigation and surfaces across the workspaces. */
+body.personal-portal,body.admin-portal{background:#f5f8fc!important;background-image:none!important}
+[data-theme=dark] body.personal-portal,[data-theme=dark] body.admin-portal{background:#151f2e!important}
+:is(.personal-portal,.admin-portal) :is(.product-page,.detail-page,.review-page,.analysis-report-page,.analyzer-page,.assistant-container){background:transparent!important;background-image:none!important;background-attachment:scroll!important}
+:is(.personal-portal,.admin-portal) :is(.product-wrapper,.detail-wrapper,.review-wrapper,.report-shell,.history-page,.history-detail-page,.dietary-page,.ingredient-management,.alias-management,.allergen-management,.mapping-page){max-width:1080px;width:100%;margin-left:auto;margin-right:auto;min-width:0}
+:is(.personal-portal,.admin-portal) :is(.page-header,.product-header,.detail-header,.review-header,.ingredient-header,.alias-header,.allergen-header,.mapping-header,.assistant-header,.history-header,.report-header) :is(h1,h2,h3){color:var(--portal-ink)!important;letter-spacing:-.025em}
+:is(.personal-portal,.admin-portal) :is(.page-header,.product-header,.detail-header,.review-header,.ingredient-header,.alias-header,.allergen-header,.mapping-header,.assistant-header,.history-header,.report-header) p{color:#65778b!important}
+[data-theme=dark] :is(.personal-portal,.admin-portal) :is(.page-header,.product-header,.detail-header,.review-header,.ingredient-header,.alias-header,.allergen-header,.mapping-header,.assistant-header,.history-header,.report-header) p{color:#b6c7db!important}
+:is(.personal-portal,.admin-portal) :is(.card,.product-wrapper,.review-wrapper,.detail-wrapper,.report-shell,.dietary-card,.history-table-wrapper,.ingredient-card,.alias-card,.allergen-card,.mapping-card){border-radius:16px!important;box-shadow:0 3px 16px #17365d09!important;min-width:0}
+:is(.personal-portal,.admin-portal) :is(.btn,.action-button,button[type=submit]){min-height:44px;border-radius:10px;cursor:pointer}
+:is(.personal-portal,.admin-portal) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){border-radius:10px}
+:is(.personal-portal,.admin-portal) :is(a,button,input,select,textarea):focus-visible{outline:2px solid #729de1;outline-offset:2px}
+[data-theme=dark] :is(.card,.product-wrapper,.review-wrapper,.detail-wrapper,.report-shell,.dietary-card,.history-table-wrapper,.ingredient-card,.alias-card,.allergen-card,.mapping-card){background:#202e41!important;color:#e8effa!important;border-color:#394b62!important;box-shadow:none!important}
+[data-theme=dark] :is(.personal-portal,.admin-portal) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){background:#25364d;color:#e8effa;border-color:#506682}
+@media(max-width:600px){:is(.personal-portal,.admin-portal) :is(.product-page,.detail-page,.review-page,.analysis-report-page,.history-page,.history-detail-page,.dietary-page,.assistant-container,.ingredient-management,.alias-management,.allergen-management,.mapping-page){width:100%!important;padding-left:0!important;padding-right:0!important}}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.12s;animation-timing-function:ease-out}}

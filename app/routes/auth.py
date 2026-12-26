@@ -165,6 +165,8 @@ def send_verification_safely(user):
 
 @auth.route("/")
 def home():
+    if request.host.split(":", 1)[0].lower() == current_app.config["ADMIN_HOST"]:
+        return redirect(url_for("admin.dashboard"))
     return render_template("home.html")
 
 
@@ -305,9 +307,10 @@ def confirm_email():
 
 @auth.route("/login", methods=["GET", "POST"])
 def login():
+    admin_entry = request.host.split(":", 1)[0].lower() == current_app.config["ADMIN_HOST"]
 
     if current_user.is_authenticated:
-        return redirect(url_for("auth.home"))
+        return redirect(url_for("admin.dashboard" if admin_entry else "auth.home"))
 
     form = LoginForm()
 
@@ -326,6 +329,9 @@ def login():
             return render_template("login.html", form=form), 503
 
         if correct_password:
+            if admin_entry and user.role != "admin":
+                flash("This account cannot sign in to the administration workspace.", "danger")
+                return render_template("login.html", form=form), 403
 
             if not user.email_verified:
 
@@ -359,11 +365,12 @@ def login():
                 return redirect(url_for("auth.login"))
 
             login_user(user)
+            session["portal"] = "admin" if admin_entry else "customer"
             session["password_stamp"] = password_stamp(user)
 
             flash("Login successful!", "success")
 
-            return redirect(url_for("auth.home"))
+            return redirect(url_for("admin.dashboard" if admin_entry else "auth.home"))
 
         flash("Invalid email or password.", "danger")
 
@@ -505,6 +512,7 @@ def logout():
     if current_user.is_authenticated:
         logout_user()
         session.pop("password_stamp", None)
+        session.pop("portal", None)
         flash("You have been logged out.", "success")
 
     return redirect(url_for("auth.login"))

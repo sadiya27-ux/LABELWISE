@@ -35,6 +35,8 @@ if APP_ENV == "production":
         )
 
 class Config:
+    CUSTOMER_HOST = "labelwise.foodlabel-app.workers.dev"
+    ADMIN_HOST = "labelwise-console.foodlabel-app.workers.dev"
     SECRET_KEY = SECRET_KEY or "development-key-change-before-deployment"
 
     SQLALCHEMY_DATABASE_URI = DATABASE_URL

@@ -45,6 +45,13 @@ def admin_required():
 
 
 # ADMIN DASHBOARD
+@admin.route("/settings")
+@login_required
+def settings():
+    admin_required()
+    return render_template("admin_settings.html")
+
+
 @admin.route("/")
 @login_required
 def dashboard():

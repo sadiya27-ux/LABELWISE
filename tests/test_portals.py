@@ -5,16 +5,16 @@ def test_user_nav_and_settings(login_user):
         assert b'class="portal-dock"' in r.data
     assert login_user.get('/admin/').status_code == 403
 
-def test_admin_switch_and_personal_portal(login_admin):
+def test_admin_and_personal_navigation_are_separate(login_admin):
     r = login_admin.get('/admin/')
     assert r.status_code == 200
-    assert b'admin-workspace-nav' in r.data and b'User portal' in r.data
+    assert b'admin-workspace-nav' in r.data and b'User portal' not in r.data
     assert b'class="portal-dock"' not in r.data
     for route in ['/', '/analyzer/', '/products/saved','/analyzer/history','/settings','/profile']:
         r = login_admin.get(route)
         assert r.status_code == 200, route
         assert b'class="portal-dock"' in r.data
-        assert b'Admin dashboard' in r.data
+        assert b'Admin dashboard' not in r.data and b'Admin workspace' not in r.data
 
 def test_settings_requires_login(client):
     assert client.get('/settings').status_code == 302

@@ -39,7 +39,9 @@
     </style>
 </head>
 
-{% set admin_portal = current_user.is_authenticated and request.blueprint == 'admin' %}
+{% set admin_origin = request.host.split(':')[0]|lower == config['ADMIN_HOST'] %}
+{% set customer_origin = request.host.split(':')[0]|lower == config['CUSTOMER_HOST'] %}
+{% set admin_portal = current_user.is_authenticated and (admin_origin or (not customer_origin and request.blueprint == 'admin')) %}
 {% set personal_portal = current_user.is_authenticated and not admin_portal %}
 {% macro icon(name) -%}
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -58,9 +60,9 @@
 {%- endmacro %}
 <body class="{{ 'admin-portal' if admin_portal else ('personal-portal' if personal_portal else 'guest-portal') }}">
     <nav class="navbar portal-topbar" aria-label="Account and brand">
-        <a class="brand" href="{{ url_for('admin.dashboard') if admin_portal else url_for('auth.home') }}">
+        <a class="brand" href="{{ url_for('admin.dashboard') if admin_origin or admin_portal else url_for('auth.home') }}">
             <img src="{{ url_for('static', filename='images/logo-web.png') }}" alt="LabelWise Logo">
-            <span class="brand-name">LabelWise{% if admin_portal %}<small>Admin workspace</small>{% endif %}</span>
+            <span class="brand-name">LabelWise{% if admin_origin or admin_portal %}<small>Admin workspace</small>{% endif %}</span>
         </a>
         {% if current_user.is_authenticated %}
         <form class="portal-search" role="search" method="GET" action="{{ url_for('admin.dashboard') if admin_portal else url_for('products.saved_products') }}">
@@ -69,10 +71,7 @@
         </form>
         <div class="portal-account">
             {% if admin_portal %}<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme"><span aria-hidden="true">☀</span></button>{% endif %}
-            {% if current_user.role == 'admin' %}
-            <a class="portal-switch" href="{{ url_for('auth.home') if admin_portal else url_for('admin.dashboard') }}">{{ 'User portal' if admin_portal else 'Admin dashboard' }}</a>
-            {% endif %}
-            <a href="{{ url_for('auth.settings') }}" class="portal-avatar" aria-label="Account settings">{{ current_user.name[:1]|upper }}</a>
+            <a href="{{ url_for('admin.settings') if admin_portal else url_for('auth.settings') }}" class="portal-avatar" aria-label="Account settings">{{ current_user.name[:1]|upper }}</a>
         </div>
         {% endif %}
     </nav>
@@ -92,6 +91,7 @@
         <a href="{{ url_for('admin.aliases') }}" {% if request.endpoint == 'admin.aliases' %}aria-current="page"{% endif %}>{{ icon('alias') }}Aliases</a>
         <a href="{{ url_for('admin.allergens') }}" {% if request.endpoint == 'admin.allergens' %}aria-current="page"{% endif %}>{{ icon('allergen') }}Allergens</a>
         <a href="{{ url_for('admin.ingredient_allergens') }}" {% if request.endpoint == 'admin.ingredient_allergens' %}aria-current="page"{% endif %}>{{ icon('mapping') }}Mappings</a>
+        <a href="{{ url_for('admin.settings') }}" {% if request.endpoint == 'admin.settings' %}aria-current="page"{% endif %}>{{ icon('settings') }}Settings</a>
     </nav>
     {% endif %}
 

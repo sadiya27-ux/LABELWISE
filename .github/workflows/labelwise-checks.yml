@@ -28,4 +28,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:ocr
-      - run: node --test tests/auth_form.test.cjs cloudflare/research/anonymous-home-router.test.mjs cloudflare/research/compute/edge.test.mjs cloudflare/research/compute/rpc-edge.test.mjs
+      - run: node --test tests/auth_form.test.cjs cloudflare/research/anonymous-home-router.test.mjs cloudflare/research/compute/edge.test.mjs cloudflare/research/compute/rpc-edge.test.mjs cloudflare/research/compute/portal-gateway.test.mjs
