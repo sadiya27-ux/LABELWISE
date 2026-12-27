@@ -33,6 +33,29 @@
         }
         .ocr-form-error { color: #a61e2b; background: #fff1f1; padding: 10px; border-radius: 6px; }
         .ocr-form-error[hidden] { display: none; }
+
+        .route-skeleton[hidden] { display: none !important; }
+        .route-skeleton { --sk-fill:#e2e8f0; --sk-card:#f8fafc; --sk-border:#dce3eb; display:grid; gap:16px; width:100%; max-width:1040px; margin:0 auto; padding:24px 0; }
+        html[data-theme="dark"] .route-skeleton { --sk-fill:#354351; --sk-card:#202a35; --sk-border:#405060; }
+        .route-skeleton .sk-line,.route-skeleton .sk-block { display:block; border-radius:8px; background:var(--sk-fill); }
+        .route-skeleton .sk-line { height:14px; width:100%; }
+        .route-skeleton .sk-title { height:28px; width:min(70%,280px); }
+        .route-skeleton .sk-subtitle { width:min(85%,440px); }
+        .route-skeleton .sk-card { display:grid; gap:14px; padding:18px; border:1px solid var(--sk-border); border-radius:16px; background:var(--sk-card); min-width:0; }
+        .route-skeleton .sk-row { display:flex; align-items:center; gap:14px; }
+        .route-skeleton .sk-row .sk-block { flex:0 0 48px; height:48px; }
+        .route-skeleton .sk-row .sk-text { display:grid; gap:9px; flex:1; min-width:0; }
+        .route-skeleton .sk-short { width:54%; }
+        .route-skeleton .sk-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+        .route-skeleton .sk-grid .sk-block { height:84px; }
+        .route-skeleton .sk-scan { height:clamp(180px,36vh,300px); border-radius:14px; }
+        .route-skeleton .sk-action { height:46px; }
+        .route-skeleton .sk-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:12px; }
+        .route-skeleton .sk-tabs .sk-block { height:36px; }
+        .sk-status { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+        .portal-navigating main.container > :not(.route-skeleton) { display:none !important; }
+        .portal-navigating [data-route-nav] { opacity:1 !important; }
+        @media (min-width:900px) { .route-skeleton .sk-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
         }
@@ -83,14 +106,14 @@
     </nav>
 
     {% if personal_portal %}
-    <nav class="portal-dock" aria-label="Main navigation">
+    <nav class="portal-dock" data-route-nav aria-label="Main navigation">
         {% for label, endpoint, symbol in [('Home','auth.home','home'),('Products','products.saved_products','products'),('Scan','analyzer.upload','scan'),('History','analyzer.history','history'),('Settings','auth.settings','settings')] %}
         {% set active = request.endpoint == endpoint or (symbol == 'products' and request.blueprint == 'products') or (symbol == 'scan' and request.endpoint == 'analyzer.barcode_lookup') or (symbol == 'history' and request.endpoint in ['analyzer.history_detail','analyzer.download_report']) or (symbol == 'settings' and (request.blueprint == 'user' or request.endpoint in ['auth.privacy','auth.terms'])) %}
-        <a href="{{ url_for(endpoint) }}" class="dock-item {{ 'scan-action' if symbol == 'scan' else '' }}" {% if active %}aria-current="page"{% endif %}><span class="dock-icon">{{ icon(symbol) }}</span><span>{{ label }}</span></a>
+        <a href="{{ url_for(endpoint) }}" class="dock-item {{ 'scan-action' if symbol == 'scan' else '' }}" data-route-skeleton="{{ symbol }}" {% if active %}aria-current="page"{% endif %}><span class="dock-icon">{{ icon(symbol) }}</span><span>{{ label }}</span></a>
         {% endfor %}
     </nav>
     {% elif admin_portal %}
-    <nav class="admin-workspace-nav" aria-label="Admin workspace">
+    <nav class="admin-workspace-nav" data-route-nav aria-label="Admin workspace">
         {% for key,label,endpoint,section_name,icon_name in [('overview','Overview','admin.dashboard','','dashboard'),('accounts','Accounts','admin.dashboard','accounts','accounts'),('catalog','Catalog','admin.dashboard','catalog','ingredient'),('settings','Settings','admin.settings','','settings')] %}
         <a data-workspace-tab="{{ key }}" href="{{ url_for(endpoint,section=section_name) if section_name else url_for(endpoint) }}" {% if admin_tab == key %}aria-current="page"{% endif %}><span class="project-icon icon-{{ icon_name }}" aria-hidden="true"></span><span>{{ label }}</span></a>
         {% endfor %}
@@ -166,6 +189,69 @@
         }).observe(submit, { attributes: true, attributeFilter: ["disabled"] });
     });
     </script>
+    {% if personal_portal or admin_portal %}
+    <script>
+    (() => {
+      const nav=document.querySelector('[data-route-nav]');
+      const main=document.querySelector('main.container');
+      if(!nav||!main)return;
+      const skeleton=document.createElement('section');
+      skeleton.className='route-skeleton';skeleton.hidden=true;
+      const status=document.createElement('span');
+      status.className='sk-status';status.setAttribute('role','status');
+      const shapes=document.createElement('div');shapes.style.display='contents';shapes.setAttribute('aria-hidden','true');
+      skeleton.append(shapes);main.append(skeleton);nav.append(status);
+      const line=(extra='')=>'<span class="sk-line '+extra+'"></span>';
+      const block=(extra='')=>'<span class="sk-block '+extra+'"></span>';
+      const card=content=>'<div class="sk-card">'+content+'</div>';
+      const row=()=>'<div class="sk-row">'+block()+'<div class="sk-text">'+line()+line('sk-short')+'</div></div>';
+      const grid=()=>'<div class="sk-grid">'+block()+block()+block()+'</div>';
+      const tabs=()=>'<div class="sk-tabs">'+block()+block()+block()+'</div>';
+      const layouts={
+        home:()=>card(line()+line('sk-short')+grid())+card(row()+row()),
+        products:()=>card(row()+row()+row())+card(row()+row()),
+        scan:()=>tabs()+card(row()+block('sk-scan')+block('sk-action')+line('sk-short')),
+        history:()=>card(row()+row()+row()+row()),
+        settings:()=>card(row())+card(row()+row()+row()),
+        overview:()=>grid()+card(row()+row())+card(row()),
+        accounts:()=>card(block('sk-action')+row()+row()+row()),
+        catalog:()=>grid()+card(row()+row()+row())
+      };
+      let timer=0,priorScroll=0,priorActive=null,pendingLink=null;
+      const clear=()=>{
+        clearTimeout(timer);timer=0;
+        skeleton.hidden=true;status.textContent='';shapes.replaceChildren();
+        if(pendingLink){pendingLink.removeAttribute('aria-current');if(priorActive)priorActive.setAttribute('aria-current','page');pendingLink=null;priorActive=null;}
+        if(document.body.classList.contains('portal-navigating')){
+          document.body.classList.remove('portal-navigating');main.removeAttribute('aria-busy');
+        }
+      };
+      const pending=link=>{
+        const url=new URL(link.href);
+        if(url.origin!==location.origin||url.href===location.href)return;
+        const key=link.dataset.workspaceTab||link.dataset.routeSkeleton||(link.closest('.scanner-modes')?'scan':'settings');
+        const render=layouts[key]||layouts.home;
+        clear();
+        priorScroll=window.scrollY;
+        if(nav.contains(link)){priorActive=nav.querySelector('[aria-current=page]');pendingLink=link;if(priorActive)priorActive.removeAttribute('aria-current');link.setAttribute('aria-current','page');}
+        shapes.innerHTML=line('sk-title')+line('sk-subtitle')+render();
+        status.textContent='Loading page';
+        main.setAttribute('aria-busy','true');
+        skeleton.hidden=false;document.body.classList.add('portal-navigating');
+        window.scrollTo(0,0);
+        // Native navigation remains in charge. Restore the UI if it is cancelled.
+        timer=setTimeout(()=>{clear();window.scrollTo(0,priorScroll)},15000);
+      };
+      window.addEventListener('pageshow',()=>{const wasPending=!skeleton.hidden;clear();if(wasPending)window.scrollTo(0,priorScroll)});
+      document.addEventListener('click',e=>{
+        const link=e.target.closest('a[href]');
+        if(!link||(!nav.contains(link)&&!link.closest('.scanner-modes,.portal-avatar,.settings-row[href]'))||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0||link.target||link.hasAttribute('download'))return;
+        pending(link);
+      });
+      nav.addEventListener('route-pending',e=>{if(e.detail instanceof HTMLAnchorElement)pending(e.detail)});
+    })();
+    </script>
+    {% endif %}
     {% if admin_portal %}
     <script>
     (()=>{
@@ -190,7 +276,7 @@
         const g=gesture;gesture=null;if(!g||dirty||e.changedTouches.length!==1||String(window.getSelection()||'').trim())return;
         const t=e.changedTouches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
         if(Math.abs(dx)<70||Math.abs(dx)<1.65*Math.abs(dy)||performance.now()-g.time>800)return;
-        const next=tabs[g.active+(dx<0?1:-1)];if(next)location.assign(next.href);
+        const next=tabs[g.active+(dx<0?1:-1)];if(next){nav.dispatchEvent(new CustomEvent('route-pending',{detail:next}));location.assign(next.href);}
       },{passive:true});
     })();
     </script>
@@ -201,18 +287,7 @@
       const dock=document.querySelector('.personal-portal .portal-dock');
       const main=document.querySelector('.personal-portal main.container');
       if(!dock||!main)return;
-      const status=document.createElement('div');
-      status.className='nav-request-status';status.setAttribute('role','status');
-      status.textContent='Opening…';status.hidden=true;document.body.append(status);
       const links=[...dock.querySelectorAll('a[href]')];
-      const clear=()=>{status.hidden=true;document.body.classList.remove('portal-navigating')};
-      const pending=()=>{status.hidden=false;document.body.classList.add('portal-navigating')};
-      window.addEventListener('pageshow',clear);
-      dock.addEventListener('click',e=>{
-        const link=e.target.closest('a[href]');
-        if(!link||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
-        if(new URL(link.href).pathname!==location.pathname)pending();
-      });
       let touch=null,dirty=false;
       main.addEventListener('input',e=>{if(e.target.closest('form'))dirty=true},{passive:true});
       const stop=e=>{
@@ -235,7 +310,7 @@
         const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
         if(Math.abs(dx)<68||Math.abs(dx)<1.65*Math.abs(dy)||performance.now()-start.time>800)return;
         const next=links[start.active+(dx<0?1:-1)];
-        if(!next)return;pending();location.assign(next.href);
+        if(!next)return;dock.dispatchEvent(new CustomEvent('route-pending',{detail:next}));location.assign(next.href);
       },{passive:true});
     })();
     </script>
