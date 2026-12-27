@@ -57,3 +57,21 @@ def test_mobile_swipe_only_bootstraps_for_personal_portal(login_user):
     assert b"touchstart" in page.data and b"touchend" in page.data
     assert b"window.innerWidth>=900" in page.data
     assert b"if(!dock||!main)return" in page.data
+
+
+def test_customer_navigation_uses_route_shaped_skeletons(login_user):
+    page = login_user.get("/analyzer/")
+    assert page.status_code == 200
+    assert b"Opening" not in page.data
+    assert b"nav-request-status" not in page.data
+    assert b"route-skeleton" in page.data and b"sk-scan" in page.data
+    for key in (b"home", b"products", b"scan", b"history", b"settings"):
+        assert b'data-route-skeleton="' + key + b'"' in page.data
+    assert b"pageshow" in page.data and b"aria-busy" in page.data
+
+
+def test_admin_navigation_uses_route_shaped_skeletons(login_admin):
+    page = login_admin.get("/admin/")
+    assert page.status_code == 200
+    assert b"Opening" not in page.data
+    assert b"route-skeleton" in page.data and b"route-pending" in page.data
