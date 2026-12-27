@@ -36,9 +36,9 @@ analyzer = Blueprint(
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png"}
 
 
-# USER-ONLY ACCESS PROTECTION
+# PERSONAL PORTAL ACCESS (records remain scoped to the signed-in account)
 def user_only():
-    if current_user.role == "admin":
+    if current_user.role not in ("user", "admin"):
         abort(403)
 
 
@@ -271,10 +271,12 @@ def history():
     page = request.args.get("page", default=1, type=int)
     if page < 1 or page > 10000:
         page = 1
+    search = request.args.get("q", "").strip()[:100]
+    query = AnalysisHistory.query.filter_by(user_id=current_user.user_id)
+    if search:
+        query = query.filter(AnalysisHistory.original_input.icontains(search, autoescape=True))
     pagination = (
-        AnalysisHistory.query
-        .filter_by(user_id=current_user.user_id)
-        .options(selectinload(AnalysisHistory.details))
+        query.options(selectinload(AnalysisHistory.details))
         .order_by(AnalysisHistory.created_at.desc(), AnalysisHistory.analysis_id.desc())
         .paginate(page=page, per_page=25, error_out=False)
     )
@@ -282,7 +284,7 @@ def history():
     return render_template(
         "analysis_history.html",
         analyses=pagination.items,
-        pagination=pagination,
+        pagination=pagination, search=search,
     )
 
 
@@ -351,3 +353,7 @@ def download_report(filename):
         as_attachment=True,
         download_name="food_ingredient_analysis_report.pdf"
     )
+
+# The catalog is a separate read-only lookup, not a substitute for label analysis.
+from app.routes.barcode import barcode_lookup
+analyzer.add_url_rule("/barcode", endpoint="barcode_lookup", view_func=barcode_lookup, methods=["GET", "POST"])

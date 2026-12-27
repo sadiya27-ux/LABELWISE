@@ -175,27 +175,27 @@
                    value="{{ csrf_token() }}">
 
             <div class="ingredient-field full-width">
-                <label>Ingredient Name</label>
+                <label for="ingredient_name">Ingredient Name</label>
                 <input
                     type="text"
-                    name="ingredient_name" maxlength="150"
+                    id="ingredient_name" name="ingredient_name" maxlength="150"
                     placeholder="Example: Vegetable Oil"
                     required
                 >
             </div>
 
             <div class="ingredient-field">
-                <label>Additive Code</label>
+                <label for="additive_code">Additive Code</label>
                 <input
                     type="text"
-                    name="additive_code" maxlength="30"
+                    id="additive_code" name="additive_code" maxlength="30"
                     placeholder="Example: E322"
                 >
             </div>
 
             <div class="ingredient-field">
-                <label>Ingredient Category</label>
-                <select name="category_id">
+                <label for="category_id">Ingredient Category</label>
+                <select id="category_id" name="category_id">
                     <option value="">Select Category</option>
 
                     {% for category in categories %}
@@ -207,8 +207,8 @@
             </div>
 
             <div class="ingredient-field full-width">
-                <label>Risk Classification</label>
-                <select name="risk_id">
+                <label for="risk_id">Risk Classification</label>
+                <select id="risk_id" name="risk_id">
                     <option value="">Select Classification</option>
 
                     {% for risk in risks %}
@@ -220,33 +220,33 @@
             </div>
 
             <div class="ingredient-field full-width">
-                <label>Description</label>
+                <label for="description">Description</label>
                 <textarea
-                    name="description"
+                    id="description" name="description"
                     placeholder="Describe the ingredient"
                 ></textarea>
             </div>
 
             <div class="ingredient-field full-width">
-                <label>Food Purpose</label>
+                <label for="food_purpose">Food Purpose</label>
                 <textarea
-                    name="food_purpose"
+                    id="food_purpose" name="food_purpose"
                     placeholder="Explain its purpose in food products"
                 ></textarea>
             </div>
 
             <div class="ingredient-field full-width">
-                <label>Health Concerns</label>
+                <label for="health_concerns">Health Concerns</label>
                 <textarea
-                    name="health_concerns"
+                    id="health_concerns" name="health_concerns"
                     placeholder="Enter documented health concerns, if any"
                 ></textarea>
             </div>
 
             <div class="ingredient-field full-width">
-                <label>Regulatory Information</label>
+                <label for="regulatory_information">Regulatory Information</label>
                 <textarea
-                    name="regulatory_information"
+                    id="regulatory_information" name="regulatory_information"
                     placeholder="Enter relevant regulatory information"
                 ></textarea>
             </div>

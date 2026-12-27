@@ -1,9 +1,15 @@
 {
   "name": "labelwise-browser-ocr",
   "private": true,
-  "scripts": {"build:ocr": "node scripts/build-ocr-assets.mjs"},
+  "scripts": {
+    "build:ocr": "node scripts/build-ocr-assets.mjs"
+  },
   "dependencies": {
-    "tesseract.js": "6.0.1",
-    "@tesseract.js-data/eng": "1.0.0"
+    "@tesseract.js-data/eng": "1.0.0",
+    "tesseract.js": "6.0.1"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright-core": "1.66.1"
   }
 }

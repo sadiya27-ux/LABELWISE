@@ -176,3 +176,26 @@ def test_guest_forms_keep_server_validation_and_link_client_feedback(client):
         assert "Show password" in labels
         if mode == "register":
             assert "Show confirmation password" in labels
+
+
+def test_account_submit_controls_cannot_be_autofilled_as_inputs(client):
+    from html.parser import HTMLParser
+    class Inputs(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.input_submit=[]
+            self.buttons=[]
+        def handle_starttag(self, tag, attrs):
+            a=dict(attrs)
+            if tag=="input" and a.get("type")=="submit":
+                self.input_submit.append(a)
+            if tag=="button" and a.get("type")=="submit":
+                self.buttons.append(a)
+    for path in ("/login","/register","/forgot-password","/reset-password"):
+        parser=Inputs()
+        response=client.get(path)
+        assert response.status_code==200
+        parser.feed(response.get_data(as_text=True))
+        assert not parser.input_submit,path
+        assert len(parser.buttons)==1,path
+        assert "name" not in parser.buttons[0] and "value" not in parser.buttons[0]

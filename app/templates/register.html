@@ -10,7 +10,7 @@
     <div class="register-card">
 
         <div class="register-heading">
-            <h2>Create Your Account</h2>
+            <h1>Create your account</h1>
             <p>Register to use LabelWise and explore food ingredient information.</p>
         </div>
 
@@ -38,7 +38,8 @@
                 {{ form.email(
                     type="email",
                     placeholder="Enter your email address",
-                    autocomplete="email",
+                    autocomplete="username",
+                    inputmode="email", autocapitalize="none", spellcheck="false",
                     aria_invalid="true" if form.email.errors else "false",
                     aria_describedby="email-errors" if form.email.errors else ""
                 ) }}
@@ -104,7 +105,7 @@
                 {% endif %}
             </div>
 
-            {{ form.submit(class="btn register-submit") }}
+            <button type="submit" class="btn register-submit">Create account</button>
 
         </form>
 
@@ -132,12 +133,7 @@
 
     padding: 45px 20px;
 
-    background-image:
-        linear-gradient(
-            rgba(15, 23, 42, 0.45),
-            rgba(15, 23, 42, 0.55)
-        ),
-        url("https://images.unsplash.com/photo-1542838132-92c53300491e");
+    background: #f5f8fc;
 
     background-size: cover;
     background-position: center;

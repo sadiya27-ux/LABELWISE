@@ -1,0 +1,4 @@
+/static/css/*
+  Cache-Control: public, max-age=300
+/static/images/logo-web.png
+  Cache-Control: public, max-age=300

@@ -3,7 +3,7 @@ import os
 import hmac
 from datetime import timezone, timedelta
 
-from flask import Flask, render_template_string, request, url_for, session
+from flask import Flask, render_template_string, request, url_for, session, abort
 from flask_wtf.csrf import CSRFError
 from werkzeug.exceptions import RequestEntityTooLarge
 from sqlalchemy import inspect, text
@@ -144,7 +144,9 @@ def worker_route_group(path):
 
 NAVIGATION_RULES = {
     "admin.dashboard": "/admin/",
+    "admin.settings": "/admin/settings",
     "analyzer.upload": "/analyzer/",
+    "analyzer.barcode_lookup": "/analyzer/barcode",
     "analyzer.history": "/analyzer/history",
     "products.index": "/products/",
     "products.saved_products": "/products/saved",
@@ -200,6 +202,17 @@ def create_app(test_config=None):
 
     os.makedirs(app.instance_path, exist_ok=True)
 
+    @app.before_request
+    def separate_portals():
+        host = (request.host or "").split(":", 1)[0].lower()
+        if host == app.config["CUSTOMER_HOST"] and request.blueprint == "admin":
+            abort(404)
+        if host == app.config["ADMIN_HOST"]:
+            allowed_auth = {"auth.home", "auth.login", "auth.logout",
+                            "auth.forgot_password", "auth.reset_password"}
+            if request.blueprint != "admin" and request.endpoint not in allowed_auth and request.endpoint != "static":
+                abort(404)
+
     # Initialize extensions.
     db.init_app(app)
     login_manager.init_app(app)
@@ -218,7 +231,7 @@ def create_app(test_config=None):
             response.headers["Referrer-Policy"] = (
                 "no-referrer" if request.endpoint in {"auth.verify_email", "auth.confirm_email"} else "same-origin"
             )
-            if request.endpoint != "auth.home":
+            if request.endpoint != "auth.home" or request.host.split(":",1)[0].lower() != app.config["CUSTOMER_HOST"]:
                 response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
         return response
 
@@ -258,8 +271,13 @@ def create_app(test_config=None):
     def load_user(user_id):
 
         try:
+            host = (request.host or "").split(":", 1)[0].lower()
+            if host == app.config["ADMIN_HOST"] and session.get("portal") != "admin":
+                return None
+            if host == app.config["CUSTOMER_HOST"] and session.get("portal") == "admin":
+                return None
             user = db.session.get(User, int(user_id))
-            if not user:
+            if not user or (host == app.config["ADMIN_HOST"] and user.role != "admin"):
                 return None
             from app.routes.auth import password_stamp
             stamp = session.get("password_stamp")

@@ -75,3 +75,6 @@ app/static/vendor/ocr/
 .dev.vars
 .dev.vars.*
 .cloudflare-build/
+
+# Local synthetic UI audit artifacts
+.qa/

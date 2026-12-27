@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Admin settings | LabelWise{% endblock %}
+{% block content %}
+{% macro setting_icon(name) -%}
+<svg class="settings-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if name == 'profile' %}<circle cx="12" cy="8" r="3.5"/><path d="M4.5 20v-1.5a7.5 7.5 0 0 1 15 0V20"/>
+{% elif name == 'key' %}<circle cx="8" cy="9" r="4.5"/><path d="m11 12 8 8m-3-3 2-2m-4 0 2-2"/>
+{% elif name == 'theme' %}<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+{% elif name == 'privacy' %}<path d="M12 3 4.5 6v6c0 5 3.8 8.2 7.5 9.5 3.7-1.3 7.5-4.5 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>
+{% elif name == 'signout' %}<path d="M10 4H5v16h5m6-12 4 4-4 4M8 12h12"/>
+{% elif name == 'email' %}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>
+{% elif name == 'dashboard' %}<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+{% endif %}</svg>
+{%- endmacro %}
+{% macro row_arrow() -%}
+<svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+{%- endmacro %}
+
+<section class="settings-app-v2" aria-labelledby="settings-title">
+    <header class="settings-app-header">
+        <h1 id="settings-title">Admin settings</h1>
+        <p>Manage the account and appearance of your admin workspace.</p>
+    </header>
+    <div class="settings-app-layout">
+        <aside class="settings-account-card" aria-label="Signed-in account">
+            <div class="settings-profile-avatar" aria-hidden="true">{{ (current_user.name or 'User')[:1]|upper }}</div>
+            <div class="settings-profile-copy">
+                <p class="settings-profile-label">Administrator</p>
+                <h2>{{ current_user.name or 'Your account' }}</h2>
+                <p class="settings-profile-email">{{ current_user.email }}</p>
+                <div class="settings-status-pill {{ 'is-verified' if current_user.email_verified else 'is-unverified' }}">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="m6 10 2.6 2.6L14 7.4"/></svg>
+                    {{ 'Verified email' if current_user.email_verified else 'Unverified email' }}
+                </div>
+            </div>
+        </aside>
+        <div class="settings-app-groups">
+            <section class="settings-app-group" aria-labelledby="settings-account-heading">
+                <h2 id="settings-account-heading" class="settings-group-heading">Account</h2>
+                <div class="settings-list">
+
+
+        <a class="settings-row" href="{{ url_for('admin.dashboard') }}">
+            <span class="settings-icon-shell">{{ setting_icon('dashboard') }}</span>
+            <div class="settings-row-text"><strong>Admin dashboard</strong><small>Back to workspace overview</small></div>{{ row_arrow() }}
+        </a>
+
+                    <a class="settings-row" href="{{ url_for('auth.forgot_password') }}">
+                        <span class="settings-icon-shell">{{ setting_icon('key') }}</span>
+                        <div class="settings-row-text"><strong>Reset password</strong><small>Request a secure password reset link</small></div>{{ row_arrow() }}
+                    </a>
+                </div>
+            </section>
+            <section class="settings-app-group" aria-labelledby="settings-appearance-heading">
+                <h2 id="settings-appearance-heading" class="settings-group-heading">Appearance</h2>
+                <div class="settings-list">
+                    <button class="settings-row settings-theme-row" type="button" data-theme-toggle aria-pressed="false">
+                        <div class="settings-icon-shell">{{ setting_icon('theme') }}</div>
+                        <div class="settings-row-text"><strong>Light / dark mode</strong><small>Switch between light and dark appearance</small></div>
+                        <span class="theme-mode-icon" aria-hidden="true"><svg class="mode-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M19.07 4.93l-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg><svg class="mode-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.5 15A8.6 8.6 0 0 1 9 3.5 9 9 0 1 0 20.5 15Z"/></svg></span>
+                    </button>
+                </div>
+            </section>
+            <section class="settings-app-group" aria-labelledby="settings-privacy-heading">
+                <h2 id="settings-privacy-heading" class="settings-group-heading">Privacy &amp; security</h2>
+                <div class="settings-list">
+                    <a class="settings-row" href="{{ url_for('admin.settings', section='privacy') }}">
+                        <span class="settings-icon-shell">{{ setting_icon('privacy') }}</span>
+                        <div class="settings-row-text"><strong>Privacy policy</strong><small>Privacy notice and how information is used</small></div>{{ row_arrow() }}
+                    </a>
+                    <a class="settings-row" href="{{ url_for('admin.settings', section='terms') }}">
+                        <span class="settings-icon-shell"><span class="project-icon icon-file" aria-hidden="true"></span></span>
+                        <div class="settings-row-text"><strong>Terms of use</strong><small>Responsible use and limitations</small></div>{{ row_arrow() }}
+                    </a>
+                </div>
+            </section>
+            <section class="settings-app-group" aria-labelledby="settings-session-heading">
+                <h2 id="settings-session-heading" class="settings-group-heading">Session</h2>
+                <div class="settings-list settings-danger-list">
+                    <form method="POST" action="{{ url_for('auth.logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="settings-row settings-logout-row" type="submit">
+                            <span class="settings-icon-shell">{{ setting_icon('signout') }}</span>
+                            <div class="settings-row-text"><strong>Sign out</strong><small>End this session on your device</small></div>{{ row_arrow() }}
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+</section>
+{% endblock %}

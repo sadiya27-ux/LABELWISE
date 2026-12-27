@@ -5,516 +5,89 @@
 
 {% block content %}
 
-<style>
-
-/* FULL ANALYZER PAGE BACKGROUND */
-
-.analyzer-page {
-    min-height: calc(100vh - 80px);
-    width: 100%;
-    padding: 45px 18px;
-    box-sizing: border-box;
-
-    background-image:
-        linear-gradient(
-            rgba(15, 23, 42, 0.45),
-            rgba(15, 23, 42, 0.55)
-        ),
-        url("https://images.unsplash.com/photo-1542838132-92c53300491e");
-
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-
-    font-family: Arial, sans-serif;
-}
-
-.analyzer-wrapper {
-    max-width: 850px;
-    margin: auto;
-}
-
-/* HERO SECTION */
-
-.hero {
-    text-align: center;
-    margin-bottom: 32px;
-}
-
-.hero-icon {
-    width: 65px;
-    height: 65px;
-    margin: 0 auto 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 20px;
-    background: linear-gradient(135deg, #fbcfe8, #bfdbfe);
-    font-size: 30px;
-}
-
-.hero h1 {
-    color: #ffffff;
-    font-size: 32px;
-    margin: 0 0 12px;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.35);
-}
-
-.hero p {
-    color: #ffffff;
-    font-size: 15px;
-    line-height: 1.7;
-    max-width: 570px;
-    margin: auto;
-    text-shadow: 0 2px 6px rgba(0,0,0,0.4);
-}
-
-/* MAIN CARD */
-
-.analyzer-card {
-    background: rgba(255, 255, 255, 0.96);
-    border: 1px solid #eeeaf5;
-    border-radius: 22px;
-    padding: 30px;
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
-}
-
-/* SECTION HEADINGS */
-
-.section-heading {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 18px;
-}
-
-.step-number {
-    width: 35px;
-    height: 35px;
-    flex-shrink: 0;
-    border-radius: 11px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #fce7f3;
-    color: #be185d;
-    font-weight: bold;
-}
-
-.section-heading h3 {
-    color: #302c45;
-    font-size: 18px;
-    margin: 0;
-}
-
-.section-description {
-    color: #89859a;
-    font-size: 13px;
-    margin: 0 0 17px;
-}
-
-/* UPLOAD BOX */
-
-.upload-box {
-    border: 2px dashed #d9cde9;
-    background: #fcfaff;
-    padding: 27px 18px;
-    border-radius: 15px;
-    text-align: center;
-    transition: 0.2s;
-}
-
-.upload-box:hover {
-    border-color: #b58bdc;
-    background: #faf5ff;
-}
-
-.upload-icon {
-    font-size: 30px;
-    margin-bottom: 10px;
-}
-
-.file-input {
-    display: block;
-    width: 100%;
-    max-width: 390px;
-    margin: 15px auto 0;
-    padding: 10px;
-    border: 1px solid #e5deed;
-    border-radius: 9px;
-    background: white;
-    color: #555;
-    box-sizing: border-box;
-}
-
-/* DIVIDER */
-
-.divider {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    color: #aaa4b8;
-    font-size: 12px;
-    margin: 25px 0;
-}
-
-.divider::before,
-.divider::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: #eeeaf3;
-}
-
-/* CAMERA */
-
-.camera-box {
-    padding: 22px;
-    border: 1px solid #e9e2f2;
-    border-radius: 15px;
-    background: #fdfbff;
-}
-
-.camera-area {
-    display: none;
-    margin-top: 18px;
-}
-
-#cameraVideo {
-    display: block;
-    width: 100%;
-    max-width: 520px;
-    max-height: 380px;
-    margin: 0 auto 15px;
-    border-radius: 14px;
-    background: #171525;
-    object-fit: contain;
-}
-
-#capturedPreview {
-    display: none;
-    width: 100%;
-    max-width: 520px;
-    max-height: 380px;
-    object-fit: contain;
-    margin: 15px auto;
-    border-radius: 14px;
-    border: 1px solid #e8e1ef;
-}
-
-.preview-area {
-    display: none;
-    margin-top: 18px;
-    text-align: center;
-}
-
-.preview-title {
-    color: #454057;
-    font-weight: bold;
-}
-
-/* BUTTONS */
-
-.button-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-    margin-top: 14px;
-}
-
-.action-button {
-    padding: 11px 19px;
-    border: none;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.action-button:hover,
-.analyze-button:hover {
-    transform: translateY(-2px);
-}
-
-.camera-button {
-    background: #e9ddff;
-    color: #6336a3;
-}
-
-.capture-button {
-    background: #2563eb;
-    color: white;
-}
-
-.close-button {
-    background: #fee2e2;
-    color: #b42318;
-}
-
-.retake-button {
-    background: #fce7f3;
-    color: #be185d;
-}
-
-/* BLUE ANALYZE BUTTON */
-
-.analyze-button {
-    display: block;
-    width: 100%;
-    padding: 16px;
-    margin-top: 28px;
-
-    border: 1px solid #2878c7;
-    border-radius: 12px;
-
-    background: #2878c7;
-    color: #ffffff;
-
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.analyze-button:hover {
-    background: #1d5f9e;
-    border-color: #1d5f9e;
-    opacity: 1;
-}
-
-/* MESSAGES */
-
-.camera-message {
-    text-align: center;
-    color: #a33b68;
-    font-size: 13px;
-    margin-top: 12px;
-}
-
-.info-note {
-    background: #f0f7ff;
-    border: 1px solid #dcecff;
-    border-radius: 12px;
-    padding: 14px;
-    margin-top: 22px;
-    color: #52647e;
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-.footer-note {
-    text-align: center;
-    color: #ffffff;
-    font-size: 12px;
-    margin-top: 25px;
-    text-shadow: 0 2px 5px rgba(0,0,0,0.5);
-}
-
-/* MOBILE */
-
-@media (max-width: 600px) {
-
-    .analyzer-page {
-        padding: 28px 12px;
-        background-attachment: scroll;
-    }
-
-    .hero h1 {
-        font-size: 25px;
-    }
-
-    .analyzer-card {
-        padding: 19px;
-    }
-
-    .camera-box {
-        padding: 15px;
-    }
-
-    .action-button {
-        flex: 1 1 auto;
-    }
-}
-
-</style>
-
-<div class="analyzer-page">
-
-    <div class="analyzer-wrapper">
-
-        <!-- HERO -->
-
-        <div class="hero">
-
-            <div class="hero-icon">🥗</div>
-
-            <h1>Food Ingredient Analyzer</h1>
-
-            <p>
-                Understand what's inside your food.
-                Upload an ingredient label or capture one with your camera
-                to analyze ingredients, allergens and available risk information.
-            </p>
-
+<section class="label-scanner-v2" aria-labelledby="scan-title">
+    <div class="scan-page-header">
+        <div class="scan-page-heading">
+            <div class="scan-kicker"><span class="scan-kicker-dot"></span>LABEL ANALYSER</div>
+            <h1 id="scan-title">Scan a food label</h1>
+            <p>Find what’s inside the food you buy. Take a clear photo of the ingredients list or upload one from your gallery.</p>
         </div>
-
-        <!-- ANALYZER CARD -->
-
-        <div class="analyzer-card">
-
-            <form method="POST"
-                  action="{{ url_for('analyzer.upload') }}"
-                  enctype="multipart/form-data" {% if config.get("BROWSER_OCR") %}data-browser-ocr="label"{% endif %}>
-
-                {{ form.hidden_tag() if form is defined else '' }}
-
-                <input
-                    type="hidden"
-                    name="csrf_token"
-                    value="{{ csrf_token() }}"
-                >
-
-                <!-- UPLOAD OPTION -->
-
-                <div class="section-heading">
-                    <div class="step-number">01</div>
-                    <h3>Upload an Image</h3>
-                </div>
-
-                <div class="upload-box">
-
-                    <div class="upload-icon">📁</div>
-
-                    <label for="label_image"><strong>Choose an ingredient label</strong></label>
-
-                    <p class="section-description">
-                        Select a JPG, JPEG or PNG image from your device.
-                    </p>
-
-                    <input
-                        type="file"
-                        id="label_image"
-                        name="label_image"
-                        class="file-input"
-                        accept=".jpg,.jpeg,.png"
-                    >
-
-                </div>
-
-                <div class="divider">OR</div>
-
-                <!-- CAMERA OPTION -->
-
-                <div class="section-heading">
-                    <div class="step-number">02</div>
-                    <h3>Take a Photo</h3>
-                </div>
-
-                <div class="camera-box">
-
-                    <p class="section-description">
-                        Use your device camera to capture the food ingredient label.
-                    </p>
-
-                    <div style="text-align:center;">
-
-                        <button
-                            type="button"
-                            id="openCameraButton"
-                            class="action-button camera-button"
-                        >
-                            📷 Open Camera
-                        </button>
-
-                    </div>
-
-                    <div id="cameraArea" class="camera-area">
-
-                        <video
-                            id="cameraVideo"
-                            autoplay
-                            playsinline
-                        ></video>
-
-                        <div class="button-row">
-
-                            <button
-                                type="button"
-                                id="captureButton"
-                                class="action-button capture-button"
-                            >
-                                📸 Capture Photo
-                            </button>
-
-                            <button
-                                type="button"
-                                id="closeCameraButton"
-                                class="action-button close-button"
-                            >
-                                ✕ Close Camera
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                    <canvas id="photoCanvas" style="display:none;"></canvas>
-
-                    <div id="previewArea" class="preview-area">
-
-                        <p class="preview-title">Your Captured Photo</p>
-
-                        <img
-                            id="capturedPreview"
-                            alt="Captured ingredient label"
-                        >
-
-                        <div class="button-row">
-
-                            <button
-                                type="button"
-                                id="retakeButton"
-                                class="action-button retake-button"
-                            >
-                                ↻ Retake Photo
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                    <p id="cameraMessage" class="camera-message" role="status" aria-live="polite"></p>
-
-                </div>
-
-                <!-- INFORMATION -->
-
-                <div class="info-note">
-                    <strong>💡 For better results:</strong>
-                    Keep the ingredient list clearly visible, use good lighting,
-                    and make sure the text is not blurry or cut off.
-                </div>
-
-                <!-- BLUE SUBMIT BUTTON -->
-
-                <button type="submit" class="analyze-button">
-                    Analyze Ingredients
-                </button>
-
-            </form>
-
-        </div>
-
-        <p class="footer-note">
-            Food Ingredient Risk Analyzer | BCA Final Year Project
-        </p>
-
+        <nav class="scanner-modes" aria-label="Scan types">
+            <a href="{{ url_for('analyzer.upload') }}" aria-current="page">{{ icon('scan') }}Ingredients</a>
+            <a href="{{ url_for('products.index') }}">{{ icon('products') }}Nutrition</a>
+            <a href="{{ url_for('analyzer.barcode_lookup') }}">{{ icon('scan') }}Barcode</a>
+        </nav>
     </div>
 
-</div>
+    <form class="scan-workspace" method="POST"
+          action="{{ url_for('analyzer.upload') }}"
+          enctype="multipart/form-data" {% if config.get("BROWSER_OCR") %}data-browser-ocr="label"{% endif %}>
+        {{ form.hidden_tag() if form is defined else '' }}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="scan-capture-card">
+            <div class="scan-card-heading">
+                <span class="scan-step">01</span>
+                <div><h2>Capture your label</h2><p>Keep the entire ingredients list inside the frame.</p></div>
+            </div>
+            <div class="scan-camera-stage">
+                <div class="scan-guide" id="scanGuide">
+                    <div class="scan-viewfinder" aria-hidden="true">
+                        <div class="scan-illustration">
+                            <div class="scan-package">
+                                <div class="scan-package-label"><span>INGREDIENTS</span><i></i><i></i><i></i><i></i></div>
+                            </div>
+                            <b class="scan-corner tl"></b><b class="scan-corner tr"></b>
+                            <b class="scan-corner bl"></b><b class="scan-corner br"></b>
+                        </div>
+                    </div>
+                    <span class="scan-guide-title">Align the ingredients list</span>
+                    <span class="scan-guide-caption">Example positioning · camera is off</span>
+                </div>
+                <div id="cameraArea" class="camera-area">
+                    <span class="scan-live-badge"><i></i>Camera</span>
+                    <video id="cameraVideo" autoplay playsinline aria-label="Live camera preview"></video>
+                    <div class="scan-preview-brackets" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+                    <div class="button-row scan-camera-controls">
+                        <button type="button" id="captureButton" class="action-button capture-button">Capture photo</button>
+                        <button type="button" id="closeCameraButton" class="action-button close-button">Close camera</button>
+                    </div>
+                </div>
+                <canvas id="photoCanvas" hidden></canvas>
+                <div id="previewArea" class="preview-area">
+                    <img id="capturedPreview" alt="Captured ingredient label">
+                    <p class="preview-title">Photo captured. Check that the words are sharp.</p>
+                    <button type="button" id="retakeButton" class="action-button retake-button">Retake photo</button>
+                </div>
+            </div>
+
+            <button type="button" id="openCameraButton" class="action-button camera-button">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>
+                Open camera
+            </button>
+            <div class="scan-or"><span>or choose an existing image</span></div>
+            <label class="scan-file-label" for="label_image">Upload from gallery</label>
+            <input type="file" id="label_image" name="label_image" class="file-input" accept=".jpg,.jpeg,.png">
+            <span class="scan-file-hint">JPG, JPEG or PNG · maximum 10 MB</span>
+            <p id="cameraMessage" class="camera-message" role="status" aria-live="polite"></p>
+        </div>
+
+        <aside class="scan-details-card">
+            <div class="scan-card-heading">
+                <span class="scan-step">02</span>
+                <div><h2>Analyze ingredients</h2><p>Review the result once your photo is ready.</p></div>
+            </div>
+            <h3 class="scan-check-heading">A clear photo works best</h3>
+            <ul class="scan-checklist">
+                <li><span aria-hidden="true">✓</span><div><strong>Focus on the text</strong><small>Use the ingredients list, not the front of the pack.</small></div></li>
+                <li><span aria-hidden="true">✓</span><div><strong>Good lighting</strong><small>Avoid glare, blurriness and deep shadows.</small></div></li>
+                <li><span aria-hidden="true">✓</span><div><strong>Include the full list</strong><small>Keep every line readable for better recognition.</small></div></li>
+            </ul>
+            <button type="submit" class="analyze-button">Analyze ingredients <span aria-hidden="true">→</span></button>
+            <p class="scan-disclaimer">Results are informational. Always confirm allergens and ingredients on the original packaging.</p>
+        </aside>
+    </form>
+</section>
 
 <script>
 
@@ -526,6 +99,7 @@ const closeCameraButton = document.getElementById("closeCameraButton");
 const retakeButton = document.getElementById("retakeButton");
 
 const cameraArea = document.getElementById("cameraArea");
+const scanGuide = document.getElementById("scanGuide");
 const previewArea = document.getElementById("previewArea");
 
 const video = document.getElementById("cameraVideo");
@@ -536,6 +110,7 @@ const cameraMessage = document.getElementById("cameraMessage");
 
 let cameraStream = null;
 let previewUrl = null;
+let cameraGeneration = 0;
 
 async function openCamera() {
 
@@ -550,25 +125,35 @@ async function openCamera() {
         return;
     }
 
+    const generation = ++cameraGeneration;
+    openCameraButton.disabled = true;
     try {
 
-        cameraStream = await navigator.mediaDevices.getUserMedia({
+        const opened = await navigator.mediaDevices.getUserMedia({
             video: {
-                facingMode: { ideal: "environment" }
+                facingMode: { ideal: "environment" },
+                width: { ideal: 1280 }, height: { ideal: 960 }
             },
             audio: false
         });
 
+        if (generation !== cameraGeneration || document.hidden) {
+            opened.getTracks().forEach(track => track.stop());
+            return;
+        }
+        cameraStream = opened;
         video.srcObject = cameraStream;
 
         cameraArea.style.display = "block";
+        scanGuide.hidden = true;
         previewArea.style.display = "none";
         openCameraButton.style.display = "none";
 
         await video.play();
 
     } catch (error) {
-
+        if (generation !== cameraGeneration) return;
+        closeCamera();
         cameraMessage.textContent =
             "Camera could not open. Check your camera permission and try again.";
 
@@ -576,6 +161,8 @@ async function openCamera() {
 }
 
 function closeCamera() {
+    cameraGeneration += 1;
+    openCameraButton.disabled = false;
 
     if (cameraStream) {
 
@@ -587,7 +174,8 @@ function closeCamera() {
     video.srcObject = null;
 
     cameraArea.style.display = "none";
-    openCameraButton.style.display = "inline-block";
+    openCameraButton.style.display = "flex";
+    scanGuide.hidden = previewArea.style.display === "block";
 }
 
 function capturePhoto() {
@@ -600,8 +188,9 @@ function capturePhoto() {
         return;
     }
 
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    const scale = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
 
     const context = canvas.getContext("2d");
 
@@ -629,11 +218,15 @@ function capturePhoto() {
             { type: "image/jpeg" }
         );
 
-        const dataTransfer = new DataTransfer();
-
-        dataTransfer.items.add(capturedFile);
-
-        imageInput.files = dataTransfer.files;
+        try {
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(capturedFile);
+            imageInput.files = dataTransfer.files;
+        } catch {
+            closeCamera();
+            cameraMessage.textContent = "Camera capture is unavailable in this browser. Use the gallery option.";
+            return;
+        }
 
         if (previewUrl) {
             URL.revokeObjectURL(previewUrl);
@@ -650,7 +243,7 @@ function capturePhoto() {
         cameraMessage.textContent =
             "Photo captured successfully. You can now analyze it.";
 
-    }, "image/jpeg", 0.95);
+    }, "image/jpeg", 0.9);
 }
 
 openCameraButton.addEventListener("click", openCamera);
@@ -664,7 +257,9 @@ retakeButton.addEventListener("click", function() {
     imageInput.value = "";
 
     previewArea.style.display = "none";
+    scanGuide.hidden = false;
     preview.src = "";
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl=null; }
 
     openCamera();
 
@@ -677,6 +272,8 @@ imageInput.addEventListener("change", function() {
         closeCamera();
 
         previewArea.style.display = "none";
+        scanGuide.hidden = false;
+        if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl=null; }
 
         cameraMessage.textContent =
             "Image selected successfully.";
@@ -685,7 +282,8 @@ imageInput.addEventListener("change", function() {
 
 });
 
-window.addEventListener("pagehide", closeCamera);
+window.addEventListener("pagehide", () => { closeCamera(); if(previewUrl)URL.revokeObjectURL(previewUrl); });
+document.addEventListener("visibilitychange", () => { if(document.hidden)closeCamera(); });
 
 </script>
 

@@ -181,6 +181,7 @@
 
     <p>View your previously analyzed food products.</p>
 
+    {% if search %}<p>Search results for "{{ search }}" · <a href="{{ url_for('analyzer.history') }}">Clear filter</a> · <a href="{{ url_for('products.saved_products', q=search) }}">Search saved products</a></p>{% endif %}
     {% if analyses %}
 
         <!-- DESKTOP TABLE -->
@@ -267,15 +268,15 @@
 
     {% else %}
 
-        <p>{% if pagination.total %}No records on this page. <a href="{{ url_for('analyzer.history', page=1) }}">Return to the first page</a>.{% else %}No analysis history found.{% endif %}</p>
+        <p>{% if pagination.total %}No records on this page. <a href="{{ url_for('analyzer.history', page=1, q=search) }}">Return to the first page</a>.{% else %}No analysis history found.{% endif %}</p>
 
     {% endif %}
 
     {% if pagination.pages > 1 %}
     <nav aria-label="Analysis history pages" class="history-pagination">
-        {% if pagination.has_prev %}<a href="{{ url_for('analyzer.history', page=pagination.prev_num) }}">Previous</a>{% endif %}
+        {% if pagination.has_prev %}<a href="{{ url_for('analyzer.history', page=pagination.prev_num, q=search) }}">Previous</a>{% endif %}
         <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
-        {% if pagination.has_next %}<a href="{{ url_for('analyzer.history', page=pagination.next_num) }}">Next</a>{% endif %}
+        {% if pagination.has_next %}<a href="{{ url_for('analyzer.history', page=pagination.next_num, q=search) }}">Next</a>{% endif %}
     </nav>
     {% endif %}
 

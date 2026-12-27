@@ -479,13 +479,14 @@ def saved_products():
 
     service = ProductService()
 
+    search = request.args.get("q", "").strip()[:100]
     products_list = service.get_user_products(
-        current_user.user_id
+        current_user.user_id, search=search
     )
 
     return render_template(
         "saved_products.html",
-        saved_products=products_list
+        saved_products=products_list, search=search
     )
 
 

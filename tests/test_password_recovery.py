@@ -125,3 +125,67 @@ def test_https_forms_allow_same_origin_csrf(app, client, monkeypatch):
     csrf=re.search(r'name="csrf_token"[^>]*value="([^"]+)"',page.data.decode()).group(1)
     response=client.post("/reset-password",base_url=base,headers={"Referer":base+"/reset-password"},data={"reset_token":token,"csrf_token":csrf,"password":"NewPassword123!","confirm_password":"NewPassword123!"})
     assert response.status_code==302 and response.location=="/login"
+
+
+def test_recovery_confirmation_replaces_form_and_refresh_is_read_only(app, client, monkeypatch):
+    setup_user(app)
+    sent = []
+    app.config.update(WORKER_EMAIL=True, PUBLIC_BASE_URL="https://labelwise.example.com")
+    monkeypatch.setattr(auth, "send_worker_email", sent.append)
+    initial = client.get("/forgot-password?submitted=1")
+    assert b'id="recovery-request-form"' in initial.data
+    response = client.post("/forgot-password", data={"email": "recovery@example.com"})
+    assert response.status_code == 302
+    assert response.location == "/forgot-password?submitted=1"
+    for _ in range(2):
+        confirmation = client.get(response.location)
+        assert confirmation.status_code == 200
+        assert b"Check your email" in confirmation.data
+        assert b"If this email is registered" in confirmation.data
+        assert b'id="recovery-request-form"' not in confirmation.data
+        assert b'name="email"' not in confirmation.data
+        assert b"Back to login" in confirmation.data
+        assert b"Use a different email or try again" in confirmation.data
+        assert b"recovery@example.com" not in confirmation.data
+        assert confirmation.headers["Cache-Control"] == "private, no-store"
+    assert len(sent) == 1
+    retry = client.get("/forgot-password")
+    assert b'id="recovery-request-form"' in retry.data
+    assert b'id="recovery-title"' not in client.get(response.location).data
+    invalid = client.post("/forgot-password", data={"email": "not-an-email"})
+    assert invalid.status_code == 200
+    assert b"Enter a valid email address" in invalid.data
+    assert b'id="recovery-request-form"' in invalid.data
+    assert len(sent) == 1
+
+
+def test_unknown_and_failed_delivery_share_confirmation(app, client, monkeypatch):
+    setup_user(app)
+    app.config.update(WORKER_EMAIL=True, PUBLIC_BASE_URL="https://labelwise.example.com")
+    def unavailable(_):
+        raise auth.VerificationDeliveryError("Unavailable")
+    monkeypatch.setattr(auth, "send_worker_email", unavailable)
+    for email in ("recovery@example.com", "unknown@example.com"):
+        page = client.post("/forgot-password", data={"email": email}, follow_redirects=True)
+        assert page.status_code == 200
+        assert b"Check your email" in page.data
+        assert b"If this email is registered" in page.data
+        assert b'id="recovery-request-form"' not in page.data
+        assert email.encode() not in page.data
+
+
+def test_recovery_confirmation_works_on_both_portal_hosts(app, monkeypatch):
+    app.config.update(WORKER_EMAIL=True, PUBLIC_BASE_URL="https://labelwise.example.com")
+    sent = []
+    monkeypatch.setattr(auth, "send_worker_email", sent.append)
+    for host in ("https://labelwise.foodlabel-app.workers.dev",
+                 "https://labelwise-console.foodlabel-app.workers.dev"):
+        client = app.test_client()
+        with app.app_context():
+            r = client.post("/forgot-password", base_url=host,
+                            data={"email": "unknown@example.com"}, follow_redirects=True)
+            assert r.status_code == 200
+            assert b"Check your email" in r.data
+            assert b'id="recovery-request-form"' not in r.data
+            assert b'href="/login"' in r.data
+    assert not sent

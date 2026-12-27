@@ -20,7 +20,8 @@ from flask import (
 from flask_login import (
     login_user,
     logout_user,
-    current_user
+    current_user,
+    login_required
 )
 
 from flask_mail import Message
@@ -32,6 +33,8 @@ from app.extensions import mail
 from app.models import User
 from app.forms import RegistrationForm, LoginForm, ForgotPasswordForm, ResetPasswordForm
 from app.services.password_service import create_password_hash
+from app.services.login_lookup import lookup_worker_login
+from werkzeug.exceptions import ServiceUnavailable
 
 
 auth = Blueprint("auth", __name__)
@@ -162,7 +165,25 @@ def send_verification_safely(user):
 
 @auth.route("/")
 def home():
-    return render_template("home.html")
+    if request.host.split(":", 1)[0].lower() == current_app.config["ADMIN_HOST"]:
+        return redirect(url_for("admin.dashboard"))
+    return render_template("home.html" if current_user.is_authenticated else "guest_landing.html")
+
+
+@auth.route("/settings")
+@login_required
+def settings():
+    return render_template("settings.html")
+
+
+@auth.route("/privacy")
+def privacy():
+    return render_template("policy.html", policy="privacy", staff=False)
+
+
+@auth.route("/terms")
+def terms():
+    return render_template("policy.html", policy="terms", staff=False)
 
 
 @auth.route("/register", methods=["GET", "POST"])
@@ -296,9 +317,10 @@ def confirm_email():
 
 @auth.route("/login", methods=["GET", "POST"])
 def login():
+    admin_entry = request.host.split(":", 1)[0].lower() == current_app.config["ADMIN_HOST"]
 
     if current_user.is_authenticated:
-        return redirect(url_for("auth.home"))
+        return redirect(url_for("admin.dashboard" if admin_entry else "auth.home"))
 
     form = LoginForm()
 
@@ -306,11 +328,34 @@ def login():
 
         email = form.email.data.strip().lower()
 
-        user = User.query.filter_by(email=email).first()
+        try:
+            if current_app.config.get("WORKER_ROUTE_GROUP") == "auth" and "workers.env" in request.environ:
+                user = lookup_worker_login(email, request.environ["workers.env"])
+            else:
+                user = User.query.filter_by(email=email).first()
+            correct_password = user is not None and user.check_password(form.password.data)
+        except ServiceUnavailable:
+            flash("Login is temporarily unavailable. Please try again shortly.", "warning")
+            return render_template("login.html", form=form), 503
 
-        if user and user.check_password(form.password.data):
+        if correct_password:
+            if admin_entry and user.role != "admin":
+                flash("This account cannot sign in to the administration workspace.", "danger")
+                return render_template("login.html", form=form), 403
 
             if not user.email_verified:
+
+                # Verification resend needs the persistent ORM row. Ordinary
+                # verified logins do not need to initialize ORM relationships.
+                if not isinstance(user, User):
+                    fresh = db.session.get(User, user.user_id)
+                    if fresh is None or not hmac.compare_digest(fresh.password_hash, user.password_hash):
+                        flash("Please try signing in again.", "warning")
+                        return redirect(url_for("auth.login"))
+                    if fresh.email_verified:
+                        flash("Your email is now verified. Please sign in again.", "success")
+                        return redirect(url_for("auth.login"))
+                    user = fresh
 
                 if not claim_verification_resend(user):
                     flash("Your email is not verified. If a verification email arrived, open its latest link and confirm your email. Otherwise, wait a minute before requesting another email.", "warning")
@@ -330,11 +375,12 @@ def login():
                 return redirect(url_for("auth.login"))
 
             login_user(user)
+            session["portal"] = "admin" if admin_entry else "customer"
             session["password_stamp"] = password_stamp(user)
 
             flash("Login successful!", "success")
 
-            return redirect(url_for("auth.home"))
+            return redirect(url_for("admin.dashboard" if admin_entry else "auth.home"))
 
         flash("Invalid email or password.", "danger")
 
@@ -416,8 +462,16 @@ def forgot_password():
         except Exception as error:
             db.session.rollback()
             current_app.logger.warning("Password reset request unavailable (%s).", type(error).__name__)
-        flash(RESET_GENERIC, "info")
-        return redirect(url_for("auth.forgot_password"))
+        # Give every valid request the same result, regardless of account
+        # existence, cooldown, or mail-delivery outcome. Never expose an address
+        # or reset token in the URL or confirmation state.
+        session["password_recovery_requested"] = True
+        return redirect(url_for("auth.forgot_password", submitted=1))
+    if (request.method == "GET" and request.args.get("submitted") == "1"
+            and session.get("password_recovery_requested") is True):
+        return render_template("password_recovery.html", reset=False,
+                               requested=True, confirmation_message=RESET_GENERIC)
+    session.pop("password_recovery_requested", None)
     return render_template("password_recovery.html", form=form, reset=False, token="")
 
 
@@ -476,6 +530,7 @@ def logout():
     if current_user.is_authenticated:
         logout_user()
         session.pop("password_stamp", None)
+        session.pop("portal", None)
         flash("You have been logged out.", "success")
 
     return redirect(url_for("auth.login"))

@@ -1027,12 +1027,7 @@ footer p {
 
 body:has(.home-card),
 body:has(.home-page) {
-    background-image:
-        linear-gradient(
-            rgba(15, 23, 42, 0.45),
-            rgba(15, 23, 42, 0.55)
-        ),
-        url("https://images.unsplash.com/photo-1542838132-92c53300491e");
+    background: #f5f8fc;
 
     background-size: cover;
     background-position: center;
@@ -1051,12 +1046,7 @@ body:has(.home-page) {
 /* 19. ADMIN DASHBOARD FOOD BACKGROUND */
 
 body:has(.admin-dashboard) {
-    background:
-        linear-gradient(
-            rgba(15, 23, 42, 0.45),
-            rgba(15, 23, 42, 0.55)
-        ),
-        url("https://images.unsplash.com/photo-1542838132-92c53300491e");
+    background: #f5f8fc;
 
     background-size: cover;
     background-position: center;
@@ -1129,12 +1119,7 @@ body:has(.admin-dashboard) {
 /* LOGIN PAGE FOOD BACKGROUND */
 
 body:has(.login-card) {
-    background:
-        linear-gradient(
-            rgba(15, 23, 42, 0.45),
-            rgba(15, 23, 42, 0.55)
-        ),
-        url("https://images.unsplash.com/photo-1542838132-92c53300491e");
+    background: #f5f8fc;
 
     background-size: cover;
     background-position: center;
@@ -1148,12 +1133,7 @@ body:has(.home-card),
 body:has(.home-page),
 body:has(.admin-dashboard),
 body:has(.login-card) {
-    background:
-        linear-gradient(
-            rgba(15, 23, 42, 0.45),
-            rgba(15, 23, 42, 0.55)
-        ),
-        url("https://images.unsplash.com/photo-1542838132-92c53300491e");
+    background: #f5f8fc;
 
     background-size: cover;
     background-position: center;
@@ -1165,12 +1145,7 @@ body:has(.login-card) {
 
 body:has(.analyzer-page),
 body:has(.analyzer-container) {
-    background:
-        linear-gradient(
-            rgba(15, 23, 42, 0.45),
-            rgba(15, 23, 42, 0.55)
-        ),
-        url("https://images.unsplash.com/photo-1542838132-92c53300491e");
+    background: #f5f8fc;
 
     background-size: cover;
     background-position: center;

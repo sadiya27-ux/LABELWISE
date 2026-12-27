@@ -4,10 +4,23 @@
 
 {% block content %}
 
+<section class="auth-shell">
+    <aside class="auth-visual" aria-label="About LabelWise">
+        <span class="auth-kicker">FOOD LABEL INTELLIGENCE</span>
+        <div class="auth-graphic" aria-hidden="true">
+            <div class="auth-graphic-frame"><span></span><span></span><span></span><span></span>
+                <div class="auth-graphic-label"><i></i><i></i><i></i><div class="auth-graphic-barcode"></div></div>
+            </div>
+        </div>
+        <p class="auth-visual-title">Know what's on your label.</p>
+        <p>Review ingredients, recorded allergens and nutrition in one place.</p>
+        <div class="auth-visual-facts"><span>Ingredients</span><span>Allergens</span><span>Nutrition</span></div>
+    </aside>
 <div class="card login-card">
 
-    <h2>Welcome Back</h2>
-    <p>Login to access LabelWise.</p>
+    <span class="auth-kicker">{{ 'ADMIN WORKSPACE' if request.host.split(':')[0]|lower == config['ADMIN_HOST'] else 'YOUR ACCOUNT' }}</span>
+    <h1>Welcome back</h1>
+    <p>{{ 'Sign in to manage LabelWise.' if request.host.split(':')[0]|lower == config['ADMIN_HOST'] else 'Sign in to your food label workspace.' }}</p>
 
     <form method="POST" novalidate data-auth-form="login">
 
@@ -18,7 +31,8 @@
             {{ form.email(
                 type="email",
                 placeholder="Enter your email",
-                autocomplete="email",
+                autocomplete="username",
+                inputmode="email", autocapitalize="none", spellcheck="false",
                 aria_invalid="true" if form.email.errors else "false",
                 aria_describedby="email-errors" if form.email.errors else ""
             ) }}
@@ -65,18 +79,16 @@
         </div>
 
         <p><a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a></p>
-        {{ form.submit(class="btn login-submit") }}
+        <button type="submit" class="btn login-submit">Sign in</button>
 
     </form>
 
-    <p class="login-register-link">
-        New user?
-        <a href="{{ url_for('auth.register') }}">
-            Create an account
-        </a>
-    </p>
+    {% if request.host.split(':')[0]|lower != config['ADMIN_HOST'] %}
+    <p class="login-register-link">New user? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+    {% endif %}
 
 </div>
+</section>
 
 <style>
 .login-card {

@@ -152,19 +152,19 @@
                 value="{{ csrf_token() }}"
             >
 
-            <label>Allergen Name</label>
+            <label for="allergen_name">Allergen Name</label>
 
             <input
                 type="text"
-                name="allergen_name" maxlength="100"
+                id="allergen_name" name="allergen_name" maxlength="100"
                 value="{{ allergen.allergen_name }}"
                 required
             >
 
-            <label>Description</label>
+            <label for="description">Description</label>
 
             <textarea
-                name="description"
+                id="description" name="description"
                 rows="4"
             >{{ allergen.description or "" }}</textarea>
 
